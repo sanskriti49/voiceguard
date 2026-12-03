@@ -4,3 +4,4 @@ reports/*
 !reports/phase2_evaluation.json
 !reports/phase3_review.json
 __pycache__/
+!reports/metrics.json

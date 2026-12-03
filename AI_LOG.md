@@ -43,3 +43,14 @@ The instrumented Tier 0 rerun completed three 500-call batches after the timeout
 | Browser QA exposed a WebSocket peer-address line from Uvicorn even with access logging disabled. | The CLI suppresses transport-level informational logs. Application lifecycle, audit and review logging retain structured allowlisted fields. |
 
 Browser verification used a local synthetic file upload, redacted evidence highlighting, confirmed review history, the out-of-order live demo, and responsive layouts. Local container smoke checks exercised PostgreSQL migrations and duplicate writes, Redis CAS and TTL, and a Kafka spool reference through durable offset commit.
+
+## Phase 4 validation
+
+| Observed issue | Diagnosis and change |
+| --- | --- |
+| A custom regex error could discard findings already collected by that rule. | The check previously unwound the full rule. It now keeps matches from earlier turns and completed expressions in the same turn once all exclusions succeed. The check remains incomplete. Concurrent maximum-input and custom-deadline tests preserve known bounds. The historical opaque THREAT exception remains unexplained. |
+| When a retry finished successfully, it could lose confirmed evidence produced by the previous failed attempt. | The retry accumulator was applied only to terminal worker failure. It now merges known signals on a successful retry as well. The regression intentionally removes the signal from the second attempt. |
+| The paced profile spent most of its CPU time in TF-IDF, including repeated character-window enumeration. | The fast path factors the fitted character analyzer by whitespace token and multiplies sparse count matrices. It uses the same IDF and normalization. Property tests compare its matrix with the reference vectorizer across multilingual inputs. |
+| The prior final evaluation used one positive per class. | Frozen paired scenario families increase support. Three candidate configurations were compared on a separate development panel. The selected model's coercion misses and review workload remain visible in the report. |
+| The workspace environment could not be resynchronized while the running demo held its executable open. | Verification used isolated virtual environments, preserving the running console and letting runtime and developer dependencies be exercised separately. |
+| The first live Kafka offset probe got `NOT_COORDINATOR` during group startup. | The independent smoke observer now retries bounded, known coordinator startup errors. The rerun persisted the valid spool record once and saw the sanitized checksum DLQ before offset 2. |

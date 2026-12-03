@@ -368,6 +368,46 @@ def create_app(cfg: ServiceConfig, policy: Policy) -> FastAPI:
             location = Path("reports") / (name + ".json")
             if location.is_file():
                 artifacts[name] = json.loads(location.read_text(encoding="utf-8"))
+        current = Path("reports/metrics.json")
+        try:
+            measurement = json.loads(current.read_text(encoding="utf-8"))
+            evaluation = measurement["evaluation"]["final"]
+            artifacts["phase4"] = {
+                "panels": {
+                    name: {
+                        "support": panel["sample_count"],
+                        "before": panel["before"]["macro_f1"],
+                        "after": panel["after"]["macro_f1"],
+                        "confidence_interval": panel["after"]["paired_family_bootstrap_95"][
+                            "macro_f1"
+                        ],
+                    }
+                    for name, panel in evaluation.items()
+                },
+                "turn_categories": evaluation["standard"]["after"]["by_category"],
+                "ece": evaluation["standard"]["after"]["ece_by_category"],
+                "baseline_categories": evaluation["standard"]["before"]["by_category"],
+                "runs": [
+                    {
+                        "label": stage + " " + scenario.replace("_", " ") + " " + str(number),
+                        "tps": trial["turns_per_s"],
+                        "p50": trial["commit_ms"]["p50"],
+                        "p95": trial["commit_ms"]["p95"],
+                        "p99": trial["commit_ms"]["p99"],
+                        "failures": trial["attempt_failures"],
+                    }
+                    for stage in ("before", "intermediate", "after")
+                    for scenario, trials in measurement["performance"]
+                    .get(stage, {})
+                    .get("trials", {})
+                    .items()
+                    for number, trial in enumerate(trials, 1)
+                ],
+            }
+        except FileNotFoundError:
+            pass
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            emit("phase4_report_unavailable")
         return runtime().overview() | {"artifacts": artifacts}
 
     @app.get("/policy/summary")

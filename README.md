@@ -1,18 +1,21 @@
 # VoiceGuard
 
-VoiceGuard audits fintech voice conversations. Phase 3 provides a FastAPI service, a local reviewer console, incremental auditing, operational metrics, and optional PostgreSQL, Redis and Kafka integration.
+VoiceGuard audits fintech voice conversations. It provides deterministic and contextual checks, incremental auditing, an authenticated FastAPI reviewer console, and a durable SQLite ledger. PostgreSQL, Redis, Kafka and an HTTP judge are optional.
 
 ## Run offline
 
 Use Python 3.12, uv 0.13.12, and GNU Make.
 
 ```sh
+uv sync --locked
 make run
 make check
-make benchmark
+make bench
 ```
 
-`make run` trains the contextual candidate, uploads and audits a sample, records a review, and finishes a WebSocket call against an embedded FastAPI service. It writes the model and machine results under `reports/phase3/`. It requires no external services or API requests after dependency installation. `make benchmark` compares both model revisions on a fresh holdout and times equal paced workloads plus the repeated-call capacity arm.
+`make run` prepares local data, fits and selects the contextual model on development families, evaluates frozen test families, and measures three offline audit arms against a temporary SQLite ledger. It writes `reports/latest/model.json`, `metrics.json` and `report.html`. `make bench` also runs repeated paced loads and writes `reports/expanded/`. The installed runtime completes both without external services. `voiceguard run` still exercises the service's upload, review and WebSocket workflow.
+
+The checked-in [empirical report](reports/report.html) and [machine-readable results](reports/metrics.json) record the measured workload, limitations and verification. `voiceguard policy validate` prints the runtime policy fingerprint.
 
 ## Serve the console
 
@@ -28,7 +31,7 @@ uv run --locked voiceguard serve --config service.yaml
 
 ```yaml
 database: reports/service.sqlite3
-model: reports/phase3/model.json
+model: reports/latest/model.json
 workers: 2
 reorder_window: 12
 idle_seconds: 90.0
@@ -44,7 +47,7 @@ An environment API key can be used with this file. YAML principals contain `name
 
 ```sh
 uv run --locked voiceguard audit data/sample_calls.jsonl
-uv run --locked voiceguard audit data/sample_calls.jsonl --db reports/audit.db --model reports/phase3/model.json
+uv run --locked voiceguard audit data/sample_calls.jsonl --db reports/audit.db --model reports/latest/model.json
 uv run --locked voiceguard policy validate
 uv run --locked voiceguard dlq retry data/sample_calls.jsonl --db reports/audit.db
 uv run --locked voiceguard replay AUDIT_ID --db reports/audit.db
@@ -67,6 +70,8 @@ The optional HTTPS judge requires `enable_judge: true` and `VOICEGUARD_JUDGE_END
 docker build -t voiceguard .
 docker run --rm --network none --read-only voiceguard
 docker run --rm --network none --read-only --tmpfs /tmp:mode=1777 voiceguard run --output /tmp/demo
+docker run --rm --network none --read-only --tmpfs /tmp:mode=1777 \
+  --entrypoint /app/.venv/bin/python voiceguard -m voiceguard.phase4_report --output /tmp/phase4
 ```
 
-For a browser deployment, run `serve` with an explicit API key on a trusted network and a writable volume for the ledger. Read [the specification](SPEC.md), [dataset provenance](data/DATASETS.md), [evaluation and benchmarks](reports/phase3_review.json), and [engineering defect log](AI_LOG.md).
+For a browser deployment, run `serve` with an explicit API key on a trusted network and a writable volume for the ledger. Read [the specification](SPEC.md), [dataset provenance](data/DATASETS.md), [historical Phase 3 results](reports/phase3_review.json), and [engineering defect log](AI_LOG.md).

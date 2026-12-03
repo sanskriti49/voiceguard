@@ -18,3 +18,9 @@ uv run --locked --group datasets python scripts/fetch_public.py
 ```
 
 The fetcher reads revision-pinned files with a byte cap. It records an explicit acquisition failure for any unavailable source. Check the source counts before replacing a known-good slice. Offline training and auditing use the checked-in copy without live requests.
+
+## Phase 4 use
+
+The Phase 4 review checked the pinned source cards and row attributions in the table. Civil Comments is English comment moderation, Gretel is synthetic entity masking, deepset labels input prompt attempts, and Bitext supplies generic synthetic customer-support intents. Bitext's masked requests contribute customer-role training negatives. The Civil Comments binary experiment uses 24 local training rows and eight auxiliary test rows, four positive. The report keeps that masked-text proxy separate from the fintech conversation evaluation. Deepset and Gretel contribute no Phase 4 evaluation truth labels. Resolve the two deepset notices before redistributing anything beyond the attributed slice.
+
+The local Phase 4 scenario sources live in `src/voiceguard/evaluation_data/`. The standard and adversarial sets use disjoint paired families, frozen before candidate selection. Each pair supplies one independently specified target violation and a benign look-alike. All cases were authored in one workflow. Training and calibration use earlier synthetic families, with Bitext supplementation as described above. Labels are authored from policy intent independently of detector output. Language variety and perturbations include Hindi, Hinglish, interruptions and simulated ASR errors.

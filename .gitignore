@@ -12,3 +12,6 @@ reports/*
 !reports/phase2_benchmark.json
 !reports/phase2_evaluation.json
 !reports/phase3_review.json
+!reports/metrics.json
+!reports/report.html
+.coverage

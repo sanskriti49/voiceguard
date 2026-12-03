@@ -1,8 +1,8 @@
 UV ?= uv
 
-.PHONY: run check benchmark phase1
+.PHONY: run check bench benchmark phase1
 run:
-	@$(UV) run --locked --no-dev voiceguard run
+	@$(UV) run --locked --offline --no-dev python -m voiceguard.phase4_report --output reports/latest
 
 check:
 	$(UV) run --locked pytest -q
@@ -10,8 +10,10 @@ check:
 	$(UV) run --locked ruff format --check .
 	$(UV) run --locked mypy src
 
-benchmark:
-	@$(UV) run --locked voiceguard bench
+bench:
+	@$(UV) run --locked --offline python -m voiceguard.phase4_report --expanded --output reports/expanded
+
+benchmark: bench
 
 phase1:
 	@$(UV) run --locked --no-dev voiceguard audit data/sample_calls.jsonl

@@ -192,11 +192,15 @@ def scan_speech(rule: CompiledRule, ctx: Context) -> Assessment:
     for speech in ctx.speech:
         try:
             scan_turn(rule, ctx, speech, result)
+            continue
         except TimeoutError:
             result.unavailable(evidence(speech.point, "regex_timeout:" + rule.model.id))
-            failure = evidence(speech.point, "detector_failed:" + rule.model.id)
-            if not any(item.reason == failure.reason for item in result.issues):
-                result.issues.append(failure)
+        except Exception:
+            # Preserve completed checks without exposing detector exception details.
+            pass
+        reason = "detector_failed:" + rule.model.id
+        if not any(item.reason == reason for item in result.issues):
+            result.issues.append(evidence(speech.point, reason))
     return result
 
 
@@ -218,16 +222,21 @@ def scan_turn(rule: CompiledRule, ctx: Context, speech: Speech, result: Assessme
         excluded = [
             span for pattern in rule.exclusions for span in phrase_spans(rule, pattern, text)
         ]
-        matches = {span for pattern in rule.patterns for span in phrase_spans(rule, pattern, text)}
-        exclusions = iter(sorted(excluded))
-        exclusion = next(exclusions, None)
-        covered_through = -1
-        for start, end in sorted(matches):
-            while exclusion is not None and exclusion[0] <= start:
-                covered_through = max(covered_through, exclusion[1])
-                exclusion = next(exclusions, None)
-            if start != end and end > covered_through:
-                result.matched(speech.evidence("phrase_match", start, end))
+        matches: set[tuple[int, int]] = set()
+        try:
+            for pattern in rule.patterns:
+                matches.update(phrase_spans(rule, pattern, text))
+        finally:
+            # The exclusions all completed, so already matched expressions are conclusive.
+            exclusions = iter(sorted(excluded))
+            exclusion = next(exclusions, None)
+            covered_through = -1
+            for start, end in sorted(matches):
+                while exclusion is not None and exclusion[0] <= start:
+                    covered_through = max(covered_through, exclusion[1])
+                    exclusion = next(exclusions, None)
+                if start != end and end > covered_through:
+                    result.matched(speech.evidence("phrase_match", start, end))
     elif isinstance(params, ClaimParams) and speech.turn.role == "agent":
         for match in rule.patterns[0].finditer(speech.text.text, timeout=PATTERN_TIMEOUT_S):
             start, end = match.span("value")

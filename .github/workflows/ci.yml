@@ -1,4 +1,4 @@
-name: Phase 1 checks
+name: VoiceGuard checks
 
 on: [push, pull_request]
 
@@ -28,3 +28,7 @@ jobs:
       - run: >-
           docker run --rm --network none --read-only --tmpfs /tmp:mode=1777
           voiceguard:ci run --output /tmp/voiceguard-phase3
+      - run: >-
+          docker run --rm --network none --read-only --tmpfs /tmp:mode=1777
+          --entrypoint /app/.venv/bin/python voiceguard:ci
+          -m voiceguard.phase4_report --output /tmp/voiceguard-phase4

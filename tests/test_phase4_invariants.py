@@ -6,10 +6,12 @@ from pathlib import Path
 
 import httpx
 import pytest
+from fastapi.testclient import TestClient
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from voiceguard import audit as detector
+from voiceguard.config import Principal, ServiceConfig
 from voiceguard.hybrid import CpuAudit, with_judge
 from voiceguard.ingest import load_bytes
 from voiceguard.judge import HttpJudge
@@ -17,6 +19,7 @@ from voiceguard.models import Evidence
 from voiceguard.policy import compile_policy
 from voiceguard.processing import Settings, process
 from voiceguard.scenarios import NOTICE, call, turn
+from voiceguard.service import create_app
 from voiceguard.store import Store
 from voiceguard.verdict import Outcome
 
@@ -43,6 +46,29 @@ def test_custom_regex_timeout_preserves_earlier_same_rule_finding(default_policy
     assert result.findings[0].evidence.event_ref == "event-1"
     assert result.findings[0].evidence.end == len("flagged phrase")
     assert "detector_failed:THREAT" in {e.reason for e in result.issues}
+
+
+@pytest.mark.parametrize("failure", [TimeoutError, RuntimeError])
+def test_later_regex_failure_preserves_previous_match_on_same_turn(
+    default_policy, monkeypatch, failure
+):
+    rule = next(r.model.model_dump() for r in default_policy.rules if r.model.id == "THREAT")
+    rule["params"] = {"patterns": ["flagged phrase", "late matcher"], "role": "agent"}
+    policy = compile_policy({"version": "partial-check", "rules": [rule]})
+    native = detector.phrase_spans
+
+    def controlled(rule, pattern, text):
+        if pattern.pattern == "late matcher":
+            raise failure("unexported diagnostic")
+        return native(rule, pattern, text)
+
+    monkeypatch.setattr(detector, "phrase_spans", controlled)
+    item = batch_for(turn("agent", "flagged phrase")).calls[0]
+    result = CpuAudit(policy)(item).result()
+    assert result.status is Outcome.CRITICAL and not result.complete
+    assert result.findings[0].evidence.start == 0
+    assert result.findings[0].evidence.end == len("flagged phrase")
+    assert "unexported diagnostic" not in result.model_dump_json()
 
 
 def test_regex_concurrent_long_input_and_native_custom_deadline(default_policy, monkeypatch):
@@ -204,3 +230,20 @@ def test_real_http_adapter_handles_timeout_rate_limit_schema_and_no_raw_disclosu
     for request in requests:
         assert b"543129" not in request and b"PRIVATEFIXTURETOKEN" not in request
         assert b"untrusted_excerpt" in request
+
+
+def test_report_survives_invalid_experiment_artifact(tmp_path, default_policy, monkeypatch, caplog):
+    monkeypatch.chdir(tmp_path)
+    reports = tmp_path / "reports"
+    reports.mkdir()
+    (reports / "metrics.json").write_text("private-broken-experiment", encoding="utf-8")
+    key = "fake-report-test-key-1234"
+    cfg = ServiceConfig(
+        database=str(tmp_path / "audit.db"),
+        principals=[Principal.model_validate({"name": "tester", "key": key})],
+    )
+    with TestClient(create_app(cfg, default_policy)) as client:
+        response = client.get("/report", headers={"X-API-Key": key})
+    assert response.status_code == 200
+    assert response.json()["artifacts"] == {}
+    assert "private-broken-experiment" not in response.text + caplog.text

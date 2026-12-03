@@ -1780,12 +1780,13 @@ async function operations(area) {
   const info = await api("/report");
   const newest = info.artifacts.phase3_review;
   const legacy = info.artifacts.phase2_evaluation;
-  const scores = newest?.ml?.candidate?.test || legacy?.model?.metrics?.test || {};
-  const baselineScores = newest?.ml?.baseline?.test;
+  const phase4 = info.artifacts.phase4;
+  const scores = phase4?.turn_categories || newest?.ml?.candidate?.test || legacy?.model?.metrics?.test || {};
+  const baselineScores = phase4?.baseline_categories || newest?.ml?.baseline?.test;
   const load = newest?.throughput;
   const oldLoad = info.artifacts.phase2_benchmark;
 
-  const benchEntries = load
+  const benchEntries = phase4?.runs?.length ? phase4.runs : load
     ? Object.entries(load)
         .filter(([, obj]) => obj && Number.isFinite(obj.turns_per_s))
         .map(([k, obj]) => ({
@@ -1834,6 +1835,11 @@ async function operations(area) {
     ),
     section(
       "Held-out ML evaluation",
+      ...(phase4 ? [table(
+        ["Panel", "Support", "Before macro F1", "After macro F1", "95% interval"],
+        Object.entries(phase4.panels).map(([name, row]) => [name, row.support,
+          amount(row.before, 3), amount(row.after, 3), row.confidence_interval.map(x => amount(x, 3)).join("–")])
+      )] : []),
       add(node("p", null, "muted"), termTip("Tier 0 / Tier 1 / Tier 2", "Model tiers"), document.createTextNode(" · Calibrated local classifiers compared against baseline test splits.")),
       table(
         ["Category", "F1", "Baseline F1", "FP", "FN", "ECE"],
@@ -1843,7 +1849,7 @@ async function operations(area) {
           amount(baselineScores?.[category]?.f1, 3),
           row.fp,
           row.fn,
-          amount(row.ece, 3)
+          amount(phase4?.ece?.[category] ?? row.ece, 3)
         ]),
         "No evaluation artifact present."
       )
