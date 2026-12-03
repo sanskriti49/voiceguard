@@ -23,9 +23,19 @@ from .scenarios import NOTICE, call, turn
 from .streaming import MESSAGES, StreamError
 
 IDENT = r"^[a-f0-9]{64}$"
-Asset = Literal["app.js", "styles.css"]
+Asset = Literal["app.js", "styles.css", "theme.js", "icons.js"]
+FontFile = Literal[
+    "source-serif-4-latin-400-normal.woff2",
+    "source-serif-4-latin-600-normal.woff2",
+    "ibm-plex-sans-latin-400-normal.woff2",
+    "ibm-plex-sans-latin-500-normal.woff2",
+    "ibm-plex-sans-latin-600-normal.woff2",
+    "ibm-plex-mono-latin-400-normal.woff2",
+    "ibm-plex-mono-latin-500-normal.woff2",
+]
 Format = Literal["json", "jsonl", "csv"]
 WEB = Path(__file__).with_name("web")
+UI_FONTS = Path(__file__).resolve().parents[2] / "ui" / "static" / "fonts"
 
 
 class ReviewInput(StrictModel):
@@ -147,6 +157,14 @@ def create_app(cfg: ServiceConfig, policy: Policy) -> FastAPI:
     @app.get("/assets/{asset}")
     async def assets(asset: Asset) -> FileResponse:
         return FileResponse(WEB / asset)
+
+    @app.get("/static/fonts/{font_file}")
+    async def fonts(font_file: FontFile) -> FileResponse:
+        bundled = WEB / "fonts" / font_file
+        path = bundled if bundled.is_file() else UI_FONTS / font_file
+        if not path.is_file():
+            raise HTTPException(404, "font_not_found")
+        return FileResponse(path, media_type="font/woff2")
 
     @app.get("/healthz")
     async def health() -> dict[str, str]:
