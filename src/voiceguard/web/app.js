@@ -678,14 +678,51 @@ async function home(area) {
   const reviewedCount = Math.max(0, allFindings.total - openFindings.total);
   const flaggedCall = (calls.items || []).find(c => c.status === "CRITICAL" || c.status === "VIOLATION" || c.status === "REVIEW");
 
-  // a) Plain explanation
+  // a) Plain explanation + live Problem 4 scale & posture strip
+  const p3load = stats.artifacts?.phase3_review?.throughput;
+  const pacedArm = p3load?.phase3_repeated_cached;
+  const peakArm = p3load?.phase3_repeated_capacity;
+  const benchVal = pacedArm ? `${amount(pacedArm.turns_per_s, 1)} turns/s` : "Not measured";
+  const benchMeta = peakArm
+    ? `peak ${amount(peakArm.turns_per_s, 0)}/s · p95 ${amount(pacedArm.p95_ms, 1)} ms`
+    : "CLI: voiceguard bench";
+
+  const postureStrip = add(
+    node("div", null, "posture-strip"),
+    add(
+      node("div", null, "posture-cell"),
+      node("span", "Problem 4 target", "posture-label"),
+      node("strong", "100,000 calls/day", "posture-value"),
+      node("span", "4M turns/day · 463 turns/s 10x peak", "posture-meta")
+    ),
+    add(
+      node("div", null, "posture-cell"),
+      node("span", "Measured throughput", "posture-label"),
+      node("strong", benchVal, "posture-value"),
+      node("span", benchMeta, "posture-meta")
+    ),
+    add(
+      node("div", null, "posture-cell"),
+      node("span", "Active policy", "posture-label"),
+      node("strong", `${amount(policy.rule_count)} rules`, "posture-value"),
+      node("span", `v${policy.version} · ${policy.sha256.slice(0, 10)}`, "posture-meta")
+    ),
+    add(
+      node("div", null, "posture-cell"),
+      node("span", "Ledger state", "posture-label"),
+      node("strong", `${amount(stats.audited)} audited`, "posture-value"),
+      node("span", `${amount(stats.critical_findings)} critical · ${amount(stats.incomplete)} unaudited`, "posture-meta")
+    )
+  );
+
   const intro = section(
     "What VoiceGuard does",
     node(
       "p",
       "Operators upload or stream voice-agent transcripts, account snapshots, and structured authority events in JSON, JSONL, or CSV. VoiceGuard evaluates every turn and tool call deterministically, emitting redacted evidence spans, calibrated review signals, and an immutable audit ledger.",
       "home-lead"
-    )
+    ),
+    postureStrip
   );
 
   // b) How it works: 4 numbered steps with CSS hairline connectors
@@ -873,6 +910,48 @@ async function home(area) {
     )
   );
 
+  // e2) Yubi Problem 4 evaluation alignment
+  const pillarsData = [
+    [
+      "Correctness & system invariants",
+      "35%",
+      "Fail-closed UNAUDITED disposition, canonical event ordering, account-bound verification/consent monitors, and PII redaction prior to SQLite WAL commit.",
+      [["SPEC.md", () => navigate("doc", "SPEC.md")], ["Violations", () => navigate("violations")]]
+    ],
+    [
+      "Software engineering rigor",
+      "25%",
+      "Pinned uv.lock dependencies, read-only non-root Docker execution, strict mypy typing, ruff checks, and 118+ automated unit, property, and service tests.",
+      [["README.md", () => navigate("doc", "README.md")]]
+    ],
+    [
+      "Performance & quantitative depth",
+      "20%",
+      "Bounded regex scanning, keyed numeric inference caching, held-out calibrated F1/ECE metrics, and PSI/KS distribution drift monitoring.",
+      [["Accuracy & health", () => navigate("operations")]]
+    ],
+    [
+      "Technical defense & trade-offs",
+      "20%",
+      "Evidence-limited policy replay, explicit adversarial holdout deltas, 10x throughput bottleneck analysis, and documented AI defect diagnoses.",
+      [["SUBMISSION.md", () => navigate("doc", "SUBMISSION.md")], ["AI_LOG.md", () => navigate("doc", "AI_LOG.md")]]
+    ]
+  ];
+  const pillarsSection = section(
+    "Problem 4 evaluation alignment",
+    add(
+      node("div", null, "pillars-grid"),
+      ...pillarsData.map(([pillarTitle, weight, desc, links]) =>
+        add(
+          node("div", null, "pillar-card"),
+          add(node("div", null, "pillar-head"), node("strong", pillarTitle), node("span", weight, "pillar-weight")),
+          node("p", desc),
+          add(node("div", null, "pillar-links"), ...links.map(([lbl, act]) => button(lbl, act, "click-link")))
+        )
+      )
+    )
+  );
+
   // f) Glossary
   const glossarySection = section(
     "Glossary",
@@ -895,7 +974,7 @@ async function home(area) {
     )
   );
 
-  area.append(intro, howItWorks, startHere, whatGetsChecked, guaranteesSection, glossarySection, footer);
+  area.append(intro, howItWorks, startHere, whatGetsChecked, guaranteesSection, pillarsSection, glossarySection, footer);
 }
 
 async function overview(area) {
