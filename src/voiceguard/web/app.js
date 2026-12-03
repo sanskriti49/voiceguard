@@ -412,7 +412,7 @@ function displayCall(item) {
   return button(item.id.slice(0, 12), () => navigate("call", item.id), "click-link");
 }
 
-function svgRuleBarChart(rules) {
+function svgRuleBarChart(rules, severityByRule = new Map()) {
   const items = rules.slice(0, 8);
   if (!items.length) {
     return emptyActionBox("No rule findings recorded yet.", "voiceguard run");
@@ -452,12 +452,16 @@ function svgRuleBarChart(rules) {
     });
     label.textContent = row.rule.length > 20 ? row.rule.slice(0, 19) + "…" : row.rule;
 
+    const sev = severityByRule.get(row.rule);
+    const barClass = sev && ["critical", "high", "medium", "low"].includes(sev)
+      ? "chart-bar-" + sev
+      : "chart-bar";
     const bar = svgEl("rect", {
       x: labelW,
       y: y + 4,
       width: barW.toFixed(1),
       height: barH,
-      class: "chart-bar"
+      class: barClass
     });
 
     const val = svgEl("text", {
@@ -472,6 +476,49 @@ function svgRuleBarChart(rules) {
   });
 
   return add(node("div", null, "chart-box"), svg);
+}
+
+function svgOutcomeDistribution(outcomes, audited) {
+  if (!audited) return null;
+  const order = [
+    ["CRITICAL", "chart-bar-critical", "CRITICAL"],
+    ["VIOLATION", "chart-bar-high", "VIOLATION"],
+    ["REVIEW", "chart-bar-medium", "REVIEW"],
+    ["UNAUDITED", "chart-bar", "UNAUDITED"],
+    ["CLEAN", "outcome-clean-bar", "CLEAN"]
+  ];
+  const entries = order
+    .map(([keyName, cls, label]) => ({ keyName, cls, label, count: outcomes[keyName] || 0 }))
+    .filter(item => item.count > 0);
+  if (!entries.length) return null;
+
+  const width = 360;
+  const height = 10;
+  const svg = svgEl("svg", {
+    viewBox: `0 0 ${width} ${height}`,
+    class: "chart-svg",
+    role: "img",
+    "aria-label": "Call outcome distribution"
+  });
+  let x = 0;
+  entries.forEach((item, idx) => {
+    const segW = idx === entries.length - 1 ? width - x : (item.count / audited) * width;
+    if (segW > 0) {
+      svg.append(svgEl("rect", {
+        x: x.toFixed(1),
+        y: 0,
+        width: Math.max(1, segW).toFixed(1),
+        height: height,
+        class: item.cls === "outcome-clean-bar" ? "outcome-seg-clean" : item.cls
+      }));
+      x += segW;
+    }
+  });
+  const legend = add(
+    node("div", null, "outcome-legend"),
+    ...entries.map(item => node("span", `${item.label} ${amount(item.count)}`))
+  );
+  return add(node("div"), add(node("div", null, "chart-box"), svg), legend);
 }
 
 function svgRiskSparkline(callsList) {
@@ -746,10 +793,16 @@ async function home(area) {
     ...[...grouped.entries()].map(([catName, catRules], idx) => {
       const details = node("details", null, "rule-group-details");
       if (idx === 0) details.open = true;
+      const sevCounts = new Map();
+      for (const r of catRules) sevCounts.set(r.severity, (sevCounts.get(r.severity) || 0) + 1);
+      const sevSummary = ["critical", "high", "medium", "low"]
+        .filter(s => sevCounts.has(s))
+        .map(s => `${sevCounts.get(s)} ${s}`)
+        .join(" · ");
       const summaryRow = add(
         node("summary", null, "rule-group-summary"),
         node("span", catName),
-        node("span", `${catRules.length} rules`, "rule-group-count")
+        node("span", `${catRules.length} rules (${sevSummary})`, "rule-group-count")
       );
       const list = add(
         node("div", null, "rule-list"),
@@ -847,9 +900,10 @@ async function home(area) {
 
 async function overview(area) {
   title(area, "overview", button("Run an audit", () => navigate("audit"), "btn-primary"));
-  const [stats, calls] = await Promise.all([api("/report"), api("/calls?limit=16")]);
+  const [stats, calls, policy] = await Promise.all([api("/report"), api("/calls?limit=16"), api("/policy/summary")]);
   setPolicy(stats.policy_version);
 
+  const severityByRule = new Map((policy.rules || []).map(r => [r.id, r.severity]));
   const outcomes = stats.outcomes || {};
   const flaggedCount = (outcomes.VIOLATION || 0) + (outcomes.CRITICAL || 0);
   const strip = add(
@@ -889,8 +943,9 @@ async function overview(area) {
     )
   );
 
-  const ruleChart = svgRuleBarChart(stats.rules || []);
+  const ruleChart = svgRuleBarChart(stats.rules || [], severityByRule);
   const sparkline = svgRiskSparkline(calls.items || []);
+  const outcomeBar = svgOutcomeDistribution(outcomes, stats.audited);
 
   const healthItems = [
     ["Calls in last minute", amount(stats.calls_last_minute)],
@@ -899,7 +954,11 @@ async function overview(area) {
     ["Dead-lettered jobs", amount(stats.counters.dead_lettered)],
     [termTip("Drift", "Drift status"), stats.drift.status.replaceAll("_", " ")]
   ];
-  const processingChildren = [statList(healthItems)];
+  const processingChildren = [];
+  if (outcomeBar) {
+    processingChildren.push(node("h3", "Call outcome mix"), outcomeBar);
+  }
+  processingChildren.push(statList(healthItems));
   if (sparkline) {
     processingChildren.push(node("h3", "Recent call risk trajectory"), sparkline);
   }
@@ -1046,15 +1105,25 @@ async function audit(area) {
     "muted"
   );
 
-  // Upload mode controls
+  // Upload mode controls with dropzone
   const selection = node("input", null, "file");
   selection.type = "file";
   selection.id = "audit-file";
   selection.accept = ".json,.jsonl,.csv";
-  const fileLabel = node("label", "Transcript file (.json, .jsonl, .csv)");
+  const fileLabel = node("label", "Drop or select a transcript file (.json, .jsonl, .csv)");
   fileLabel.htmlFor = "audit-file";
-  const uploadBox = add(node("div"), fileLabel, selection);
+  const uploadBox = add(node("div", null, "file-drop"), fileLabel, selection);
   uploadBox.hidden = true;
+  uploadBox.addEventListener("dragover", e => {
+    e.preventDefault();
+    uploadBox.classList.add("drag-active");
+  });
+  uploadBox.addEventListener("dragleave", () => uploadBox.classList.remove("drag-active"));
+  uploadBox.addEventListener("drop", e => {
+    e.preventDefault();
+    uploadBox.classList.remove("drag-active");
+    if (e.dataTransfer?.files?.length) selection.files = e.dataTransfer.files;
+  });
 
   // Paste mode controls
   const pasteLabel = node("label", "Single call JSON transcript");
@@ -1269,7 +1338,13 @@ async function audit(area) {
     output
   );
 
-  area.append(add(node("div", null, "audit-steps"), step1, step2, step3));
+  area.append(
+    add(
+      node("div", null, "audit-workbench"),
+      add(node("div", null, "audit-workbench-left"), step1, step2),
+      step3
+    )
+  );
 }
 
 function field(labelText, type, choices) {
@@ -1318,7 +1393,7 @@ async function listFindings(area, reviewing) {
     offset = 0;
     refresh().catch(fail);
   }, "btn-secondary");
-  form.append(add(node("div", null, "actions"), apply, reset));
+  form.append(add(node("div", null, "filters-actions"), apply, reset));
 
   const display = section(reviewing ? "Findings awaiting review" : "Recorded findings");
   area.append(form, display);
@@ -1425,10 +1500,11 @@ async function investigation(area, id) {
   const data = await api("/calls/" + id);
   const thread = node("div", null, "thread");
   for (const event of data.events) {
+    const stampLabel = event.timestamp ? formatDate(event.timestamp) : "seq " + event.ordinal;
     const header = add(
       node("header"),
       node("strong", "#" + event.ordinal + " " + (event.role || event.kind)),
-      node("span", formatDate(event.timestamp))
+      node("span", stampLabel)
     );
     const message = event.kind === "turn"
       ? marked(event.text, event.highlights || [])
@@ -1452,8 +1528,14 @@ async function investigation(area, id) {
   }
   if (!thread.children.length) thread.append(node("p", "This audit has no retained events.", "empty"));
 
+  const latestDecisionByFinding = new Map();
+  for (const row of data.review_history) {
+    latestDecisionByFinding.set(row.finding, row.decision);
+  }
+
   const findings = node("div");
   for (const item of data.findings) {
+    const currentDecision = latestDecisionByFinding.get(item.id) || "open";
     const form = node("form");
     const note = node("textarea");
     note.maxLength = 1000;
@@ -1482,7 +1564,11 @@ async function investigation(area, id) {
     findings.append(
       add(
         node("article", null, "finding"),
-        add(node("div", null, "finding-head"), node("span", item.rule_id, "finding-rule"), badge(item.severity)),
+        add(
+          node("div", null, "finding-head"),
+          node("span", item.rule_id, "finding-rule"),
+          add(node("div", null, "actions"), badge(item.severity), badge(currentDecision))
+        ),
         node("p", (item.evidence.event_ref || "Call-level evidence") + " · " + item.evidence.reason.replaceAll("_", " ")),
         node("p", explainFinding(item), "muted"),
         node("p", item.sources.join(", ") + " · confidence " + amount(item.confidence * 100, 1) + "%", "muted mono"),
@@ -1846,6 +1932,9 @@ async function unlock(value) {
     document.querySelector("#login").hidden = true;
     document.querySelector("#lock").hidden = false;
     document.querySelector("#connection").textContent = "Authenticated";
+    for (const tab of document.querySelectorAll("nav button[data-view]")) {
+      tab.classList.remove("nav-locked");
+    }
     const route = parseHash();
     if (route) {
       await render(route.target, route.id, false);
@@ -1876,6 +1965,9 @@ document.querySelector("#lock").addEventListener("click", () => {
   document.querySelector("#login").hidden = false;
   document.querySelector("#lock").hidden = true;
   document.querySelector("#connection").textContent = "Locked";
+  for (const tab of document.querySelectorAll("nav button[data-view]")) {
+    tab.classList.add("nav-locked");
+  }
 });
 
 for (const tab of document.querySelectorAll("nav button[data-view]")) {

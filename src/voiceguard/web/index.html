@@ -22,12 +22,12 @@
         <span class="brand-sub">AUDIT LEDGER</span>
       </div>
       <nav aria-label="Workspace">
-        <button type="button" data-view="home" aria-current="page">Home</button>
-        <button type="button" data-view="overview">Overview</button>
-        <button type="button" data-view="audit">Run an audit</button>
-        <button type="button" data-view="violations">Violations</button>
-        <button type="button" data-view="reviews">Review queue</button>
-        <button type="button" data-view="operations">Accuracy &amp; health</button>
+        <button type="button" data-view="home" aria-current="page" class="nav-locked">Home</button>
+        <button type="button" data-view="overview" class="nav-locked">Overview</button>
+        <button type="button" data-view="audit" class="nav-locked">Run an audit</button>
+        <button type="button" data-view="violations" class="nav-locked">Violations</button>
+        <button type="button" data-view="reviews" class="nav-locked">Review queue</button>
+        <button type="button" data-view="operations" class="nav-locked">Accuracy &amp; health</button>
       </nav>
       <div class="rail-footer">
         <div class="rail-status">
@@ -57,16 +57,30 @@
       </header>
       <main id="workspace" tabindex="-1">
         <section class="panel login" id="login">
-          <h1>Authorize session</h1>
-          <p class="muted">Enter an operator or reviewer API key to audit transcripts, inspect evidence spans, and record review decisions.</p>
-          <form id="login-form">
-            <label for="key">API key</label>
-            <input id="key" type="password" autocomplete="off" required>
-            <div class="actions">
-              <button class="btn-primary" type="submit">Unlock console</button>
-              <button id="demo-key" class="btn-secondary" type="button">Use local demo key</button>
+          <div class="login-grid">
+            <div class="login-main">
+              <span class="step-badge">SESSION GATE</span>
+              <h1>Authorize session</h1>
+              <p class="muted">Enter an operator or reviewer API key to audit call transcripts, inspect redacted evidence spans, and record review decisions.</p>
+              <form id="login-form">
+                <label for="key">API key</label>
+                <input id="key" type="password" placeholder="Enter API key or load local demo key" autocomplete="off" required>
+                <div class="actions">
+                  <button class="btn-primary" type="submit">Unlock console</button>
+                  <button id="demo-key" class="btn-secondary" type="button">Use local demo key</button>
+                </div>
+              </form>
             </div>
-          </form>
+            <aside class="login-aside" aria-label="Ledger posture">
+              <h2 class="login-aside-title">Ledger posture</h2>
+              <div class="compact">
+                <div class="compact-row"><span>Engine</span><strong>Tier 0 + Tier 1</strong></div>
+                <div class="compact-row"><span>Storage</span><strong>Redacted SQLite WAL</strong></div>
+                <div class="compact-row"><span>Failure mode</span><strong>Fail-closed UNAUDITED</strong></div>
+                <div class="compact-row"><span>Demo key</span><strong>voiceguard-local-demo</strong></div>
+              </div>
+            </aside>
+          </div>
         </section>
         <p id="feedback" class="feedback" role="status" hidden></p>
         <section id="view" aria-live="polite"></section>
