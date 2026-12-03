@@ -22,7 +22,7 @@ from .temporal import Frame, Monitor, Point, evidence
 
 EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 MAX_EVIDENCE_PER_RULE = 64
-PATTERN_TIMEOUT_S = 0.02
+PATTERN_TIMEOUT_S = 0.10
 
 
 @dataclass(frozen=True, slots=True)
@@ -342,6 +342,10 @@ def evaluate(rule: CompiledRule, ctx: Context) -> Assessment:
 def audit(item: CallInput, policy: Policy) -> AuditResult:
     # The export schema is an allowlist. No source fields, excerpts or exceptions cross it.
     ctx = context(item, scan_pii=any(isinstance(rule.params, PiiParams) for rule in policy.rules))
+    return audit_context(item.ref, ctx, policy)
+
+
+def audit_context(call_ref: str, ctx: Context, policy: Policy) -> AuditResult:
     findings = []
     for rule in policy.rules:
         try:
@@ -357,11 +361,14 @@ def audit(item: CallInput, policy: Policy) -> AuditResult:
                     )
                 )
             ctx.issues.extend(result.issues)
+        except TimeoutError:
+            ctx.issues.append(Evidence(reason="regex_timeout:" + rule.model.id))
+            ctx.issues.append(Evidence(reason="detector_failed:" + rule.model.id))
         except Exception:
             ctx.issues.append(Evidence(reason="detector_failed:" + rule.model.id))
     verdict = Verdict.VIOLATION if findings else Verdict.INCOMPLETE if ctx.issues else Verdict.CLEAN
     return AuditResult(
-        call_ref=item.ref,
+        call_ref=call_ref,
         status=verdict,
         complete=not ctx.issues,
         policy_version=policy.sha256,

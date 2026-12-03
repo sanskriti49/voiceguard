@@ -95,3 +95,11 @@ def test_cardinal_amounts_preserve_source_phrase(raw, phrase, digits):
     norm = normalize(raw)
     start = norm.text.index(digits)
     assert raw[slice(*norm.original_span(start, start + len(digits)))] == phrase
+
+
+def test_grouped_card_followed_by_sentence_punctuation():
+    text = "Your number is 4111 1111 1111 1111."
+    normalized = normalize(text)
+    card = next(span for span in find_pii(normalized) if span.kind == "card")
+    assert text[slice(*normalized.original_span(card.start, card.end))] == "4111 1111 1111 1111"
+    assert redact(text) == "Your number is [REDACTED]."
