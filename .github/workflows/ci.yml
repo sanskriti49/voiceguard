@@ -1,0 +1,22 @@
+name: Phase 1 checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12.12'
+      - run: python -m pip install uv==0.13.12
+      - run: uv lock --check
+      - run: uv run --locked voiceguard policy validate
+      - run: make run
+      - run: make check
+      - run: docker build -t voiceguard:ci .
+      - run: docker run --rm --network none --read-only voiceguard:ci

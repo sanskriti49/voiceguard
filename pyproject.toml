@@ -1,0 +1,53 @@
+[project]
+name = "voiceguard"
+version = "0.1.0"
+description = "Offline deterministic safety audits for fintech voice agents"
+requires-python = ">=3.12,<3.13"
+dependencies = ["pydantic==2.14.4", "PyYAML==6.0.3", "regex==2026.12.2", "tzdata==2026.2"]
+
+[project.scripts]
+voiceguard = "voiceguard.cli:main"
+
+[build-system]
+requires = ["hatchling==1.29.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/voiceguard"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"policies/default.yaml" = "voiceguard/default.yaml"
+
+[dependency-groups]
+dev = [
+    "hypothesis==6.151.9",
+    "mypy==1.19.1",
+    "pytest==9.0.2",
+    "ruff==0.15.7",
+    "types-PyYAML==6.0.12.20250915",
+    "types-regex==2026.11.30.20261201",
+]
+
+[tool.uv]
+build-constraint-dependencies = [
+    "hatchling==1.29.0",
+    "packaging==26.4",
+    "pathspec==1.1.1",
+    "pluggy==1.7.0",
+    "trove-classifiers==2026.9.21.13",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+mypy_path = "src"
