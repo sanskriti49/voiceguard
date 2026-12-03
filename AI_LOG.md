@@ -27,3 +27,19 @@ Codex (GPT-6) assisted with implementation, test authoring, debugging and docume
 | Negating critical precedence failed the dedicated aggregation test. A second mutation initially survived the finding-ID test. | The test previously submitted duplicate terminal writes together, concealing a skipped first write. It now checks the first commit before replay, and then verifies identical IDs after replay. The strengthened test caught the mutant. Both source mutations were restored. |
 
 The instrumented Tier 0 rerun completed three 500-call batches after the timeout change. The opaque original exception remains unconfirmed. The final throughput report retains the peak shortfall.
+
+
+## Phase 3 review
+
+| Observed issue | Diagnosis and change |
+| --- | --- |
+| The historical incomplete THREAT audit had only an opaque detector failure code. | The old per-expression wall timer could conflate scheduler delay with regex work. The four exact default expressions have flat alternatives and bounded input. They now use possessive runs without a per-match wall timer. Customized regex still use the deadline. Long near-miss tests compare the old and new spans. The original opaque exception remains unknowable from that record. |
+| Several Phase 2 classes had no true positives, and distress had high calibration error on one held-out family. | Added independent development pairs and typed reply/context cues. Froze new test and adversarial families before fitting. On the new common test, the candidate regressed versus Phase 2. It improved the matched adversarial metric. The models remain review aids and their separate confusion matrices are retained. |
+| Repeated prepared feature rows were still vectorized on each turn. | Added a bounded process-local keyed fingerprint cache for numeric predictions. The benchmark includes uncached controls and a distinct-utterance arm so the cache benefit is visible without generalizing it to all calls. |
+| An interrupted stream could suppress the same reason code for both an inferred missing prerequisite and an explicit trusted denial. | Monitor slots now record the denial provenance and retain the confirmed denial regardless of an interrupted finalization. |
+| A write fault after inserting the stream result could otherwise be mistaken for successful finalization. | Result, evidence, and receipt are committed together. The fault-injection test verifies no durable acknowledgement or persisted result and then retries the same finalization. |
+| Cloud adapters initially triggered static-checker import failures on the default installation. | Runtime-enable import boundaries keep optional clients out of the default environment. Local service smoke tests verify the actual clients when installed. |
+| The first full gate found that three simultaneous audio flags collapsed into one. | The cross-tier evidence key dropped rule and reason for unconfirmed signals. Independent metadata evidence now retains both. The audio regression checks all three flags and confirms that report and logs omit the source text. |
+| Browser QA exposed a WebSocket peer-address line from Uvicorn even with access logging disabled. | The CLI suppresses transport-level informational logs. Application lifecycle, audit and review logging retain structured allowlisted fields. |
+
+Browser verification used a local synthetic file upload, redacted evidence highlighting, confirmed review history, the out-of-order live demo, and responsive layouts. Local container smoke checks exercised PostgreSQL migrations and duplicate writes, Redis CAS and TTL, and a Kafka spool reference through durable offset commit.

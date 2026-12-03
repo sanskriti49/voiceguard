@@ -25,3 +25,6 @@ jobs:
           --entrypoint /bin/sh voiceguard:ci -c
           'voiceguard train --output /tmp/model &&
           voiceguard audit data/sample_calls.jsonl --db /tmp/audit.db --model /tmp/model/model.json'
+      - run: >-
+          docker run --rm --network none --read-only --tmpfs /tmp:mode=1777
+          voiceguard:ci run --output /tmp/voiceguard-phase3

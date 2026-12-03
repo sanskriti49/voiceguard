@@ -55,13 +55,13 @@ def aggregate(
         evidence = finding.evidence
         key: tuple[object, ...] = (
             finding.category,
-            finding.rule_id if finding.confirmed else None,
+            finding.rule_id,
             evidence.event_ref,
             evidence.start,
             evidence.end,
-            evidence.reason if finding.confirmed else None,
+            evidence.reason,
         )
-        if not finding.confirmed:
+        if not finding.confirmed and "metadata" not in finding.sources:
             anchored = [
                 k
                 for k, current in merged.items()

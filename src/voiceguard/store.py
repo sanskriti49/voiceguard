@@ -9,10 +9,14 @@ from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
+from time import time
+from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .ingest import CallInput, canonical
-from .models import DeadLetter, ToolCall, Turn
-from .safe_export import export_event
+from .models import AuthorityEvent, DeadLetter, ToolCall, Turn
+from .ops_schema import DDL_OPERATIONS
+from .safe_export import export_event, project
 from .verdict import HybridResult
 
 DDL = """
@@ -59,6 +63,8 @@ class Finished:
     job: Job
     result: HybridResult
     code: str | None = None
+    elapsed_ms: float | None = None
+    trace: tuple[dict[str, object], ...] = ()
 
 
 @contextmanager
@@ -84,17 +90,26 @@ def coordinator(path: Path) -> Iterator[None]:
 
 
 class Store:
+    conn: Any
+
     def __init__(self, path: Path):
         self.conn = sqlite3.connect(path, timeout=10, isolation_level=None)
         self.conn.execute("PRAGMA journal_mode=WAL")
         self.conn.execute("PRAGMA synchronous=FULL")
         self.conn.execute("PRAGMA foreign_keys=ON")
         version = self.conn.execute("PRAGMA user_version").fetchone()[0]
-        if version not in (0, 1):
+        if version not in (0, 1, 2):
             self.conn.close()
             raise ValueError("unsupported database schema")
         if version == 0:
             self.conn.executescript("BEGIN IMMEDIATE;" + DDL + "PRAGMA user_version=1; COMMIT;")
+        if version < 2:
+            self.conn.executescript(
+                "BEGIN IMMEDIATE;" + DDL_OPERATIONS + "PRAGMA user_version=2; COMMIT;"
+            )
+        self._identity()
+
+    def _identity(self) -> None:
         self.conn.execute(
             "INSERT OR IGNORE INTO settings VALUES ('identity', ?)", (secrets.token_bytes(32),)
         )
@@ -107,6 +122,9 @@ class Store:
 
     @contextmanager
     def tx(self) -> Iterator[None]:
+        if self.conn.in_transaction:
+            yield
+            return
         self.conn.execute("BEGIN IMMEDIATE")
         try:
             yield
@@ -119,10 +137,14 @@ class Store:
         return hmac.new(self.key, canonical(value).encode(), hashlib.sha256).hexdigest()
 
     def job(self, item: CallInput, version: str) -> Job:
+        body = item.call.model_dump(mode="json")
+        if body.get("agent_id") is None:
+            body.pop("agent_id", None)
+        for event in body["events"]:
+            if event.get("audio") is None:
+                event.pop("audio", None)
         return Job(
-            self.identify(
-                ["job", version, item.call.model_dump(mode="json"), item.ordered, item.issues]
-            ),
+            self.identify(["job", version, body, item.ordered, item.issues]),
             self.identify(["call", item.call.call_id]),
             item,
         )
@@ -208,29 +230,71 @@ class Store:
                 )
                 if not updated.rowcount:
                     continue
-                self.conn.execute("DELETE FROM findings WHERE job_id=?", (job.id,))
                 self.conn.execute("DELETE FROM events WHERE job_id=?", (job.id,))
-                for ordinal, event in enumerate(job.item.call.events, 1):
-                    if isinstance(event, (Turn, ToolCall)):
-                        payload = json.dumps(export_event(event), ensure_ascii=True)
-                    else:
-                        payload = "{}"
-                    eid = self.identify(["event", job.id, event.event_id, ordinal])
-                    self.conn.execute(
-                        "INSERT INTO events VALUES(?,?,?,?,?)",
-                        (eid, job.id, ordinal, event.kind, payload),
-                    )
+                finding_rows = []
+                offsets: dict[str, list[tuple[str, int, int]]] = {}
                 for finding in result.findings:
-                    identity = [
-                        finding.category,
-                        finding.rule_id,
-                        finding.evidence.model_dump(mode="json"),
-                    ]
+                    ev = finding.evidence
+                    identity = [finding.category, finding.rule_id, ev.model_dump(mode="json")]
                     fid = self.identify(["finding", job.id, identity])
-                    self.conn.execute(
-                        "INSERT INTO findings VALUES(?,?,?)",
-                        (fid, job.id, finding.model_dump_json()),
-                    )
+                    finding_rows.append((fid, job.id, finding.model_dump_json()))
+                    if ev.event_ref and ev.start is not None and ev.end is not None:
+                        offsets.setdefault(ev.event_ref, []).append((fid, ev.start, ev.end))
+                event_rows = []
+                for ordinal, event in enumerate(job.item.call.events, 1):
+                    exported: dict[str, object]
+                    if isinstance(event, Turn):
+                        projection = project(event.text)
+                        exported = export_event(event, projection)
+                        exported["highlights"] = [
+                            {"finding": fid, "start": span[0], "end": span[1]}
+                            for fid, a, b in offsets.get(f"event-{ordinal}", ())
+                            if (span := projection.locate(a, b)) is not None
+                        ]
+                    elif isinstance(event, ToolCall):
+                        exported = export_event(event)
+                    else:
+                        assert isinstance(event, AuthorityEvent)
+                        exported = {
+                            "action": event.action,
+                            "granted": event.granted,
+                            "timestamp": event.timestamp.isoformat() if event.timestamp else None,
+                        }
+                    eid = self.identify(["event", job.id, event.event_id, ordinal])
+                    event_rows.append((eid, job.id, ordinal, event.kind, json.dumps(exported)))
+                self.conn.executemany("INSERT INTO events VALUES(?,?,?,?,?)", event_rows)
+                self.conn.executemany("INSERT OR IGNORE INTO findings VALUES(?,?,?)", finding_rows)
+                self.record_meta(done)
+
+    def record_meta(self, done: Finished) -> None:
+        call = done.job.item.call
+        agent = (
+            "agent-" + self.identify(["agent", call.agent_id])[:12]
+            if call.agent_id
+            else "unassigned"
+        )
+        zone = call.timezone
+        if zone:
+            try:
+                ZoneInfo(zone)
+            except (ZoneInfoNotFoundError, ValueError):
+                zone = "invalid"
+        self.conn.execute("DELETE FROM audit_meta WHERE job_id=?", (done.job.id,))
+        self.conn.execute(
+            "INSERT INTO audit_meta VALUES(?,?,?,?,?,?,?,?)",
+            (
+                done.job.id,
+                time(),
+                agent,
+                call.started_at.isoformat() if call.started_at else None,
+                zone,
+                int(call.account.do_not_call)
+                if call.account and call.account.do_not_call is not None
+                else None,
+                done.elapsed_ms,
+                json.dumps(done.trace),
+            ),
+        )
 
     def counts(self) -> dict[str, int]:
         received, rejected, duplicate = self.conn.execute(

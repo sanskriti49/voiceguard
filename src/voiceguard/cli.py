@@ -43,7 +43,29 @@ def main() -> int:
     policy_actions = policy_parser.add_subparsers(dest="action", required=True)
     validate = policy_actions.add_parser("validate")
     validate.add_argument("policy", nargs="?", type=Path)
+    serve = commands.add_parser("serve", help="launch the local audit console")
+    serve.add_argument("--config", type=Path)
+    serve.add_argument("--db")
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8763)
+    serve.add_argument("--demo", action="store_true")
+    serve.add_argument("--policy", type=Path)
+    offline = commands.add_parser("run", help="fit the offline model and audit a sample")
+    offline.add_argument("--output", type=Path, default=Path("reports/phase3"))
+    benchmark = commands.add_parser("bench", help="compare paced hybrid workloads")
+    benchmark.add_argument("--output", type=Path, default=Path("reports/phase3_review.json"))
+    benchmark.add_argument("--calls", type=int, default=160)
+    report = commands.add_parser("report", help="inspect the local operational ledger")
+    report.add_argument("--db", default="reports/voiceguard.sqlite3")
+    replay = commands.add_parser("replay", help="rerun checks possible from retained evidence")
+    replay.add_argument("call_id")
+    replay.add_argument("--db", default="reports/voiceguard.sqlite3")
+    replay.add_argument("--policy", type=Path)
     args = parser.parse_args()
+    if args.command in {"serve", "run", "bench", "report", "replay"}:
+        from .service_cli import service_command
+
+        return service_command(args)
     if args.command == "train":
         try:
             return training(args.output)

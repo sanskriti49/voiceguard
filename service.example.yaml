@@ -1,0 +1,19 @@
+database: reports/service.sqlite3
+workers: 2
+queue: 8
+mode: thread
+reorder_window: 12
+idle_seconds: 90.0
+rate_per_minute: 600
+asr_min: 0.0
+silence_ms: 0
+flag_interruptions: false
+max_turn_ms: 0
+enable_judge: false
+drift:
+  baseline_seconds: 86400
+  current_seconds: 3600
+  min_samples: 30
+  psi_limit: 0.25
+  ks_limit: 0.2
+  rule_limit: 0.2

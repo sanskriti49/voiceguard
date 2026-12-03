@@ -20,6 +20,7 @@ CALL_ALIASES = {
     "call_id": ("conversation_id", "callId"),
     "events": ("turns", "messages"),
     "timezone": ("tz",),
+    "agent_id": ("agentId",),
     "started_at": ("start_time",),
 }
 EVENT_ALIASES = {
@@ -89,7 +90,10 @@ def event_from(value: object) -> tuple[Event, bool]:
         event.timestamp = event.timestamp.astimezone(UTC)
     unpositioned = event.event_id is None and event.sequence is None and event.timestamp is None
     if event.event_id is None:
-        event.event_id = digest(event.model_dump(mode="json", exclude={"event_id"}))
+        body = event.model_dump(mode="json", exclude={"event_id"})
+        if body.get("audio") is None:
+            body.pop("audio", None)
+        event.event_id = digest(body)
     return event, unpositioned
 
 
@@ -183,6 +187,7 @@ def csv_rows(raw: str) -> list[object]:
         "turns",
         "messages",
         "arguments",
+        "audio",
         "granted",
         "complete",
         "authority_complete",
@@ -210,13 +215,18 @@ def csv_rows(raw: str) -> list[object]:
 
 
 def load(path: Path) -> Batch:
-    batch = Batch()
     try:
         with path.open("rb") as stream:
-            contents = stream.read(MAX_BYTES + 1)
+            return load_bytes(stream.read(MAX_BYTES + 1), path.suffix.lower())
+    except OSError:
+        return Batch(dead_letters=[DeadLetter(record=0, code="invalid_input")])
+
+
+def load_bytes(contents: bytes, extension: str) -> Batch:
+    batch = Batch()
+    try:
         if len(contents) > MAX_BYTES:
             raise ValueError("file limit")
-        extension = path.suffix.lower()
         batch.source = extension + ":" + hashlib.sha256(contents).hexdigest()
         raw = contents.decode("utf-8-sig")
         if extension == ".jsonl":

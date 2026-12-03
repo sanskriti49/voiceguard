@@ -45,6 +45,8 @@ class ProcessingReport:
     latency_ms: dict[str, float]
     elapsed: float
     attempts_failed: int
+    committed: tuple[str, ...] = ()
+    commit_samples_ms: tuple[float, ...] = ()
 
 
 class Pipe(Protocol):
@@ -174,6 +176,7 @@ async def process(
     )
     peak = failed_attempts = 0
     latencies: list[float] = []
+    newly_committed: list[str] = []
 
     async def producer() -> None:
         nonlocal peak
@@ -251,7 +254,12 @@ async def process(
                 result = await with_judge(
                     job.item, work, judge if code is None else None, high=settings.judge_high
                 )
-                await completed.put((Finished(job, result, code), arrival))
+                await completed.put(
+                    (
+                        Finished(job, result, code, (perf_counter() - arrival) * 1000, work.trace),
+                        arrival,
+                    )
+                )
         finally:
             if lane:
                 lane.close()
@@ -275,6 +283,7 @@ async def process(
                 committed = perf_counter()
                 for done, arrival in group:
                     output[done.job.id] = done.result
+                    newly_committed.append(done.job.id)
                     latencies.append(1000 * (committed - arrival))
 
     async with asyncio.TaskGroup() as group:
@@ -292,4 +301,6 @@ async def process(
         latency_summary(latencies),
         perf_counter() - start,
         failed_attempts,
+        tuple(newly_committed),
+        tuple(latencies),
     )

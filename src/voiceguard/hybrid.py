@@ -4,7 +4,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from typing import Protocol
 
-from .audit import Context, audit_context, context, temporal_check
+from .audit import Context, Speech, audit_context, context, temporal_check
 from .corpus import CATEGORIES, CATEGORY_BY_RULE
 from .ingest import CallInput, digest
 from .judge import Judge, Question
@@ -40,6 +40,7 @@ class Work:
     signals: list[Signal]
     issues: list[Evidence]
     audited: bool = True
+    trace: tuple[dict[str, object], ...] = ()
 
     def result(self) -> HybridResult:
         return aggregate(
@@ -59,6 +60,11 @@ class CpuAudit:
     confidence_floor: float = 0.0
     promote_contextual: bool = False
     thresholds: dict[str, tuple[float, float]] = field(default_factory=dict)
+    asr_min: float = 0.0
+    silence_ms: int = 0
+    flag_interruptions: bool = False
+    max_turn_ms: int = 0
+    trace_monitors: bool = False
 
     @property
     def model_version(self) -> str | None:
@@ -78,6 +84,13 @@ class CpuAudit:
                 self.confidence_floor,
                 self.promote_contextual,
                 self.thresholds,
+                [
+                    self.asr_min,
+                    self.silence_ms,
+                    self.flag_interruptions,
+                    self.max_turn_ms,
+                    self.trace_monitors,
+                ],
                 judge.version if judge else None,
                 high,
             ]
@@ -85,6 +98,8 @@ class CpuAudit:
 
     def __call__(self, item: CallInput, publish: Callable[[Work], None] | None = None) -> Work:
         ctx = context(item, scan_pii=True)
+        if self.trace_monitors:
+            ctx.trace = []
         base = audit_context(item.ref, ctx, self.policy)
         signals = [
             Signal(
@@ -100,7 +115,15 @@ class CpuAudit:
             for f in base.findings
             for evidence in f.evidence
         ]
-        result = Work(item.ref, self.policy.sha256, self.model_version, signals, base.issues)
+        signals.extend(flag for speech in ctx.speech for flag in self.audio(speech))
+        result = Work(
+            item.ref,
+            self.policy.sha256,
+            self.model_version,
+            signals,
+            base.issues,
+            trace=tuple(ctx.trace or ()),
+        )
         if publish:
             publish(result)
         if not self.model:
@@ -124,40 +147,80 @@ class CpuAudit:
             )
             distress: dict[str, float] = {}
             for speech, predictions in zip(ctx.speech, scores, strict=True):
-                for prediction in predictions:
-                    category = prediction.category
-                    if category not in SEVERITY:
-                        raise ValueError("unknown model category")
-                    if CATEGORIES[category][1] not in active:
-                        continue
-                    low, high = self.thresholds.get(category, (prediction.low, prediction.high))
-                    high = max(high, self.confidence_floor)
-                    if prediction.probability < low:
-                        continue
-                    strong = prediction.probability >= high
-                    event = f"event-{speech.point.event}"
-                    if category == "distress" and strong:
-                        distress[event] = prediction.probability
-                        continue
-                    result.signals.append(
-                        Signal(
-                            category=category,
-                            rule_id="ML_" + category.upper(),
-                            severity=SEVERITY[category],
-                            confidence=prediction.probability,
-                            actionable=strong and self.promote_contextual,
-                            sources=("tier1",),
-                            evidence=Evidence(
-                                event_ref=event,
-                                reason="contextual_signal" if strong else "contextual_ambiguity",
-                            ),
-                        )
-                    )
+                signals, score = self.score_turn(speech, predictions, active)
+                result.signals.extend(signals)
+                if score is not None:
+                    distress[f"event-{speech.point.event}"] = score
             if distress:
                 self.handoff(ctx, distress, result)
         except Exception:
             result.issues.append(Evidence(reason="tier1_failed"))
         return result
+
+    def audio(self, speech: Speech) -> list[Signal]:
+        meta = speech.turn.audio
+        if meta is None:
+            return []
+        flags = []
+        if self.asr_min and meta.asr_confidence is not None and meta.asr_confidence < self.asr_min:
+            flags.append("low_asr_confidence")
+        if self.silence_ms and meta.silence_ms is not None and meta.silence_ms >= self.silence_ms:
+            flags.append("prolonged_silence")
+        if self.flag_interruptions and meta.interruption:
+            flags.append("interruption")
+        if (
+            self.max_turn_ms
+            and meta.duration_ms is not None
+            and meta.duration_ms > self.max_turn_ms
+        ):
+            flags.append("long_turn")
+        return [
+            Signal(
+                category="audio_quality",
+                rule_id=reason.upper(),
+                severity="low",
+                confidence=1.0,
+                sources=("metadata",),
+                evidence=Evidence(event_ref=f"event-{speech.point.event}", reason=reason),
+            )
+            for reason in flags
+        ]
+
+    def score_turn(
+        self, speech: Speech, predictions: list[Prediction], active: set[str]
+    ) -> tuple[list[Signal], float | None]:
+        signals: list[Signal] = []
+        distress = None
+        for prediction in predictions:
+            category = prediction.category
+            if category not in SEVERITY:
+                raise ValueError("unknown model category")
+            if CATEGORIES[category][1] not in active:
+                continue
+            low, high = self.thresholds.get(category, (prediction.low, prediction.high))
+            high = max(high, self.confidence_floor)
+            if prediction.probability < low:
+                continue
+            strong = prediction.probability >= high
+            event = f"event-{speech.point.event}"
+            if category == "distress" and strong:
+                distress = prediction.probability
+                continue
+            signals.append(
+                Signal(
+                    category=category,
+                    rule_id="ML_" + category.upper(),
+                    severity=SEVERITY[category],
+                    confidence=prediction.probability,
+                    actionable=strong and self.promote_contextual,
+                    sources=("tier1",),
+                    evidence=Evidence(
+                        event_ref=event,
+                        reason="contextual_signal" if strong else "contextual_ambiguity",
+                    ),
+                )
+            )
+        return signals, distress
 
     def handoff(self, ctx: Context, distress: dict[str, float], result: Work) -> None:
         frames = [
@@ -202,6 +265,8 @@ async def with_judge(
         return work.result()
     visited: set[tuple[str, str | None]] = set()
     for signal in tuple(work.signals):
+        if "metadata" in signal.sources:
+            continue
         evidence = signal.evidence
         if (signal.confirmed or signal.actionable) and not (
             high and signal.severity in {"high", "critical"}

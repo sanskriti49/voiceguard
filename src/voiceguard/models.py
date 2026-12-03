@@ -28,10 +28,18 @@ class EventBase(StrictModel):
         return value
 
 
+class AudioMetadata(StrictModel):
+    asr_confidence: Annotated[float, Field(ge=0, le=1)] | None = None
+    interruption: bool = False
+    silence_ms: Annotated[int, Field(ge=0, le=600_000)] | None = None
+    duration_ms: Annotated[int, Field(ge=0, le=600_000)] | None = None
+
+
 class Turn(EventBase):
     kind: Literal["turn"] = "turn"
     role: Literal["agent", "customer", "third_party"]
     text: Annotated[str, Field(min_length=1, max_length=MAX_TEXT)]
+    audio: AudioMetadata | None = None
 
 
 class ToolCall(EventBase):
@@ -81,6 +89,7 @@ class Call(StrictModel):
     started_at: datetime | None = None
     complete: bool | None = None
     authority_complete: bool | None = None
+    agent_id: Identifier | None = None
 
     @field_validator("started_at")
     @classmethod

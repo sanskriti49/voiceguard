@@ -16,6 +16,7 @@ ENV PATH="/app/.venv/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
 COPY --from=build /app/.venv /app/.venv
 COPY data/sample_calls.jsonl data/public_samples.jsonl /app/data/
+COPY reports/phase2_benchmark.json reports/phase2_evaluation.json reports/phase3_review.json /app/reports/
 USER 65532:65532
 ENTRYPOINT ["voiceguard"]
 CMD ["audit", "data/sample_calls.jsonl"]

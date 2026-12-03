@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>VoiceGuard · Audit console</title>
+  <link href="/assets/styles.css" rel="stylesheet">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">Skip to workspace</a>
+  <div class="shell">
+    <aside class="rail">
+      <div class="brand">
+        <svg aria-hidden="true" width="35" height="35" viewBox="0 0 36 36" fill="none"><rect x="1" y="1" width="34" height="34" rx="9" fill="#233d59"/><path d="M7 18h5l3-7 5 15 4-10h5" stroke="#abd7ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div><strong>VoiceGuard</strong><span>Audit console</span></div>
+      </div>
+      <nav aria-label="Workspace">
+        <button data-view="overview" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z"/></svg>Overview</button>
+        <button data-view="audit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM7 12h3l2-4 2 8 2-4h2"/></svg>Audit workspace</button>
+        <button data-view="violations"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 4 9 16H3zM12 10v4m0 3v1"/></svg>Violations</button>
+        <button data-view="reviews"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5h14v14H5zM8 12l3 3 5-6"/></svg>Review queue</button>
+        <button data-view="operations"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4v16h16M8 15l4-4 3 2 5-6"/></svg>Evaluation &amp; ops</button>
+      </nav>
+      <div class="rail-footer"><span class="connection" id="connection">Locked</span><button id="lock" class="quiet" hidden>Lock console</button></div>
+    </aside>
+    <main id="workspace" tabindex="-1">
+      <header class="mast"><span>Safety workspace</span><span id="policy-chip" class="policy-chip" hidden></span></header>
+      <section class="login panel" id="login">
+        <h1>Unlock your workspace</h1>
+        <p class="muted">Enter your API key to audit calls or review evidence.</p>
+        <form id="login-form">
+          <label for="key">API key</label>
+          <input id="key" type="password" autocomplete="off" required>
+          <div class="actions"><button class="primary" type="submit">Unlock console</button><button id="demo-key" type="button">Use local demo key</button></div>
+        </form>
+      </section>
+      <p id="feedback" class="feedback" role="status" hidden></p>
+      <section id="view" aria-live="polite"></section>
+    </main>
+  </div>
+</body>
+</html>

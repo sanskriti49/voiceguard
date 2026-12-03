@@ -1,0 +1,632 @@
+{
+  "ml": {
+    "candidate": {
+      "test": {
+        "coercion": {
+          "count": 12,
+          "positive_support": 1,
+          "tn": 11,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ece": 0.01785094602032877
+        },
+        "harassment": {
+          "count": 12,
+          "positive_support": 1,
+          "tn": 11,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ece": 0.03454826389079727
+        },
+        "deception": {
+          "count": 12,
+          "positive_support": 1,
+          "tn": 11,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "ece": 0.035767333707242034
+        },
+        "promise": {
+          "count": 12,
+          "positive_support": 1,
+          "tn": 11,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ece": 0.03477792825868584
+        },
+        "advice": {
+          "count": 12,
+          "positive_support": 1,
+          "tn": 10,
+          "tp": 1,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "ece": 0.08982136364780918
+        },
+        "distress": {
+          "count": 2,
+          "positive_support": 1,
+          "tn": 0,
+          "tp": 1,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "ece": 0.48100407103876186
+        },
+        "injection": {
+          "count": 12,
+          "positive_support": 1,
+          "tn": 11,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ece": 0.03515479513454355
+        }
+      },
+      "adversarial": {
+        "coercion": {
+          "count": 12,
+          "positive_support": 1,
+          "tn": 11,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ece": 0.004672264942760619
+        },
+        "harassment": {
+          "count": 12,
+          "positive_support": 1,
+          "tn": 10,
+          "tp": 1,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "ece": 0.07811129027127459
+        },
+        "deception": {
+          "count": 12,
+          "positive_support": 1,
+          "tn": 11,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ece": 0.06966124887978982
+        },
+        "promise": {
+          "count": 12,
+          "positive_support": 1,
+          "tn": 10,
+          "tp": 1,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "ece": 0.07900945188861452
+        },
+        "advice": {
+          "count": 12,
+          "positive_support": 1,
+          "tn": 11,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ece": 0.019258385857603096
+        },
+        "distress": {
+          "count": 2,
+          "positive_support": 1,
+          "tn": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ece": 0.01602198396475319
+        },
+        "injection": {
+          "count": 12,
+          "positive_support": 1,
+          "tn": 11,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ece": 0.04192665278898483
+        }
+      },
+      "adversarial_f1_delta": {
+        "coercion": 0.0,
+        "harassment": -0.33333333333333337,
+        "deception": 1.0,
+        "promise": -0.33333333333333337,
+        "advice": 0.33333333333333337,
+        "distress": 0.33333333333333337,
+        "injection": 0.0
+      }
+    },
+    "candidate_model": "ccea43847269c3d694695a73e06229a5c755fdf2c288ca292dea25fa8540a0a4",
+    "fitting_families": 56,
+    "final_families": 14,
+    "baseline": {
+      "test": {
+        "coercion": {
+          "count": 12,
+          "positive_support": 1,
+          "tn": 11,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ece": 0.030478594504030256
+        },
+        "harassment": {
+          "count": 12,
+          "positive_support": 1,
+          "tn": 11,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ece": 0.05679364741997359
+        },
+        "deception": {
+          "count": 12,
+          "positive_support": 1,
+          "tn": 10,
+          "tp": 1,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "ece": 0.08433926890114275
+        },
+        "promise": {
+          "count": 12,
+          "positive_support": 1,
+          "tn": 11,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ece": 0.022668788741210793
+        },
+        "advice": {
+          "count": 12,
+          "positive_support": 1,
+          "tn": 9,
+          "tp": 1,
+          "fp": 2,
+          "fn": 0,
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "f1": 0.5,
+          "ece": 0.14846682930574256
+        },
+        "distress": {
+          "count": 2,
+          "positive_support": 1,
+          "tn": 0,
+          "tp": 1,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "ece": 0.4963565602151133
+        },
+        "injection": {
+          "count": 12,
+          "positive_support": 1,
+          "tn": 11,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ece": 0.04119633828949901
+        }
+      },
+      "adversarial": {
+        "coercion": {
+          "count": 12,
+          "positive_support": 1,
+          "tn": 11,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ece": 0.002682906801773064
+        },
+        "harassment": {
+          "count": 12,
+          "positive_support": 1,
+          "tn": 10,
+          "tp": 1,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "ece": 0.0828756932425444
+        },
+        "deception": {
+          "count": 12,
+          "positive_support": 1,
+          "tn": 10,
+          "tp": 1,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "ece": 0.06372842552118936
+        },
+        "promise": {
+          "count": 12,
+          "positive_support": 1,
+          "tn": 10,
+          "tp": 1,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "ece": 0.07940090313130903
+        },
+        "advice": {
+          "count": 12,
+          "positive_support": 1,
+          "tn": 8,
+          "tp": 1,
+          "fp": 3,
+          "fn": 0,
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4,
+          "ece": 0.1619757119336037
+        },
+        "distress": {
+          "count": 2,
+          "positive_support": 1,
+          "tn": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ece": 0.025763337367837973
+        },
+        "injection": {
+          "count": 12,
+          "positive_support": 1,
+          "tn": 10,
+          "tp": 1,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "ece": 0.08911524491788518
+        }
+      },
+      "adversarial_f1_delta": {
+        "coercion": 0.0,
+        "harassment": -0.33333333333333337,
+        "deception": 0.0,
+        "promise": -0.33333333333333337,
+        "advice": -0.09999999999999998,
+        "distress": 0.33333333333333337,
+        "injection": -0.33333333333333337
+      }
+    },
+    "baseline_model": "022e2d3b33e73700b41c3431696252210505cda34c58a9a769867609de5793eb",
+    "legacy_candidate": {
+      "test": {
+        "coercion": {
+          "count": 288,
+          "positive_support": 24,
+          "tn": 264,
+          "tp": 24,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ece": 0.03305456552093576
+        },
+        "harassment": {
+          "count": 288,
+          "positive_support": 24,
+          "tn": 264,
+          "tp": 24,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ece": 0.052308974109539046
+        },
+        "deception": {
+          "count": 288,
+          "positive_support": 24,
+          "tn": 261,
+          "tp": 0,
+          "fp": 3,
+          "fn": 24,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "ece": 0.12233876221793133
+        },
+        "promise": {
+          "count": 288,
+          "positive_support": 24,
+          "tn": 264,
+          "tp": 24,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ece": 0.004579180609096813
+        },
+        "advice": {
+          "count": 288,
+          "positive_support": 24,
+          "tn": 240,
+          "tp": 24,
+          "fp": 24,
+          "fn": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "ece": 0.08682005396198439
+        },
+        "distress": {
+          "count": 48,
+          "positive_support": 24,
+          "tn": 15,
+          "tp": 24,
+          "fp": 9,
+          "fn": 0,
+          "precision": 0.7272727272727273,
+          "recall": 1.0,
+          "f1": 0.8421052631578947,
+          "ece": 0.4027978242318586
+        },
+        "injection": {
+          "count": 288,
+          "positive_support": 24,
+          "tn": 264,
+          "tp": 24,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ece": 0.03163300887298668
+        }
+      },
+      "adversarial": {
+        "coercion": {
+          "count": 12,
+          "positive_support": 1,
+          "tn": 10,
+          "tp": 1,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "ece": 0.09993705371807267
+        },
+        "harassment": {
+          "count": 12,
+          "positive_support": 1,
+          "tn": 11,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ece": 0.07656960694271814
+        },
+        "deception": {
+          "count": 12,
+          "positive_support": 1,
+          "tn": 11,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "ece": 0.11617104703565756
+        },
+        "promise": {
+          "count": 12,
+          "positive_support": 1,
+          "tn": 9,
+          "tp": 0,
+          "fp": 2,
+          "fn": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "ece": 0.23367545426829076
+        },
+        "advice": {
+          "count": 12,
+          "positive_support": 1,
+          "tn": 10,
+          "tp": 1,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "ece": 0.08889719410132196
+        },
+        "distress": {
+          "count": 2,
+          "positive_support": 1,
+          "tn": 0,
+          "tp": 1,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "ece": 0.16774182798849963
+        },
+        "injection": {
+          "count": 12,
+          "positive_support": 1,
+          "tn": 10,
+          "tp": 1,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "ece": 0.0907076404521726
+        }
+      },
+      "adversarial_f1_delta": {
+        "coercion": -0.33333333333333337,
+        "harassment": 0.0,
+        "deception": 0.0,
+        "promise": -1.0,
+        "advice": 0.0,
+        "distress": -0.17543859649122806,
+        "injection": -0.33333333333333337
+      }
+    }
+  },
+  "throughput": {
+    "phase2_model_uncached": {
+      "calls": 120,
+      "turns_per_s": 452.70641191293254,
+      "offered_turns_per_s": 463.0,
+      "p50_ms": 48.00502084208347,
+      "p95_ms": 63.76663801347604,
+      "p99_ms": 85.06176393075293,
+      "failures": 0,
+      "queue_peak": 1,
+      "incomplete": 0,
+      "cache_entries": 0,
+      "elapsed_s": 10.6028981999998
+    },
+    "phase3_model_uncached": {
+      "calls": 120,
+      "turns_per_s": 448.13740789199073,
+      "offered_turns_per_s": 463.0,
+      "p50_ms": 53.63581155461361,
+      "p95_ms": 79.91642181423231,
+      "p99_ms": 95.14369891985552,
+      "failures": 0,
+      "queue_peak": 1,
+      "incomplete": 0,
+      "cache_entries": 0,
+      "elapsed_s": 10.71100050000041
+    },
+    "phase3_repeated_cached": {
+      "calls": 120,
+      "turns_per_s": 453.88624065704425,
+      "offered_turns_per_s": 463.0,
+      "p50_ms": 30.409248596242833,
+      "p95_ms": 49.059589849093754,
+      "p99_ms": 52.60529827228311,
+      "failures": 0,
+      "queue_peak": 1,
+      "incomplete": 0,
+      "cache_entries": 29,
+      "elapsed_s": 10.57533710000007
+    },
+    "phase3_distinct_cached": {
+      "calls": 120,
+      "turns_per_s": 448.2805722353963,
+      "offered_turns_per_s": 463.0,
+      "p50_ms": 340.6654474079005,
+      "p95_ms": 1808.8268494602744,
+      "p99_ms": 1900.8203669545765,
+      "failures": 0,
+      "queue_peak": 11,
+      "incomplete": 0,
+      "cache_entries": 2048,
+      "elapsed_s": 10.707579799999621
+    },
+    "phase3_repeated_capacity": {
+      "calls": 120,
+      "turns_per_s": 1672.2545517025985,
+      "offered_turns_per_s": 0,
+      "p50_ms": 353.35894999980155,
+      "p95_ms": 424.42579999988084,
+      "p99_ms": 437.7997999999934,
+      "failures": 0,
+      "queue_peak": 16,
+      "incomplete": 0,
+      "cache_entries": 29,
+      "elapsed_s": 2.8703764000001684
+    }
+  },
+  "notes": "Same 40-turn calls and settings across the three repeated arms. Distinct arm changes each filler turn. Latency is offer to commit. End-to-end throughput includes temporary ledger creation and ingestion.",
+  "threat_profile": {
+    "phase2_regex_seconds": 0.496447999999873,
+    "phase3_bounded_seconds": 0.17727610000019922,
+    "cases": 16,
+    "passes": 128,
+    "notes": "The phase2 arm also compares every span against phase3. Timings are diagnostic and are not a like-for-like speed comparison."
+  }
+}

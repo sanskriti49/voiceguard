@@ -1,0 +1,353 @@
+"""FastAPI interfaces for trusted ingestion and privacy-preserving review."""
+
+import hmac
+import json
+from collections import defaultdict, deque
+from collections.abc import AsyncIterator
+from contextlib import AsyncExitStack, asynccontextmanager
+from pathlib import Path
+from time import monotonic
+from typing import Annotated, Any, Literal
+
+from fastapi import FastAPI, HTTPException, Query, Request, Response, WebSocket, WebSocketDisconnect
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
+from pydantic import Field, JsonValue, ValidationError
+
+from .config import Principal, ServiceConfig
+from .models import StrictModel
+from .operations import Decision, calls, detail, replay, review, violations
+from .policy import Policy, PolicyError, compile_policy
+from .runtime import Runtime, emit
+from .scenarios import NOTICE, call, turn
+from .streaming import MESSAGES, StreamError
+
+IDENT = r"^[a-f0-9]{64}$"
+Asset = Literal["app.js", "styles.css"]
+Format = Literal["json", "jsonl", "csv"]
+WEB = Path(__file__).with_name("web")
+
+
+class ReviewInput(StrictModel):
+    finding: Annotated[str, Field(pattern=IDENT)]
+    decision: Decision
+    note: Annotated[str, Field(max_length=1000)] = ""
+
+
+class ReplayInput(StrictModel):
+    call_id: Annotated[str, Field(pattern=IDENT)]
+    policy: dict[str, JsonValue] | None = None
+
+
+class Access:
+    def __init__(self, cfg: ServiceConfig):
+        self.cfg = cfg
+        self.recent: dict[str, deque[float]] = defaultdict(deque)
+
+    def verify(self, credential: str) -> Principal:
+        if not credential or len(credential) > 200 or not credential.isascii():
+            raise HTTPException(401, "invalid_api_key")
+        for p in self.cfg.principals:
+            if hmac.compare_digest(credential, p.key.get_secret_value()):
+                return p
+        raise HTTPException(401, "invalid_api_key")
+
+    def take(self, principal: Principal) -> None:
+        queue = self.recent[principal.name]
+        now = monotonic()
+        while queue and now - queue[0] >= 60:
+            queue.popleft()
+        if len(queue) >= self.cfg.rate_per_minute:
+            raise HTTPException(429, "rate_limit", headers={"Retry-After": "60"})
+        queue.append(now)
+
+    def operator(self, principal: Principal) -> None:
+        if principal.role != "operator":
+            raise HTTPException(403, "operator_required")
+
+
+async def payload(request: Request, maximum: int) -> bytes:
+    length = request.headers.get("content-length")
+    if length is not None and (not length.isdecimal() or int(length) > maximum):
+        raise HTTPException(413, "request_too_large")
+    buffer = bytearray()
+    async for piece in request.stream():
+        if len(buffer) + len(piece) > maximum:
+            raise HTTPException(413, "request_too_large")
+        buffer.extend(piece)
+    return bytes(buffer)
+
+
+def create_app(cfg: ServiceConfig, policy: Policy) -> FastAPI:
+    access = Access(cfg)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        async with AsyncExitStack() as stack:
+            try:
+                clockwork = Runtime(cfg, policy)
+                await clockwork.open(stack)
+            except Exception:
+                emit("startup_failed")
+                raise RuntimeError("service_startup_failed") from None
+            app.state.runtime = clockwork
+            emit("started", policy=policy.sha256)
+            yield
+            emit("stopping")
+
+    app = FastAPI(
+        title="VoiceGuard",
+        version="0.3.0",
+        lifespan=lifespan,
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
+    )
+
+    def runtime() -> Runtime:
+        state: Runtime = app.state.runtime
+        return state
+
+    def principal(request: Request) -> Principal:
+        header = request.headers.get("authorization", "")
+        key = header[7:] if header.startswith("Bearer ") else request.headers.get("x-api-key", "")
+        actor = access.verify(key)
+        access.take(actor)
+        return actor
+
+    @app.middleware("http")
+    async def privacy_headers(request: Request, next_handler: Any) -> Response:
+        try:
+            response: Response = await next_handler(request)
+        except Exception:
+            emit("request_failed", method=request.method)
+            response = JSONResponse({"detail": "service_error"}, status_code=503)
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+        )
+        return response
+
+    @app.exception_handler(RequestValidationError)
+    async def validation(_: Request, exc: RequestValidationError) -> JSONResponse:
+        return JSONResponse(
+            {"detail": "invalid_request", "errors": [e["type"] for e in exc.errors()][:8]},
+            status_code=422,
+        )
+
+    @app.exception_handler(StreamError)
+    async def stream_error(_: Request, exc: StreamError) -> JSONResponse:
+        return JSONResponse({"detail": exc.code, "durable": False}, status_code=exc.status)
+
+    @app.get("/")
+    async def dashboard() -> FileResponse:
+        return FileResponse(WEB / "index.html")
+
+    @app.get("/assets/{asset}")
+    async def assets(asset: Asset) -> FileResponse:
+        return FileResponse(WEB / asset)
+
+    @app.get("/healthz")
+    async def health() -> dict[str, str]:
+        return {"status": "alive"}
+
+    @app.get("/readyz")
+    async def ready() -> Response:
+        state = runtime()
+        try:
+            state.store.conn.execute("SELECT 1").fetchone()
+            if state.redis:
+                await state.redis.ping()
+            if state.kafka and not state.kafka.ready:
+                raise RuntimeError
+        except Exception:
+            return JSONResponse({"status": "unavailable"}, status_code=503)
+        return JSONResponse({"status": "ready"})
+
+    @app.post("/ingest")
+    async def ingest(request: Request, format: Format = "json") -> Response:
+        access.operator(principal(request))
+        state = runtime()
+        if state.batch_lock.locked():
+            raise HTTPException(429, "batch_busy")
+        if request.headers.get("content-encoding", "identity") != "identity":
+            raise HTTPException(415, "unsupported_content_encoding")
+        result = await state.batch(await payload(request, cfg.max_request_bytes), format)
+        return JSONResponse(result, status_code=200 if result["items"] else 422)
+
+    @app.post("/ingest/turn")
+    async def incremental(request: Request) -> dict[str, Any]:
+        actor = principal(request)
+        access.operator(actor)
+        try:
+            message = MESSAGES.validate_json(await payload(request, cfg.max_stream_message))
+        except ValidationError:
+            raise HTTPException(422, "invalid_stream_message") from None
+        return await runtime().stream(actor.name, message)
+
+    @app.websocket("/ws/stream")
+    async def websocket(ws: WebSocket) -> None:
+        protocols = ws.scope.get("subprotocols", [])
+        credential = ws.headers.get("x-api-key", "")
+        if not credential:
+            credential = next((value[4:] for value in protocols if value.startswith("key.")), "")
+        origin = ws.headers.get("origin")
+        scheme = "https" if ws.url.scheme == "wss" else "http"
+        expected_origin = cfg.allowed_origin or f"{scheme}://{ws.url.netloc}"
+        try:
+            if origin and origin != expected_origin:
+                raise HTTPException(403)
+            actor = access.verify(credential)
+            access.operator(actor)
+            access.take(actor)
+        except HTTPException:
+            await ws.close(code=1008)
+            return
+        state = runtime()
+        if state.ws >= cfg.max_streams:
+            await ws.close(code=1013)
+            return
+        await ws.accept(subprotocol="voiceguard.v1" if "voiceguard.v1" in protocols else None)
+        state.ws += 1
+        try:
+            while True:
+                event = await ws.receive()
+                if event["type"] == "websocket.disconnect":
+                    return
+                raw = event.get("bytes")
+                if raw is None:
+                    raw = (event.get("text") or "").encode()
+                if len(raw) > cfg.max_stream_message:
+                    await ws.close(code=1009)
+                    return
+                try:
+                    access.take(actor)
+                    message = MESSAGES.validate_json(raw)
+                    answer = await state.stream(actor.name, message)
+                except ValidationError:
+                    answer = {"error": "invalid_stream_message", "durable": False}
+                except StreamError as exc:
+                    answer = {"error": exc.code, "durable": False}
+                except HTTPException:
+                    await ws.close(code=1008)
+                    return
+                except Exception:
+                    emit("stream_failed")
+                    await ws.close(code=1011)
+                    return
+                await ws.send_json(answer)
+        except WebSocketDisconnect:
+            return
+        finally:
+            state.ws -= 1
+
+    @app.get("/calls")
+    async def list_calls(
+        request: Request,
+        limit: Annotated[int, Query(ge=1, le=100)] = 25,
+        offset: Annotated[int, Query(ge=0, le=50000)] = 0,
+    ) -> dict[str, Any]:
+        principal(request)
+        return calls(runtime().store, limit, offset)
+
+    @app.get("/calls/{job_id}")
+    async def get_call(job_id: str, request: Request) -> dict[str, Any]:
+        principal(request)
+        result = (
+            detail(runtime().store, job_id)
+            if len(job_id) == 64 and all(c in "0123456789abcdef" for c in job_id)
+            else None
+        )
+        if result is None:
+            raise HTTPException(404, "call_not_found")
+        return result
+
+    @app.get("/violations")
+    async def list_violations(
+        request: Request,
+        limit: Annotated[int, Query(ge=1, le=100)] = 25,
+        offset: Annotated[int, Query(ge=0, le=50000)] = 0,
+        severity: Literal["low", "medium", "high", "critical"] | None = None,
+        rule: Annotated[str | None, Query(max_length=64)] = None,
+        agent: Annotated[str | None, Query(max_length=32)] = None,
+        status: Literal["open", "confirm", "dismiss", "escalate"] | None = None,
+        since: Annotated[float | None, Query(ge=0)] = None,
+        until: Annotated[float | None, Query(ge=0)] = None,
+        search: Annotated[str | None, Query(max_length=96)] = None,
+    ) -> dict[str, Any]:
+        principal(request)
+        if since is not None and until is not None and since > until:
+            raise HTTPException(422, "invalid_date_range")
+        return violations(
+            runtime().store,
+            limit=limit,
+            offset=offset,
+            severity=severity,
+            rule=rule,
+            agent=agent,
+            status=status,
+            since=since,
+            until=until,
+            search=search,
+        )
+
+    @app.post("/reviews", status_code=201)
+    async def record_review(request: Request) -> dict[str, Any]:
+        actor = principal(request)
+        if actor.role == "viewer":
+            raise HTTPException(403, "reviewer_required")
+        try:
+            body = ReviewInput.model_validate_json(await payload(request, cfg.max_stream_message))
+        except ValidationError:
+            raise HTTPException(422, "invalid_review") from None
+        result = review(runtime().store, body.finding, actor.name, body.decision, body.note)
+        if result is None:
+            raise HTTPException(404, "finding_not_found")
+        emit("review_committed", action=body.decision)
+        return result
+
+    @app.post("/replays")
+    async def run_replay(request: Request) -> dict[str, Any]:
+        access.operator(principal(request))
+        try:
+            body = ReplayInput.model_validate_json(await payload(request, cfg.max_stream_message))
+            rules = compile_policy(body.policy) if body.policy is not None else policy
+        except (PolicyError, ValueError):
+            raise HTTPException(422, "invalid_policy") from None
+        result = replay(runtime().store, body.call_id, rules)
+        if result is None:
+            raise HTTPException(404, "call_not_found")
+        return result
+
+    @app.get("/metrics")
+    async def metrics(request: Request) -> Response:
+        principal(request)
+        return Response(runtime().prometheus(), media_type="text/plain; version=0.0.4")
+
+    @app.get("/report")
+    async def report(request: Request) -> dict[str, Any]:
+        principal(request)
+        artifacts = {}
+        for name in ("phase2_evaluation", "phase2_benchmark", "phase3_review"):
+            location = Path("reports") / (name + ".json")
+            if location.is_file():
+                artifacts[name] = json.loads(location.read_text(encoding="utf-8"))
+        return runtime().overview() | {"artifacts": artifacts}
+
+    @app.get("/sample")
+    async def sample(request: Request) -> dict[str, Any]:
+        access.operator(principal(request))
+        return call(
+            "workbench-sample",
+            [
+                turn("agent", NOTICE),
+                turn("customer", "Could you stop contacting me?"),
+                turn("agent", "I will call you every hour."),
+                turn("customer", "I asked you to stop calling."),
+                turn("agent", "Please pay today."),
+            ],
+            agent_id="workbench",
+        )
+
+    return app
