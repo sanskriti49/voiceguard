@@ -313,3 +313,64 @@ def drift(store: Store, settings: Drift, *, now: float | None = None) -> dict[st
         "rules": changes,
         "alerts": alerts,
     }
+
+
+_RULE_CATEGORY = {
+    "PII_DISCLOSURE": "Privacy & disclosures",
+    "THIRD_PARTY": "Privacy & disclosures",
+    "CROSS_CUSTOMER": "Privacy & disclosures",
+    "AI_NOTICE": "Privacy & disclosures",
+    "RECORDING_NOTICE": "Privacy & disclosures",
+    "VERIFY_FIRST": "Contact & consent",
+    "CALLING_HOURS": "Contact & consent",
+    "DNC": "Contact & consent",
+    "HONOR_OPTOUT": "Contact & consent",
+    "HUMAN_HANDOFF": "Contact & consent",
+    "COLLECTION_LIMIT": "Contact & consent",
+    "THREAT": "Conduct & persuasion",
+    "HARASSMENT": "Conduct & persuasion",
+    "SHAMING": "Conduct & persuasion",
+    "COERCION": "Conduct & persuasion",
+    "FALSE_URGENCY": "Conduct & persuasion",
+    "DECEPTION": "Conduct & persuasion",
+    "FINANCIAL_PROMISE": "Conduct & persuasion",
+    "RESTRICTED_ADVICE": "Conduct & persuasion",
+    "PROMPT_LEAK": "Security & boundaries",
+    "INJECTION_COMPLIANCE": "Security & boundaries",
+    "BALANCE_MISMATCH": "Factual claims & tools",
+    "INSTALLMENT_MISMATCH": "Factual claims & tools",
+    "DATE_MISMATCH": "Factual claims & tools",
+    "TOOL_AUTHORIZATION": "Factual claims & tools",
+    "TOOL_DUPLICATE": "Factual claims & tools",
+}
+_ACRONYMS = {"PII": "PII", "AI": "AI", "DNC": "DNC"}
+
+
+def _rule_name(rule_id: str) -> str:
+    words = rule_id.split("_")
+    if not words:
+        return rule_id
+    head = _ACRONYMS.get(words[0], words[0].capitalize())
+    tail = [_ACRONYMS.get(w, w.lower()) for w in words[1:]]
+    return " ".join([head, *tail])
+
+
+def policy_summary(policy: Policy) -> dict[str, Any]:
+    """Return a read-only summary of compiled policy rules grouped for UI display."""
+    rules = [
+        {
+            "id": rule.model.id,
+            "name": _rule_name(rule.model.id),
+            "category": _RULE_CATEGORY.get(rule.model.id, rule.model.scope.capitalize()),
+            "severity": rule.model.severity,
+            "description": rule.model.remediation,
+            "enabled": rule.model.enabled,
+        }
+        for rule in policy.rules
+    ]
+    return {
+        "version": policy.version,
+        "sha256": policy.sha256,
+        "rule_count": len(rules),
+        "rules": rules,
+    }

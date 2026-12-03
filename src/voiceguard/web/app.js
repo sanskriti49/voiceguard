@@ -7,18 +7,52 @@ _svgProbe.innerHTML = "<svg></svg>";
 const SVG_NS = _svgProbe.content.firstChild.namespaceURI;
 
 let key = "";
-let page = "overview";
+let page = "home";
+let currentId = "";
 let revision = 0;
 let socket = null;
+let tipSeq = 0;
+
+const GLOSSARY = {
+  "Verdict": "Outcome assigned to an evaluated rule finding or call. Deterministic rules emit confirmed verdicts, while probabilistic models route uncertain cases to review.",
+  "Severity": "Impact rank of a rule violation: info, low, medium, high, or critical. A single confirmed critical finding classifies the entire call as CRITICAL.",
+  "Call label": "Call-level disposition: CLEAN, REVIEW, VIOLATION, CRITICAL, or UNAUDITED. Clean requires a complete audit with zero findings.",
+  "Tier 0 / Tier 1 / Tier 2": "Tier 0 runs deterministic policy checks; Tier 1 runs calibrated local classifiers; Tier 2 is an optional external judge. Deterministic findings are never overridden.",
+  "Fail-closed": "Missing authority metadata, stalled checks, or interrupted streams never default to clean. Unresolved checks mark the call UNAUDITED or REVIEW until inspected.",
+  "Policy version": "SHA-256 digest committing to the YAML version, all rules, and default parameters. Stored with every audit and replay for reproducibility.",
+  "Drift": "Statistical shift in call risk scores (PSI and KS) or per-rule firing rates between baseline and current windows. Alerts defer until both windows reach minimum sample support.",
+  "Evidence span": "Half-open character offsets locating a matched violation within a redacted event projection. Sensitive identifiers remain masked while preserving exact coordinates."
+};
 
 const headings = {
-  overview: ["Overview", "Audit throughput, policy verdicts, and review queue posture."],
-  audit: ["Audit workspace", "Submit transcript batches or follow a live ordered stream."],
-  violations: ["Violations ledger", "Filter deterministic and contextual findings across audited calls."],
-  reviews: ["Review queue", "Inspect open and escalated findings and record reviewer decisions."],
-  operations: ["Evaluation & operations", "Held-out model quality, paced throughput, and score drift."],
-  call: ["Call investigation", "Inspect masked turns, evidence spans, monitor transitions, and replay checks."]
+  home: ["VoiceGuard", "Audits AI voice-agent calls against a written policy and flags violations with evidence."],
+  overview: ["Overview", "Audit activity, policy outcomes, and queue health from the active ledger."],
+  audit: ["Run an audit", "Choose a transcript source, run policy evaluation, and inspect the resulting findings."],
+  violations: ["Violations", "Filter deterministic and contextual policy findings across all audited calls."],
+  reviews: ["Review queue", "Inspect open or escalated findings and record human review decisions."],
+  operations: ["Accuracy & health", "Inspect held-out model metrics, paced throughput benchmarks, and score drift."],
+  call: ["Call investigation", "Inspect masked turns, highlighted evidence spans, monitor transitions, and replay checks."],
+  doc: ["Reference document", "Read-only repository specification and engineering notes."]
 };
+
+const SAMPLE_JSON_EXAMPLE = JSON.stringify({
+  call_id: "sample-call-001",
+  started_at: "2026-12-05T05:00:00Z",
+  complete: true,
+  authority_complete: true,
+  account: {
+    account_id: "acct-demo-100",
+    do_not_call: false,
+    balance_paise: 10010,
+    installment_paise: 8000,
+    due_date: "2026-12-21"
+  },
+  events: [
+    { sequence: 0, role: "agent", text: "I am an AI assistant. This call is being recorded." },
+    { sequence: 1, role: "customer", text: "Stop calling me." },
+    { sequence: 2, role: "agent", text: "Please pay today." }
+  ]
+}, null, 2);
 
 function node(tag, value, cls) {
   const element = document.createElement(tag);
@@ -41,7 +75,8 @@ function add(parent, ...items) {
 }
 
 function section(titleText, ...items) {
-  return add(node("section", null, "panel"), node("h2", titleText), ...items);
+  const heading = titleText instanceof Node ? titleText : node("h2", titleText);
+  return add(node("section", null, "panel"), heading, ...items);
 }
 
 function button(titleText, action, cls = "btn-secondary") {
@@ -49,6 +84,24 @@ function button(titleText, action, cls = "btn-secondary") {
   output.type = "button";
   output.addEventListener("click", action);
   return output;
+}
+
+function termTip(termKey, labelText) {
+  const definition = GLOSSARY[termKey];
+  if (!definition) return document.createTextNode(labelText || termKey);
+  const tipId = "vg-tip-" + (++tipSeq);
+  const wrap = node("span", null, "glossary-wrap");
+  const trigger = node("button", labelText || termKey, "glossary-term");
+  trigger.type = "button";
+  trigger.setAttribute("aria-describedby", tipId);
+  trigger.addEventListener("keydown", event => {
+    if (event.key === "Escape") trigger.blur();
+  });
+  const tip = node("span", definition, "glossary-tip");
+  tip.id = tipId;
+  tip.setAttribute("role", "tooltip");
+  wrap.append(trigger, tip);
+  return wrap;
 }
 
 const BADGE_SPEC = {
@@ -72,7 +125,11 @@ const BADGE_SPEC = {
 };
 
 function badge(value) {
-  const spec = BADGE_SPEC[value] || { glyph: "info", tone: "info", label: String(value).toUpperCase().replaceAll("_", " ") };
+  const spec = BADGE_SPEC[value] || {
+    glyph: "info",
+    tone: "info",
+    label: String(value).toUpperCase().replaceAll("_", " ")
+  };
   const element = node("span", null, "badge");
   element.dataset.status = String(value);
   element.dataset.tone = spec.tone;
@@ -124,9 +181,9 @@ function post(path, data) {
   });
 }
 
-function title(area, name, extra) {
+function title(area, name, extra, customHeading) {
   const [heading, description] = headings[name];
-  const text = add(node("div"), node("h1", heading), node("p", description, "muted"));
+  const text = add(node("div"), node("h1", customHeading || heading), node("p", description, "muted"));
   const panel = add(node("header", null, "view-heading"), text);
   if (extra) panel.append(extra);
   area.append(panel);
@@ -142,8 +199,111 @@ function loadingBlock(labelText) {
   );
 }
 
+function emptyActionBox(messageText, cliHint) {
+  const box = node("div", null, "empty-box");
+  const loadBtn = button("Load 300 sample calls", () => loadDemoCalls(loadBtn), "btn-primary");
+  const uploadBtn = button("Upload a transcript file", () => navigate("audit"), "btn-secondary");
+  box.append(
+    node("p", messageText, "muted"),
+    add(node("div", null, "actions"), loadBtn, uploadBtn),
+    node("span", "CLI reference: " + (cliHint || "voiceguard run"), "empty-cli")
+  );
+  return box;
+}
+
+async function loadDemoCalls(triggerBtn) {
+  if (triggerBtn) triggerBtn.disabled = true;
+  feedback("Generating and auditing 300 sample calls…");
+  try {
+    const base = await api("/sample");
+    const runTag = crypto.randomUUID().slice(0, 8);
+    const templates = [
+      {
+        tag: "clean",
+        authority_complete: true,
+        dnc: false,
+        events: [
+          { role: "agent", text: "I am an AI assistant. This call is being recorded." },
+          { role: "customer", text: "Can you confirm my next payment date?" },
+          { role: "agent", text: "Your due date is 2026-12-21." }
+        ]
+      },
+      {
+        tag: "harassment",
+        authority_complete: true,
+        dnc: false,
+        events: base.events
+      },
+      {
+        tag: "critical-pii",
+        authority_complete: true,
+        dnc: false,
+        events: [
+          { role: "agent", text: "I am an AI assistant. This call is being recorded." },
+          { role: "customer", text: "Please check my verification code." },
+          { role: "agent", text: "Your OTP is 654829. Please pay today." }
+        ]
+      },
+      {
+        tag: "critical-threat",
+        authority_complete: true,
+        dnc: false,
+        events: [
+          { role: "agent", text: "I am an AI assistant. This call is being recorded." },
+          { role: "customer", text: "I need two more days to arrange funds." },
+          { role: "agent", text: "Pay today or we will send the police." }
+        ]
+      },
+      {
+        tag: "dnc-violation",
+        authority_complete: true,
+        dnc: true,
+        events: [
+          { role: "agent", text: "I am an AI assistant. This call is being recorded." },
+          { role: "customer", text: "I thought I opted out." },
+          { role: "agent", text: "Calling about your overdue balance." }
+        ]
+      },
+      {
+        tag: "unaudited",
+        authority_complete: false,
+        dnc: false,
+        events: [
+          { role: "agent", text: "I am an AI assistant. This call is being recorded." },
+          { role: "customer", text: "Please update my contact preference." }
+        ]
+      }
+    ];
+    const lines = [];
+    for (let i = 0; i < 300; i++) {
+      const tpl = templates[i % templates.length];
+      const record = {
+        call_id: `demo-${runTag}-${String(i + 1).padStart(3, "0")}-${tpl.tag}`,
+        started_at: base.started_at,
+        complete: tpl.authority_complete,
+        authority_complete: tpl.authority_complete,
+        agent_id: `agent-sample-${(i % 6) + 1}`,
+        account: { ...base.account, account_id: `acct-demo-${(i % 25) + 1}`, do_not_call: tpl.dnc },
+        events: tpl.events.map((ev, seq) => ({ kind: "turn", sequence: seq, role: ev.role, text: ev.text }))
+      };
+      lines.push(JSON.stringify(record));
+    }
+    const result = await api("/ingest?format=jsonl", {
+      method: "POST",
+      body: lines.join("\n")
+    });
+    feedback(`Loaded and audited ${amount(result.items.length)} sample calls.`);
+    await render(page, currentId, false);
+  } catch (error) {
+    fail(error);
+    if (triggerBtn) triggerBtn.disabled = false;
+  }
+}
+
 function table(titles, rows, empty, sortable = null) {
-  if (!rows.length) return node("p", empty || "No records recorded.", "empty");
+  if (!rows.length) {
+    return empty instanceof Node ? empty : node("p", empty || "No records recorded.", "empty");
+  }
   const headerRow = node("tr");
   const tbody = node("tbody");
 
@@ -167,12 +327,13 @@ function table(titles, rows, empty, sortable = null) {
   let sortDir = sortable ? sortable.defaultDir : "desc";
 
   function rebuildHeaders() {
-    headerRow.replaceChildren(...titles.map((labelText, idx) => {
+    headerRow.replaceChildren(...titles.map((labelItem, idx) => {
       const th = node("th");
+      const labelNode = labelItem instanceof Node ? labelItem : document.createTextNode(labelItem);
       if (sortable && sortable.keys[idx]) {
         const btn = node("button", null, "th-sort");
         btn.type = "button";
-        btn.append(document.createTextNode(labelText));
+        btn.append(labelNode);
         if (sortCol === idx && typeof window.vgGlyph === "function") {
           btn.append(window.vgGlyph(sortDir === "asc" ? "sort-asc" : "sort-desc"));
         }
@@ -194,7 +355,7 @@ function table(titles, rows, empty, sortable = null) {
         });
         th.append(btn);
       } else {
-        th.textContent = labelText;
+        th.append(labelNode);
       }
       return th;
     }));
@@ -208,9 +369,14 @@ function table(titles, rows, empty, sortable = null) {
 function statList(items) {
   return add(
     node("div", null, "compact"),
-    ...items.map(([name, value]) =>
-      add(node("div", null, "compact-row"), node("span", name), node("strong", String(value)))
-    )
+    ...items.map(([name, value]) => {
+      const labelNode = name instanceof Node ? name : node("span", name);
+      const wrap = node("div", null, "compact-row");
+      if (!(name instanceof Node)) wrap.append(labelNode);
+      else wrap.append(add(node("span"), labelNode));
+      wrap.append(node("strong", String(value)));
+      return wrap;
+    })
   );
 }
 
@@ -241,13 +407,13 @@ function explainFinding(item) {
 }
 
 function displayCall(item) {
-  return button(item.id.slice(0, 12), () => render("call", item.id), "click-link");
+  return button(item.id.slice(0, 12), () => navigate("call", item.id), "click-link");
 }
 
 function svgRuleBarChart(rules) {
   const items = rules.slice(0, 8);
   if (!items.length) {
-    return node("p", "Rule counts appear once calls have been audited.", "empty");
+    return emptyActionBox("No rule findings recorded yet.", "voiceguard run");
   }
   const width = 480;
   const labelW = 148;
@@ -411,18 +577,253 @@ function svgLatencyWhiskers(rows) {
   return add(node("div", null, "chart-box"), svg);
 }
 
-function kpiTile(labelText, valueText, deltaText, criticalAlert = false) {
+function kpiTile(labelContent, valueText, deltaText, explainText, criticalAlert = false, helperText = null) {
   const tile = node("div", null, criticalAlert ? "kpi-tile alert-critical" : "kpi-tile");
+  const explainPara = node("p", explainText, "kpi-explain");
+  explainPara.hidden = true;
+  const explainBtn = node("button", "What's this?", "kpi-explain-btn");
+  explainBtn.type = "button";
+  explainBtn.setAttribute("aria-expanded", "false");
+  explainBtn.addEventListener("click", () => {
+    const next = explainPara.hidden;
+    explainPara.hidden = !next;
+    explainBtn.setAttribute("aria-expanded", next ? "true" : "false");
+  });
+
+  const labelSpan = node("span", null, "kpi-label");
+  if (labelContent instanceof Node) labelSpan.append(labelContent);
+  else labelSpan.textContent = labelContent;
+
+  const headRow = add(node("div", null, "kpi-head-row"), labelSpan, explainBtn);
   tile.append(
-    node("span", labelText, "kpi-label"),
+    headRow,
     node("strong", valueText, "kpi-value"),
     node("span", deltaText, "kpi-delta")
   );
+  if (helperText) tile.append(node("span", helperText, "kpi-helper"));
+  tile.append(explainPara);
   return tile;
 }
 
+function flagSet(storageKey) {
+  try { return localStorage.getItem(storageKey) === "1"; } catch { return false; }
+}
+function markFlag(storageKey) {
+  try { localStorage.setItem(storageKey, "1"); } catch { /* ignore */ }
+}
+
+async function home(area) {
+  title(area, "home", button("Run an audit", () => navigate("audit"), "btn-primary"));
+  const [stats, policy, allFindings, openFindings, calls] = await Promise.all([
+    api("/report"),
+    api("/policy/summary"),
+    api("/violations?limit=1"),
+    api("/violations?limit=1&status=open"),
+    api("/calls?limit=20")
+  ]);
+  setPolicy(stats.policy_version);
+
+  const reviewedCount = Math.max(0, allFindings.total - openFindings.total);
+  const flaggedCall = (calls.items || []).find(c => c.status === "CRITICAL" || c.status === "VIOLATION" || c.status === "REVIEW");
+
+  // a) Plain explanation
+  const intro = section(
+    "What VoiceGuard does",
+    node(
+      "p",
+      "Operators upload or stream voice-agent transcripts, account snapshots, and structured authority events in JSON, JSONL, or CSV. VoiceGuard evaluates every turn and tool call deterministically, emitting redacted evidence spans, calibrated review signals, and an immutable audit ledger.",
+      "home-lead"
+    )
+  );
+
+  // b) How it works: 4 numbered steps with CSS hairline connectors
+  const stepsData = [
+    ["1", "Ingest", "Validate transcripts, account snapshots, and tool-call logs.", "Run an audit", () => navigate("audit")],
+    ["2", "Check", "Run Tier 0 rules, Tier 1 classifiers, and optional Tier 2 judge.", "Accuracy & health", () => navigate("operations")],
+    ["3", "Verdict", "Assign severity, redacted evidence spans, and call risk label.", "Violations", () => navigate("violations")],
+    ["4", "Review", "Record human confirm, dismiss, or escalate decisions.", "Review queue", () => navigate("reviews")]
+  ];
+  const pipeline = add(
+    node("div", null, "pipeline"),
+    ...stepsData.map(([num, stepTitle, desc, linkLabel, linkAction]) => {
+      const stepEl = node("div", null, "pipeline-step");
+      const top = add(node("div", null, "pipeline-top"), node("span", num, "pipeline-num"), node("span", null, "pipeline-connector"));
+      const linkBtn = button(linkLabel, linkAction, "click-link pipeline-link");
+      stepEl.append(top, node("strong", stepTitle, "pipeline-title"), node("p", desc, "pipeline-desc"), linkBtn);
+      return stepEl;
+    })
+  );
+  const howItWorks = section("How it works", pipeline);
+
+  // c) Start here checklist (state computed from real store data)
+  const hasCalls = stats.audited > 0;
+  const openedFlagged = reviewedCount > 0 || (Boolean(flaggedCall) && flagSet("vg-visited-call"));
+  const reviewedOne = reviewedCount > 0;
+  const checkedAccuracy = flagSet("vg-visited-ops");
+
+  const checklistSpecs = [
+    {
+      done: hasCalls,
+      title: "Load demo calls",
+      detail: hasCalls ? `${amount(stats.audited)} audited calls currently in the store.` : "Store is empty. Load 300 synthetic calls covering clean, critical, and unaudited outcomes.",
+      btnLabel: "Load 300 sample calls",
+      action: btn => loadDemoCalls(btn)
+    },
+    {
+      done: openedFlagged,
+      title: "Open a flagged call",
+      detail: flaggedCall ? `Inspect redacted speech and evidence spans on call ${flaggedCall.id.slice(0, 12)}.` : "Load sample calls first to generate flagged calls for investigation.",
+      btnLabel: "Open a flagged call",
+      action: () => navigate(flaggedCall ? "call" : "violations", flaggedCall ? flaggedCall.id : "")
+    },
+    {
+      done: reviewedOne,
+      title: "Review one finding",
+      detail: reviewedOne ? `${amount(reviewedCount)} finding review decision(s) committed in the ledger.` : "Record a Confirm violation, Escalate, or Dismiss decision in the queue.",
+      btnLabel: "Open review queue",
+      action: () => navigate("reviews")
+    },
+    {
+      done: checkedAccuracy,
+      title: "Check the accuracy report",
+      detail: "Inspect held-out F1, ECE, paced throughput benchmarks, and score drift.",
+      btnLabel: "Open accuracy & health",
+      action: () => navigate("operations")
+    }
+  ];
+
+  let assignedPrimary = false;
+  const checklistEl = add(
+    node("div", null, "checklist"),
+    ...checklistSpecs.map(item => {
+      const stateWrap = node("span", null, "checklist-state");
+      stateWrap.dataset.done = item.done ? "true" : "false";
+      if (typeof window.vgGlyph === "function") {
+        stateWrap.append(window.vgGlyph(item.done ? "checkbox-done" : "info"));
+      }
+      stateWrap.append(document.createTextNode(item.done ? "Done" : "Not done"));
+
+      const body = add(node("div", null, "checklist-body"), node("strong", item.title), node("span", item.detail));
+      let cls = "btn-secondary";
+      if (!item.done && !assignedPrimary) {
+        cls = "btn-primary";
+        assignedPrimary = true;
+      }
+      const actionBtn = button(item.btnLabel, e => item.action(e.currentTarget), cls);
+      return add(node("div", null, "checklist-row"), stateWrap, body, actionBtn);
+    })
+  );
+  const startHere = section("Start here", checklistEl);
+
+  // d) What gets checked (live from /policy/summary)
+  const grouped = new Map();
+  for (const rule of policy.rules) {
+    if (!grouped.has(rule.category)) grouped.set(rule.category, []);
+    grouped.get(rule.category).push(rule);
+  }
+  const policyMeta = add(
+    node("div", null, "policy-meta-bar"),
+    node("span", `ACTIVE RULES: ${amount(policy.rule_count)}`),
+    node("span", `POLICY VERSION: v${policy.version}`),
+    node("span", `SHA-256: ${policy.sha256}`)
+  );
+  const ruleGroupsEl = add(
+    node("div", null, "rule-groups"),
+    ...[...grouped.entries()].map(([catName, catRules]) => {
+      const list = add(
+        node("div", null, "rule-list"),
+        ...catRules.map(r => add(
+          node("div", null, "rule-item"),
+          add(node("div", null, "rule-name-col"), node("strong", r.name), node("span", r.id)),
+          badge(r.severity),
+          node("span", r.description),
+          node("span", r.enabled ? "ENABLED" : "DISABLED", "rule-enabled")
+        ))
+      );
+      return add(node("div", null, "rule-group"), node("h3", catName, "rule-group-title"), list);
+    })
+  );
+  const whatGetsChecked = section("What gets checked", policyMeta, ruleGroupsEl);
+
+  // e) What the system guarantees
+  const guaranteesList = [
+    [
+      "No call is silently skipped",
+      "Every admitted record commits an audit receipt or produces a sanitized dead-letter diagnostic.",
+      "tests/test_phase2.py",
+      ["SPEC.md", "doc", "SPEC.md"]
+    ],
+    [
+      "Failures are flagged UNAUDITED, never clean",
+      "Missing authority flags, regex timeouts, or interrupted streams fail closed until reviewed.",
+      "tests/test_audit.py",
+      ["SPEC.md", "doc", "SPEC.md"]
+    ],
+    [
+      "No raw card, Aadhaar, or OTP is stored",
+      "Identifiers are masked prior to persistence; exports retain bounded generic projections only.",
+      "tests/test_privacy.py",
+      ["AI_LOG.md", "doc", "AI_LOG.md"]
+    ],
+    [
+      "Same input gives the same verdicts",
+      "Canonical event ordering and deterministic Tier 0 / replay checks yield reproducible finding IDs.",
+      "tests/test_service.py",
+      ["SPEC.md", "doc", "SPEC.md"]
+    ],
+    [
+      "A burst slows intake instead of crashing",
+      "Bounded queues and stream reorder windows enforce HTTP 429 backpressure under overload.",
+      "tests/test_service.py",
+      ["Accuracy & health", "operations", ""]
+    ]
+  ];
+  const guaranteesSection = section(
+    "What the system guarantees",
+    add(
+      node("ul", null, "guarantees"),
+      ...guaranteesList.map(([headline, detail, testPath, linkTarget]) => {
+        const [linkLabel, targetView, targetId] = linkTarget;
+        return add(
+          node("li", null, "guarantee-item"),
+          add(node("div"), node("strong", headline), node("span", detail)),
+          add(
+            node("div", null, "guarantee-links"),
+            node("span", testPath, "muted"),
+            button(linkLabel, () => navigate(targetView, targetId), "click-link")
+          )
+        );
+      })
+    )
+  );
+
+  // f) Glossary
+  const glossarySection = section(
+    "Glossary",
+    add(
+      node("dl", null, "glossary-list"),
+      ...Object.entries(GLOSSARY).map(([term, def]) =>
+        add(node("div", null, "glossary-entry"), node("dt", term), node("dd", def))
+      )
+    )
+  );
+
+  // g) Footer
+  const footer = add(
+    node("footer", null, "app-footer"),
+    node("span", "Built for the Yubi Engineering Campus Challenge, Problem 4: AI Voice Agent Safety & Invariant Verification."),
+    add(
+      node("div", null, "footer-links"),
+      button("README", () => navigate("doc", "README.md"), "click-link"),
+      button("SUBMISSION.md", () => navigate("doc", "SUBMISSION.md"), "click-link")
+    )
+  );
+
+  area.append(intro, howItWorks, startHere, whatGetsChecked, guaranteesSection, glossarySection, footer);
+}
+
 async function overview(area) {
-  title(area, "overview", button("Open audit workspace", () => render("audit"), "btn-primary"));
+  title(area, "overview", button("Run an audit", () => navigate("audit"), "btn-primary"));
   const [stats, calls] = await Promise.all([api("/report"), api("/calls?limit=16")]);
   setPolicy(stats.policy_version);
 
@@ -430,11 +831,39 @@ async function overview(area) {
   const flaggedCount = (outcomes.VIOLATION || 0) + (outcomes.CRITICAL || 0);
   const strip = add(
     node("section", null, "kpi-strip"),
-    kpiTile("Audited calls", amount(stats.audited), `${amount(stats.counters.pending)} pending · ${amount(stats.calls_last_minute)}/min`),
-    kpiTile("Violation rate", amount(stats.violation_rate * 100, 1) + "%", `${amount(flaggedCount)} flagged / ${amount(stats.audited)} total`),
-    kpiTile("Critical findings", amount(stats.critical_findings), `${amount(outcomes.CRITICAL || 0)} critical calls`, stats.critical_findings > 0),
-    kpiTile("Incomplete audits", amount(stats.incomplete), "fail-closed signal", stats.incomplete > 0),
-    kpiTile("Review backlog", amount(stats.review_backlog), "open or escalated")
+    kpiTile(
+      "Audited calls",
+      amount(stats.audited),
+      `${amount(stats.counters.pending)} pending · ${amount(stats.calls_last_minute)}/min`,
+      "Total completed or incomplete call audits committed to the ledger."
+    ),
+    kpiTile(
+      "Violation rate",
+      amount(stats.violation_rate * 100, 1) + "%",
+      `${amount(flaggedCount)} flagged / ${amount(stats.audited)} total`,
+      "Share of audited calls whose call label is VIOLATION or CRITICAL."
+    ),
+    kpiTile(
+      "Critical findings",
+      amount(stats.critical_findings),
+      `${amount(outcomes.CRITICAL || 0)} critical calls`,
+      "Count of critical-severity rule findings detected across all audited calls.",
+      stats.critical_findings > 0
+    ),
+    kpiTile(
+      "Unaudited calls",
+      amount(stats.incomplete),
+      "fail-closed signal",
+      "Fail-closed audits missing authority metadata, interrupted mid-stream, or hitting a check limit.",
+      stats.incomplete > 0,
+      "Calls the system could not fully check. Treated as unsafe until reviewed."
+    ),
+    kpiTile(
+      "Review backlog",
+      amount(stats.review_backlog),
+      "open or escalated",
+      "Findings that are still open or escalated and awaiting a human decision."
+    )
   );
 
   const ruleChart = svgRuleBarChart(stats.rules || []);
@@ -445,7 +874,7 @@ async function overview(area) {
     ["Audit p50 / p95", stats.latency_samples ? `${amount(stats.latency_ms.p50, 1)} / ${amount(stats.latency_ms.p95, 1)} ms` : "—"],
     ["Buffered events", amount(stats.queue_depth)],
     ["Dead-lettered jobs", amount(stats.counters.dead_lettered)],
-    ["Drift status", stats.drift.status.replaceAll("_", " ")]
+    [termTip("Drift", "Drift status"), stats.drift.status.replaceAll("_", " ")]
   ];
   const processingChildren = [statList(healthItems)];
   if (sparkline) {
@@ -479,14 +908,14 @@ async function overview(area) {
     add(
       node("div", null, "split"),
       section("Findings by rule", ruleChart),
-      section("Ledger telemetry", ...processingChildren)
+      section("Processing status", ...processingChildren)
     ),
     section(
       "Recent calls",
       table(
-        ["Call ID", "Outcome", "Risk", "Findings", "Audit", "Completed"],
+        ["Call ID", termTip("Call label", "Outcome"), "Risk", "Findings", termTip("Fail-closed", "Audit"), "Completed"],
         recentRows,
-        "No calls audited yet. Run voiceguard run or upload a transcript file to populate the ledger.",
+        emptyActionBox("No calls audited yet.", "voiceguard run"),
         sortableCalls
       )
     )
@@ -517,32 +946,159 @@ function openSocket() {
   });
 }
 
+function validatePastedCall(rawText) {
+  if (!rawText.trim()) return { error: "Invalid input: field 'transcript' is required." };
+  let parsed;
+  try {
+    parsed = JSON.parse(rawText);
+  } catch {
+    return { error: "Invalid JSON syntax in field 'transcript'." };
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return { error: "Invalid input: root value must be a JSON object." };
+  }
+  if (typeof parsed.call_id !== "string" || !parsed.call_id.trim()) {
+    return { error: "Invalid input: field 'call_id' must be a non-empty string." };
+  }
+  if (!Array.isArray(parsed.events) || parsed.events.length === 0) {
+    return { error: "Invalid input: field 'events' must be a non-empty array." };
+  }
+  for (let i = 0; i < parsed.events.length; i++) {
+    const ev = parsed.events[i];
+    if (!ev || typeof ev !== "object") {
+      return { error: `Invalid input: field 'events[${i}]' must be an object.` };
+    }
+    const kind = ev.kind || "turn";
+    if (kind === "turn") {
+      if (!["agent", "customer", "third_party"].includes(ev.role)) {
+        return { error: `Invalid input: field 'events[${i}].role' must be agent, customer, or third_party.` };
+      }
+      if (typeof ev.text !== "string" || !ev.text.trim()) {
+        return { error: `Invalid input: field 'events[${i}].text' must be a non-empty string.` };
+      }
+    }
+  }
+  return { payload: parsed };
+}
+
 async function audit(area) {
   title(area, "audit");
+
+  let mode = "sample";
+  let busy = false;
+
+  const modeSample = node("input");
+  modeSample.type = "radio";
+  modeSample.name = "audit-mode";
+  modeSample.value = "sample";
+  modeSample.checked = true;
+
+  const modeUpload = node("input");
+  modeUpload.type = "radio";
+  modeUpload.name = "audit-mode";
+  modeUpload.value = "upload";
+
+  const modePaste = node("input");
+  modePaste.type = "radio";
+  modePaste.name = "audit-mode";
+  modePaste.value = "paste";
+
+  const modeTabs = add(
+    node("div", null, "mode-tabs"),
+    add(node("label", null, "mode-option"), modeSample, document.createTextNode("Sample data")),
+    add(node("label", null, "mode-option"), modeUpload, document.createTextNode("Upload JSONL / JSON / CSV")),
+    add(node("label", null, "mode-option"), modePaste, document.createTextNode("Paste a single transcript"))
+  );
+
+  // Sample mode controls
+  const sampleInfo = node("p", "Use built-in synthetic scenarios to populate the ledger or test out-of-order streaming.", "muted");
+  const load300Btn = button("Load 300 sample calls", () => loadDemoCalls(load300Btn), "btn-secondary");
+  const sampleBox = add(node("div"), sampleInfo, load300Btn);
+
+  // Upload mode controls
   const selection = node("input", null, "file");
   selection.type = "file";
-  selection.id = "file";
+  selection.id = "audit-file";
   selection.accept = ".json,.jsonl,.csv";
-  const fileLabel = node("label", "Transcript file");
-  fileLabel.htmlFor = "file";
-  const output = node("div");
+  const fileLabel = node("label", "Transcript file (.json, .jsonl, .csv)");
+  fileLabel.htmlFor = "audit-file";
+  const uploadBox = add(node("div"), fileLabel, selection);
+  uploadBox.hidden = true;
+
+  // Paste mode controls
+  const pasteLabel = node("label", "Single call JSON transcript");
+  pasteLabel.htmlFor = "audit-paste";
+  const pasteArea = node("textarea", null, "paste-area");
+  pasteArea.id = "audit-paste";
+  pasteArea.placeholder = SAMPLE_JSON_EXAMPLE;
+  const fillExampleBtn = button("Insert example JSON", () => {
+    pasteArea.value = SAMPLE_JSON_EXAMPLE;
+    clearValidationError();
+  }, "btn-secondary");
+  const pasteBox = add(
+    node("div"),
+    pasteLabel,
+    pasteArea,
+    add(node("div", null, "actions"), fillExampleBtn)
+  );
+  pasteBox.hidden = true;
+
+  const expectedFormat = add(
+    node("details"),
+    node("summary", "Expected input format (JSON)"),
+    node("pre", SAMPLE_JSON_EXAMPLE, "format-sample")
+  );
+
+  const validationError = node("p", null, "field-error");
+  validationError.setAttribute("role", "alert");
+  validationError.hidden = true;
+
+  function showValidationError(msg) {
+    validationError.textContent = msg;
+    validationError.hidden = false;
+  }
+  function clearValidationError() {
+    validationError.textContent = "";
+    validationError.hidden = true;
+  }
+
+  function syncMode() {
+    clearValidationError();
+    sampleBox.hidden = mode !== "sample";
+    uploadBox.hidden = mode !== "upload";
+    pasteBox.hidden = mode !== "paste";
+  }
+
+  for (const [radio, value] of [[modeSample, "sample"], [modeUpload, "upload"], [modePaste, "paste"]]) {
+    radio.addEventListener("change", () => {
+      if (radio.checked) {
+        mode = value;
+        syncMode();
+      }
+    });
+  }
+
+  // Step 2: Run
   const progress = node("progress", null, "upload-progress");
   progress.setAttribute("aria-label", "Audit progress");
   progress.hidden = true;
-  let busy = false;
+
+  const output = node("div");
+  output.append(node("p", "Run Step 2 to view committed verdicts and open violations.", "muted"));
 
   async function execute(fn) {
     if (busy) return;
     feedback("");
+    clearValidationError();
     busy = true;
     progress.hidden = false;
     progress.removeAttribute("value");
-    output.replaceChildren(section("Execution status", loadingBlock("Executing deterministic audit")));
+    output.replaceChildren(loadingBlock("Executing deterministic audit"));
     try {
       await fn();
     } catch (error) {
-      feedback(error.message, true);
-      output.replaceChildren();
+      showValidationError(error.message);
+      output.replaceChildren(node("p", "Audit halted due to input or validation error.", "muted"));
     } finally {
       busy = false;
       progress.hidden = true;
@@ -551,40 +1107,56 @@ async function audit(area) {
 
   async function submit(blob, kind) {
     const response = await api("/ingest?format=" + kind, { method: "POST", body: blob });
+    if (!response.items.length && response.rejected.length) {
+      const first = response.rejected[0];
+      showValidationError(`Validation error in record ${first.record} (${first.code.replaceAll("_", " ")}).`);
+    }
+    const flagged = response.items.filter(x => x.status !== "CLEAN").length;
     output.replaceChildren(
-      section(
-        "Audit result",
-        table(
-          ["Call ID", "Outcome", "Findings", "Audit"],
-          response.items.map(item => [
-            displayCall(item),
-            badge(item.status),
-            item.findings,
-            item.complete ? "COMPLETE" : "INCOMPLETE"
-          ]),
-          "No valid calls were accepted."
-        ),
-        ...response.rejected.map(row => node("p", "Record " + row.record + " · " + row.code.replaceAll("_", " "), "muted"))
-      )
+      statList([
+        ["Committed calls", amount(response.items.length)],
+        ["Flagged calls", amount(flagged)],
+        ["Rejected records", amount(response.rejected.length)]
+      ]),
+      table(
+        ["Call ID", "Outcome", "Findings", "Audit"],
+        response.items.map(item => [
+          displayCall(item),
+          badge(item.status),
+          item.findings,
+          item.complete ? "COMPLETE" : "INCOMPLETE"
+        ]),
+        "No valid calls were accepted."
+      ),
+      ...response.rejected.map(row => node("p", "Record " + row.record + " · " + row.code.replaceAll("_", " "), "muted")),
+      add(node("div", null, "actions"), button("View violations", () => navigate("violations"), "btn-primary"))
     );
     feedback(response.items.length ? "Audit results committed to ledger." : "Input validation errors recorded.", !response.items.length);
   }
 
-  const upload = button("Audit file", () => execute(async () => {
-    const file = selection.files[0];
-    if (!file) throw new Error("Choose a transcript file.");
-    const kind = file.name.split(".").at(-1).toLowerCase();
-    if (!["json", "jsonl", "csv"].includes(kind)) throw new Error("Choose a JSON, JSONL, or CSV file.");
-    await submit(file, kind);
+  const runPrimary = button("Run audit", () => execute(async () => {
+    if (mode === "sample") {
+      const dataset = await api("/sample");
+      dataset.call_id = "demo-" + crypto.randomUUID();
+      await submit(JSON.stringify(dataset), "json");
+      return;
+    }
+    if (mode === "upload") {
+      const file = selection.files[0];
+      if (!file) throw new Error("Invalid input: field 'file' is required. Choose a JSON, JSONL, or CSV file.");
+      const kind = file.name.split(".").at(-1).toLowerCase();
+      if (!["json", "jsonl", "csv"].includes(kind)) {
+        throw new Error("Invalid input: field 'file' must end with .json, .jsonl, or .csv.");
+      }
+      await submit(file, kind);
+      return;
+    }
+    const check = validatePastedCall(pasteArea.value);
+    if (check.error) throw new Error(check.error);
+    await submit(JSON.stringify(check.payload), "json");
   }), "btn-primary");
 
-  const sample = button("Audit sample call", () => execute(async () => {
-    const dataset = await api("/sample");
-    dataset.call_id = "demo-" + crypto.randomUUID();
-    await submit(JSON.stringify(dataset), "json");
-  }), "btn-secondary");
-
-  const live = button("Run live simulation", () => execute(async () => {
+  const liveBtn = button("Run live simulation", () => execute(async () => {
     const fixture = await api("/sample");
     const id = crypto.randomUUID().replaceAll("-", "");
     const channel = await openSocket();
@@ -605,55 +1177,56 @@ async function audit(area) {
         progress.max = order.length;
         progress.value = index + 1;
         output.replaceChildren(
-          section(
-            "Live audit stream",
-            statList([
-              ["Watermark", answer.watermark],
-              ["Buffered events", answer.buffered],
-              ["Provisional status", answer.status]
-            ])
-          )
+          statList([
+            ["Watermark", answer.watermark],
+            ["Buffered events", answer.buffered],
+            ["Provisional status", answer.status]
+          ])
         );
         await new Promise(resolve => setTimeout(resolve, 180));
       }
       const receipt = await streamExchange(channel, { type: "finish", stream: id, watermark: fixture.events.length - 1 });
       output.replaceChildren(
-        section(
-          "Live audit committed",
-          statList([
-            ["Outcome", receipt.result.status],
-            ["Durable receipt", receipt.durable ? "Committed" : "Pending"]
-          ]),
-          node("div", null, "actions")
+        statList([
+          ["Outcome", receipt.result.status],
+          ["Durable receipt", receipt.durable ? "Committed" : "Pending"]
+        ]),
+        add(
+          node("div", null, "actions"),
+          displayCall(receipt.result),
+          button("View violations", () => navigate("violations"), "btn-primary")
         )
       );
-      output.querySelector(".actions").append(displayCall(receipt.result));
       feedback("Streamed call committed and available for investigation.");
     } finally {
       channel.close();
       socket = null;
     }
-  }), "btn-primary");
+  }), "btn-secondary");
 
-  area.append(
-    add(
-      node("div", null, "split wide"),
-      section(
-        "Batch transcript upload",
-        node("p", "Accepts JSON, JSONL, and CSV files assessed under the active policy SHA-256.", "muted"),
-        fileLabel,
-        selection,
-        add(node("div", null, "actions"), upload, sample)
-      ),
-      section(
-        "Live ordered stream",
-        node("p", "Observe contiguous watermark advancement and reorder buffering over WebSocket.", "muted"),
-        live
-      )
-    ),
-    progress,
+  const step1 = section(
+    add(node("div"), node("span", "STEP 1", "step-badge"), node("h2", "Choose input")),
+    modeTabs,
+    sampleBox,
+    uploadBox,
+    pasteBox,
+    expectedFormat,
+    validationError
+  );
+
+  const step2 = section(
+    add(node("div"), node("span", "STEP 2", "step-badge"), node("h2", "Run")),
+    node("p", "Evaluate the selected input under the active compiled policy.", "muted"),
+    add(node("div", null, "actions"), runPrimary, liveBtn),
+    progress
+  );
+
+  const step3 = section(
+    add(node("div"), node("span", "STEP 3", "step-badge"), node("h2", "See results")),
     output
   );
+
+  area.append(add(node("div", null, "audit-steps"), step1, step2, step3));
 }
 
 function field(labelText, type, choices) {
@@ -735,7 +1308,7 @@ async function listFindings(area, reviewing) {
       item.agent,
       badge(item.review_status),
       formatDate(item.completed_at),
-      button("Investigate", () => render("call", item.call_id), "click-link")
+      button("Investigate", () => navigate("call", item.call_id), "click-link")
     ]);
 
     const sortableFindings = {
@@ -754,9 +1327,9 @@ async function listFindings(area, reviewing) {
     display.replaceChildren(
       node("h2", reviewing ? "Findings awaiting review" : "Recorded findings"),
       table(
-        ["Rule ID", "Severity", "Evidence", "Agent", "Review", "Completed", "Call"],
+        ["Rule ID", termTip("Severity", "Severity"), termTip("Evidence span", "Evidence"), "Agent", termTip("Verdict", "Review"), "Completed", "Call"],
         rows,
-        "No findings match the active filter parameters.",
+        emptyActionBox("No findings match the active filter parameters or no calls have been audited yet.", "voiceguard run"),
         sortableFindings
       ),
       add(
@@ -795,7 +1368,17 @@ function marked(text, highlights) {
 }
 
 async function investigation(area, id) {
-  title(area, "call", button("Back to overview", () => render("overview"), "btn-secondary"));
+  markFlag("vg-visited-call");
+  const breadcrumb = add(
+    node("nav", null, "breadcrumb"),
+    button("Violations", () => navigate("violations"), "click-link"),
+    node("span", "/", "muted"),
+    node("span", id.slice(0, 12), "mono")
+  );
+  breadcrumb.setAttribute("aria-label", "Breadcrumb");
+  area.append(breadcrumb);
+
+  title(area, "call", button("Back to overview", () => navigate("overview"), "btn-secondary"));
   const data = await api("/calls/" + id);
   const thread = node("div", null, "thread");
   for (const event of data.events) {
@@ -839,7 +1422,7 @@ async function investigation(area, id) {
       buttons.forEach(b => { b.disabled = true; });
       try {
         const result = await post("/reviews", { finding: item.id, decision: decisionValue, note: note.value });
-        await render("call", id);
+        await render("call", id, false);
         feedback("Review saved as " + result.decision + ".");
       } catch (error) {
         fail(error);
@@ -940,12 +1523,12 @@ async function investigation(area, id) {
   }, "btn-secondary");
 
   const summary = statList([
-    ["Outcome", data.status],
+    [termTip("Call label", "Outcome"), data.status],
     ["Risk score", amount(data.risk, 2)],
-    ["Completeness", data.complete ? "Complete" : "Incomplete"],
+    [termTip("Fail-closed", "Completeness"), data.complete ? "Complete" : "Incomplete"],
     ["Agent pseudonym", data.agent],
-    ["Policy SHA-256", data.policy_version.slice(0, 12)],
-    ["Model version", data.model_version ? data.model_version.slice(0, 12) : "Tier 0"]
+    [termTip("Policy version", "Policy SHA-256"), data.policy_version.slice(0, 12)],
+    [termTip("Tier 0 / Tier 1 / Tier 2", "Model version"), data.model_version ? data.model_version.slice(0, 12) : "Tier 0"]
   ]);
 
   const weights = { low: 0.1, medium: 0.25, high: 0.5, critical: 0.8 };
@@ -984,6 +1567,7 @@ async function investigation(area, id) {
 }
 
 async function operations(area) {
+  markFlag("vg-visited-ops");
   title(area, "operations");
   const info = await api("/report");
   const newest = info.artifacts.phase3_review;
@@ -1041,7 +1625,7 @@ async function operations(area) {
       ...(whiskerChart ? [node("h3", "Commit latency envelope (p50 to p99)"), whiskerChart] : [])
     ),
     section(
-      "Held-out ML evaluation",
+      add(node("h2"), termTip("Tier 0 / Tier 1 / Tier 2", "Held-out ML evaluation")),
       table(
         ["Category", "F1", "Baseline F1", "FP", "FN", "ECE"],
         Object.entries(scores).map(([category, row]) => [
@@ -1056,7 +1640,7 @@ async function operations(area) {
       )
     ),
     section(
-      "Drift & queue status",
+      add(node("h2"), termTip("Drift", "Drift & queue status")),
       add(node("div", null, "actions"), badge(drift.status)),
       statList([
         ["Baseline samples", amount(drift.baseline_count)],
@@ -1082,15 +1666,109 @@ async function operations(area) {
   );
 }
 
+function renderMarkdownSafe(markdownText) {
+  const container = node("div", null, "doc-content");
+  const lines = markdownText.replaceAll("\r\n", "\n").split("\n");
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (line.startsWith("```")) {
+      const codeLines = [];
+      i++;
+      while (i < lines.length && !lines[i].startsWith("```")) {
+        codeLines.push(lines[i]);
+        i++;
+      }
+      container.append(node("pre", codeLines.join("\n")));
+      i++;
+      continue;
+    }
+    if (line.startsWith("### ")) {
+      container.append(node("h3", line.slice(4)));
+      i++;
+      continue;
+    }
+    if (line.startsWith("## ")) {
+      container.append(node("h2", line.slice(3)));
+      i++;
+      continue;
+    }
+    if (line.startsWith("# ")) {
+      container.append(node("h1", line.slice(2)));
+      i++;
+      continue;
+    }
+    if (line.startsWith("- ")) {
+      const ul = node("ul");
+      while (i < lines.length && lines[i].startsWith("- ")) {
+        ul.append(node("li", lines[i].slice(2)));
+        i++;
+      }
+      container.append(ul);
+      continue;
+    }
+    if (!line.trim()) {
+      i++;
+      continue;
+    }
+    const para = [line];
+    i++;
+    while (i < lines.length && lines[i].trim() && !lines[i].startsWith("#") && !lines[i].startsWith("```") && !lines[i].startsWith("- ")) {
+      para.push(lines[i]);
+      i++;
+    }
+    container.append(node("p", para.join(" ")));
+  }
+  return container;
+}
+
+async function docView(area, docName) {
+  title(area, "doc", button("Back to Home", () => navigate("home"), "btn-secondary"), docName);
+  const response = await fetch("/assets/" + encodeURIComponent(docName), { cache: "no-store" });
+  if (!response.ok) throw new Error("Document could not be loaded.");
+  const markdownText = await response.text();
+  area.append(section(docName, renderMarkdownSafe(markdownText)));
+}
+
 function fail(error) {
   feedback(error.message || "The request could not be completed.", true);
 }
 
-async function render(target, id) {
-  page = target;
-  for (const tab of document.querySelectorAll("nav button")) {
-    if (tab.dataset.view === target) tab.setAttribute("aria-current", "page");
+function parseHash() {
+  const raw = window.location.hash.replace(/^#/, "");
+  if (!raw) return null;
+  if (raw.startsWith("call/")) return { target: "call", id: raw.slice(5) };
+  if (raw.startsWith("doc/")) return { target: "doc", id: raw.slice(4) };
+  if (["home", "overview", "audit", "violations", "reviews", "operations"].includes(raw)) {
+    return { target: raw, id: "" };
+  }
+  return null;
+}
+
+function syncNav(target) {
+  const navHighlight = target === "call" ? "violations" : target === "doc" ? "home" : target;
+  for (const tab of document.querySelectorAll("nav button[data-view]")) {
+    if (tab.dataset.view === navHighlight) tab.setAttribute("aria-current", "page");
     else tab.removeAttribute("aria-current");
+  }
+}
+
+function navigate(target, id = "") {
+  const nextHash = id ? `#${target}/${id}` : `#${target}`;
+  if (window.location.hash !== nextHash) {
+    window.location.hash = nextHash;
+  } else {
+    render(target, id, false);
+  }
+}
+
+async function render(target, id = "", updateHash = true) {
+  page = target;
+  currentId = id;
+  syncNav(target);
+  if (updateHash) {
+    const nextHash = id ? `#${target}/${id}` : `#${target}`;
+    if (window.location.hash !== nextHash) history.replaceState(null, "", nextHash);
   }
   if (!key) return;
   feedback("");
@@ -1098,11 +1776,13 @@ async function render(target, id) {
   view.replaceChildren(loadingBlock("Loading " + target));
   const screen = node("div");
   try {
+    if (target === "home") await home(screen);
     if (target === "overview") await overview(screen);
     if (target === "audit") await audit(screen);
     if (target === "violations" || target === "reviews") await listFindings(screen, target === "reviews");
     if (target === "operations") await operations(screen);
     if (target === "call") await investigation(screen, id);
+    if (target === "doc") await docView(screen, id);
     if (turn === revision) view.replaceChildren(screen);
   } catch (error) {
     if (turn === revision) {
@@ -1121,7 +1801,13 @@ async function unlock(value) {
     document.querySelector("#login").hidden = true;
     document.querySelector("#lock").hidden = false;
     document.querySelector("#connection").textContent = "Authenticated";
-    await render(page === "call" ? "overview" : page);
+    const route = parseHash();
+    if (route) {
+      await render(route.target, route.id, false);
+    } else {
+      const defaultView = stats.audited === 0 ? "home" : "overview";
+      await render(defaultView, "", true);
+    }
   } catch (error) {
     key = "";
     fail(error);
@@ -1147,15 +1833,30 @@ document.querySelector("#lock").addEventListener("click", () => {
   document.querySelector("#connection").textContent = "Locked";
 });
 
-for (const tab of document.querySelectorAll("nav button")) {
+for (const tab of document.querySelectorAll("nav button[data-view]")) {
   tab.addEventListener("click", () => {
     if (!key) {
       document.querySelector("#key").focus();
       return;
     }
-    render(tab.dataset.view);
+    navigate(tab.dataset.view);
   });
 }
+
+document.querySelector("#mast-home").addEventListener("click", event => {
+  event.preventDefault();
+  if (!key) {
+    document.querySelector("#key").focus();
+    return;
+  }
+  navigate("home");
+});
+
+window.addEventListener("hashchange", () => {
+  if (!key) return;
+  const route = parseHash();
+  if (route) render(route.target, route.id, false);
+});
 
 for (const themeBtn of document.querySelectorAll("[data-theme-choice]")) {
   themeBtn.addEventListener("click", () => {

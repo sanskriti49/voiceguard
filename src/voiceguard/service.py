@@ -16,14 +16,26 @@ from pydantic import Field, JsonValue, ValidationError
 
 from .config import Principal, ServiceConfig
 from .models import StrictModel
-from .operations import Decision, calls, detail, replay, review, violations
+from .operations import Decision, calls, detail, policy_summary, replay, review, violations
 from .policy import Policy, PolicyError, compile_policy
 from .runtime import Runtime, emit
 from .scenarios import NOTICE, call, turn
 from .streaming import MESSAGES, StreamError
 
 IDENT = r"^[a-f0-9]{64}$"
-Asset = Literal["app.js", "styles.css", "tokens.css", "theme.js", "icons.js"]
+Asset = Literal[
+    "app.js",
+    "styles.css",
+    "tokens.css",
+    "theme.js",
+    "icons.js",
+    "README.md",
+    "SUBMISSION.md",
+    "SPEC.md",
+    "AI_LOG.md",
+]
+DOCS = frozenset({"README.md", "SUBMISSION.md", "SPEC.md", "AI_LOG.md"})
+REPO_ROOT = Path(__file__).resolve().parents[2]
 FontFile = Literal[
     "source-serif-4-latin-400-normal.woff2",
     "source-serif-4-latin-600-normal.woff2",
@@ -156,6 +168,11 @@ def create_app(cfg: ServiceConfig, policy: Policy) -> FastAPI:
 
     @app.get("/assets/{asset}")
     async def assets(asset: Asset) -> FileResponse:
+        if asset in DOCS:
+            doc_path = Path(asset) if Path(asset).is_file() else REPO_ROOT / asset
+            if not doc_path.is_file():
+                raise HTTPException(404, "doc_not_found")
+            return FileResponse(doc_path, media_type="text/markdown; charset=utf-8")
         return FileResponse(WEB / asset)
 
     @app.get("/static/fonts/{font_file}")
@@ -352,6 +369,11 @@ def create_app(cfg: ServiceConfig, policy: Policy) -> FastAPI:
             if location.is_file():
                 artifacts[name] = json.loads(location.read_text(encoding="utf-8"))
         return runtime().overview() | {"artifacts": artifacts}
+
+    @app.get("/policy/summary")
+    async def get_policy_summary(request: Request) -> dict[str, Any]:
+        principal(request)
+        return policy_summary(policy)
 
     @app.get("/sample")
     async def sample(request: Request) -> dict[str, Any]:

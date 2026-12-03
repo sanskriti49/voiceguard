@@ -22,11 +22,12 @@
         <span class="brand-sub">AUDIT LEDGER</span>
       </div>
       <nav aria-label="Workspace">
-        <button type="button" data-view="overview" aria-current="page">Overview</button>
-        <button type="button" data-view="audit">Audit workspace</button>
+        <button type="button" data-view="home" aria-current="page">Home</button>
+        <button type="button" data-view="overview">Overview</button>
+        <button type="button" data-view="audit">Run an audit</button>
         <button type="button" data-view="violations">Violations</button>
         <button type="button" data-view="reviews">Review queue</button>
-        <button type="button" data-view="operations">Evaluation &amp; ops</button>
+        <button type="button" data-view="operations">Accuracy &amp; health</button>
       </nav>
       <div class="rail-footer">
         <div class="rail-status">
@@ -39,7 +40,11 @@
     <div class="stage">
       <header class="mast">
         <div class="mast-inner">
-          <span class="mast-title">Compliance control ledger</span>
+          <div class="mast-left">
+            <a href="#home" id="mast-home" class="mast-home">Home</a>
+            <span class="mast-sep" aria-hidden="true">/</span>
+            <span class="mast-title">Compliance control ledger</span>
+          </div>
           <div class="mast-controls">
             <span id="policy-chip" class="policy-chip" hidden></span>
             <div class="theme-switch" role="group" aria-label="Theme">

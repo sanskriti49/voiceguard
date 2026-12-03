@@ -70,6 +70,30 @@ def test_ui_bundle_contains_no_banned_patterns_or_external_urls():
             )
 
 
+def test_ui_glossary_and_no_cli_only_empty_states():
+    app_js = (WEB_DIR / "app.js").read_text(encoding="utf-8")
+    required_terms = (
+        "Verdict",
+        "Severity",
+        "Call label",
+        "Tier 0 / Tier 1 / Tier 2",
+        "Fail-closed",
+        "Policy version",
+        "Drift",
+        "Evidence span",
+    )
+    glossary_block = app_js.split("const GLOSSARY = {", 1)[1].split("};", 1)[0]
+    for term in required_terms:
+        assert f'"{term}"' in glossary_block, f"Missing glossary definition for {term}"
+
+    used_tips = set(re.findall(r'termTip\(\s*"([^"]+)"', app_js))
+    assert used_tips, "Expected jargon tooltips in app.js"
+    for tip_term in used_tips:
+        assert f'"{tip_term}"' in glossary_block, f"Tooltip term {tip_term!r} missing from GLOSSARY"
+
+    assert "run voiceguard" not in app_js.lower()
+
+
 def test_theme_tokens_meet_wcag_aa_contrast():
     light, dark = _parse_tokens()
     for name, tokens in (("light", light), ("dark", dark)):
@@ -106,16 +130,15 @@ def test_ui_fonts_and_preloads_are_self_hosted_and_constrained():
 
     css = (WEB_DIR / "styles.css").read_text(encoding="utf-8")
     assert "font-display: swap" in css
-    assert "tabular-nums" in css
+    assert "lining-nums tabular-nums" in css
 
 
-def test_ui_static_assets_and_fonts_served(default_policy, tmp_path):
+def test_ui_static_assets_policy_summary_and_docs_served(default_policy, tmp_path):
+    key = "test-only-secret-123"
     cfg = ServiceConfig.model_validate(
         {
             "database": str(tmp_path / "ui.db"),
-            "principals": [
-                Principal.model_validate({"name": "operator", "key": "test-only-secret-123"})
-            ],
+            "principals": [Principal.model_validate({"name": "operator", "key": key})],
         }
     )
     with TestClient(create_app(cfg, default_policy)) as client:
@@ -126,9 +149,22 @@ def test_ui_static_assets_and_fonts_served(default_policy, tmp_path):
             "/assets/app.js",
             "/assets/theme.js",
             "/assets/icons.js",
+            "/assets/README.md",
+            "/assets/SUBMISSION.md",
             "/static/fonts/ibm-plex-sans-latin-400-normal.woff2",
             "/static/fonts/source-serif-4-latin-600-normal.woff2",
             "/static/fonts/ibm-plex-mono-latin-400-normal.woff2",
         ):
             response = client.get(route)
             assert response.status_code == 200, route
+
+        assert client.get("/policy/summary").status_code == 401
+        summary = client.get("/policy/summary", headers={"x-api-key": key})
+        assert summary.status_code == 200
+        body = summary.json()
+        assert body["version"] == default_policy.version
+        assert body["sha256"] == default_policy.sha256
+        assert body["rule_count"] == len(default_policy.rules)
+        assert len(body["rules"]) == len(default_policy.rules)
+        first = body["rules"][0]
+        assert {"id", "name", "category", "severity", "description", "enabled"} <= set(first)

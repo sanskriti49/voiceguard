@@ -26,6 +26,10 @@
     clean: [
       { tag: "polyline", points: "3,8.5 6.5,12 13,4.5", fill: "none", stroke: "currentColor", "stroke-width": "1.5" }
     ],
+    "checkbox-done": [
+      { tag: "rect", x: "2.5", y: "2.5", width: "11", height: "11", fill: "none", stroke: "currentColor", "stroke-width": "1.5" },
+      { tag: "polyline", points: "5,8.2 7.2,10.5 11.2,5.8", fill: "none", stroke: "currentColor", "stroke-width": "1.5" }
+    ],
     "sort-asc": [
       { tag: "path", d: "M8 13V3M4.5 6.5L8 3L11.5 6.5", fill: "none", stroke: "currentColor", "stroke-width": "1.5" }
     ],
