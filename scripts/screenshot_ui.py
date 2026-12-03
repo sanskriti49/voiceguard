@@ -66,7 +66,17 @@ def verify_behavioral_flows(base_url: str) -> None:
         states = page.locator(".checklist-state").all_text_contents()
         assert len(states) == 4 and all(s.strip().upper() == "NOT DONE" for s in states), states
 
-        # Rule list matches /policy/summary
+        # Test Light / Dark / System toggle updates theme and computed background
+        page.click('[data-theme-choice="dark"]')
+        assert page.evaluate("document.documentElement.dataset.theme") == "dark"
+        dark_bg = page.evaluate("getComputedStyle(document.body).backgroundColor")
+        assert dark_bg == "rgb(14, 18, 22)", dark_bg
+        page.click('[data-theme-choice="light"]')
+        assert page.evaluate("document.documentElement.dataset.theme") == "light"
+        light_bg = page.evaluate("getComputedStyle(document.body).backgroundColor")
+        assert light_bg == "rgb(245, 242, 235)", light_bg
+
+        # Rule list matches /policy/summary (all rules present across category details)
         rendered_rules = page.locator(".rule-item").count()
         assert rendered_rules == policy_summary["rule_count"], (
             f"Rule count mismatch: {rendered_rules} != {policy_summary['rule_count']}"

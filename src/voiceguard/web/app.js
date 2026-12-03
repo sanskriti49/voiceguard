@@ -211,7 +211,7 @@ function emptyActionBox(messageText, cliHint) {
   return box;
 }
 
-async function loadDemoCalls(triggerBtn) {
+async function loadDemoCalls(triggerBtn, rerender = true) {
   if (triggerBtn) triggerBtn.disabled = true;
   feedback("Generating and auditing 300 sample calls…");
   try {
@@ -293,10 +293,12 @@ async function loadDemoCalls(triggerBtn) {
       body: lines.join("\n")
     });
     feedback(`Loaded and audited ${amount(result.items.length)} sample calls.`);
-    await render(page, currentId, false);
+    if (rerender) await render(page, currentId, false);
+    return result;
   } catch (error) {
     fail(error);
     if (triggerBtn) triggerBtn.disabled = false;
+    return null;
   }
 }
 
@@ -477,11 +479,11 @@ function svgRiskSparkline(callsList) {
   const ordered = [...callsList].reverse();
   const values = ordered.map(c => Number.isFinite(c.risk) ? c.risk : 0);
   const width = 360;
-  const height = 74;
   const padL = 28;
   const padR = 8;
   const padT = 8;
-  const padB = 16;
+  const padB = 20;
+  const height = 78;
   const plotW = width - padL - padR;
   const plotH = height - padT - padB;
   const maxVal = Math.max(100, ...values);
@@ -571,10 +573,14 @@ function svgLatencyWhiskers(rows) {
   const zeroTick = svgEl("text", { x: labelW, y: height - 2, "text-anchor": "start", class: "chart-value" });
   zeroTick.textContent = "0 ms";
   const maxTick = svgEl("text", { x: labelW + chartW, y: height - 2, "text-anchor": "end", class: "chart-value" });
-  maxTick.textContent = `p50 tick / p99 cap (max ${amount(maxMs, 0)} ms)`;
+  maxTick.textContent = `${amount(maxMs, 0)} ms max p99`;
   svg.append(zeroTick, maxTick);
 
-  return add(node("div", null, "chart-box"), svg);
+  return add(
+    node("div", null, "chart-box"),
+    svg,
+    node("p", "Vertical tick marks median (p50); line and end cap mark p99 tail latency.", "chart-caption")
+  );
 }
 
 function kpiTile(labelContent, valueText, deltaText, explainText, criticalAlert = false, helperText = null) {
@@ -594,14 +600,13 @@ function kpiTile(labelContent, valueText, deltaText, explainText, criticalAlert 
   if (labelContent instanceof Node) labelSpan.append(labelContent);
   else labelSpan.textContent = labelContent;
 
-  const headRow = add(node("div", null, "kpi-head-row"), labelSpan, explainBtn);
   tile.append(
-    headRow,
+    labelSpan,
     node("strong", valueText, "kpi-value"),
     node("span", deltaText, "kpi-delta")
   );
   if (helperText) tile.append(node("span", helperText, "kpi-helper"));
-  tile.append(explainPara);
+  tile.append(add(node("div", null, "kpi-foot-row"), explainBtn), explainPara);
   return tile;
 }
 
@@ -721,15 +726,31 @@ async function home(area) {
     if (!grouped.has(rule.category)) grouped.set(rule.category, []);
     grouped.get(rule.category).push(rule);
   }
+  const groupDetails = [];
+  let expandedAll = false;
+  const expandToggle = button("Expand all categories", () => {
+    expandedAll = !expandedAll;
+    groupDetails.forEach(d => { d.open = expandedAll; });
+    expandToggle.textContent = expandedAll ? "Collapse categories" : "Expand all categories";
+  }, "click-link");
+
   const policyMeta = add(
     node("div", null, "policy-meta-bar"),
     node("span", `ACTIVE RULES: ${amount(policy.rule_count)}`),
     node("span", `POLICY VERSION: v${policy.version}`),
-    node("span", `SHA-256: ${policy.sha256}`)
+    node("span", `SHA-256: ${policy.sha256}`),
+    expandToggle
   );
   const ruleGroupsEl = add(
     node("div", null, "rule-groups"),
-    ...[...grouped.entries()].map(([catName, catRules]) => {
+    ...[...grouped.entries()].map(([catName, catRules], idx) => {
+      const details = node("details", null, "rule-group-details");
+      if (idx === 0) details.open = true;
+      const summaryRow = add(
+        node("summary", null, "rule-group-summary"),
+        node("span", catName),
+        node("span", `${catRules.length} rules`, "rule-group-count")
+      );
       const list = add(
         node("div", null, "rule-list"),
         ...catRules.map(r => add(
@@ -740,7 +761,9 @@ async function home(area) {
           node("span", r.enabled ? "ENABLED" : "DISABLED", "rule-enabled")
         ))
       );
-      return add(node("div", null, "rule-group"), node("h3", catName, "rule-group-title"), list);
+      details.append(summaryRow, list);
+      groupDetails.push(details);
+      return details;
     })
   );
   const whatGetsChecked = section("What gets checked", policyMeta, ruleGroupsEl);
@@ -984,14 +1007,19 @@ function validatePastedCall(rawText) {
 async function audit(area) {
   title(area, "audit");
 
-  let mode = "sample";
+  let mode = "batch";
   let busy = false;
 
-  const modeSample = node("input");
-  modeSample.type = "radio";
-  modeSample.name = "audit-mode";
-  modeSample.value = "sample";
-  modeSample.checked = true;
+  const modeBatch = node("input");
+  modeBatch.type = "radio";
+  modeBatch.name = "audit-mode";
+  modeBatch.value = "batch";
+  modeBatch.checked = true;
+
+  const modeSingle = node("input");
+  modeSingle.type = "radio";
+  modeSingle.name = "audit-mode";
+  modeSingle.value = "single";
 
   const modeUpload = node("input");
   modeUpload.type = "radio";
@@ -1005,15 +1033,18 @@ async function audit(area) {
 
   const modeTabs = add(
     node("div", null, "mode-tabs"),
-    add(node("label", null, "mode-option"), modeSample, document.createTextNode("Sample data")),
+    add(node("label", null, "mode-option"), modeBatch, document.createTextNode("Sample data (300 calls)")),
+    add(node("label", null, "mode-option"), modeSingle, document.createTextNode("Single sample call")),
     add(node("label", null, "mode-option"), modeUpload, document.createTextNode("Upload JSONL / JSON / CSV")),
     add(node("label", null, "mode-option"), modePaste, document.createTextNode("Paste a single transcript"))
   );
 
-  // Sample mode controls
-  const sampleInfo = node("p", "Use built-in synthetic scenarios to populate the ledger or test out-of-order streaming.", "muted");
-  const load300Btn = button("Load 300 sample calls", () => loadDemoCalls(load300Btn), "btn-secondary");
-  const sampleBox = add(node("div"), sampleInfo, load300Btn);
+  // Sample mode info
+  const sampleBox = node(
+    "p",
+    "Audits synthetic multi-outcome calls (clean, critical PII/threat, DNC, harassment, and incomplete authority) under the active policy.",
+    "muted"
+  );
 
   // Upload mode controls
   const selection = node("input", null, "file");
@@ -1064,12 +1095,13 @@ async function audit(area) {
 
   function syncMode() {
     clearValidationError();
-    sampleBox.hidden = mode !== "sample";
+    sampleBox.hidden = mode !== "batch" && mode !== "single";
     uploadBox.hidden = mode !== "upload";
     pasteBox.hidden = mode !== "paste";
+    expectedFormat.open = mode === "paste";
   }
 
-  for (const [radio, value] of [[modeSample, "sample"], [modeUpload, "upload"], [modePaste, "paste"]]) {
+  for (const [radio, value] of [[modeBatch, "batch"], [modeSingle, "single"], [modeUpload, "upload"], [modePaste, "paste"]]) {
     radio.addEventListener("change", () => {
       if (radio.checked) {
         mode = value;
@@ -1085,6 +1117,35 @@ async function audit(area) {
 
   const output = node("div");
   output.append(node("p", "Run Step 2 to view committed verdicts and open violations.", "muted"));
+
+  function renderIngestResults(response) {
+    if (!response.items.length && response.rejected.length) {
+      const first = response.rejected[0];
+      showValidationError(`Validation error in record ${first.record} (${first.code.replaceAll("_", " ")}).`);
+    }
+    const flagged = response.items.filter(x => x.status !== "CLEAN").length;
+    const shown = response.items.slice(0, 15);
+    output.replaceChildren(
+      statList([
+        ["Committed calls", amount(response.items.length)],
+        ["Flagged calls", amount(flagged)],
+        ["Rejected records", amount(response.rejected.length)]
+      ]),
+      table(
+        ["Call ID", "Outcome", "Findings", "Audit"],
+        shown.map(item => [
+          displayCall(item),
+          badge(item.status),
+          item.findings,
+          item.complete ? "COMPLETE" : "INCOMPLETE"
+        ]),
+        "No valid calls were accepted."
+      ),
+      ...(response.items.length > 15 ? [node("p", `Showing first 15 of ${amount(response.items.length)} committed calls.`, "muted")] : []),
+      ...response.rejected.map(row => node("p", "Record " + row.record + " · " + row.code.replaceAll("_", " "), "muted")),
+      add(node("div", null, "actions"), button("View violations", () => navigate("violations"), "btn-primary"))
+    );
+  }
 
   async function execute(fn) {
     if (busy) return;
@@ -1107,35 +1168,17 @@ async function audit(area) {
 
   async function submit(blob, kind) {
     const response = await api("/ingest?format=" + kind, { method: "POST", body: blob });
-    if (!response.items.length && response.rejected.length) {
-      const first = response.rejected[0];
-      showValidationError(`Validation error in record ${first.record} (${first.code.replaceAll("_", " ")}).`);
-    }
-    const flagged = response.items.filter(x => x.status !== "CLEAN").length;
-    output.replaceChildren(
-      statList([
-        ["Committed calls", amount(response.items.length)],
-        ["Flagged calls", amount(flagged)],
-        ["Rejected records", amount(response.rejected.length)]
-      ]),
-      table(
-        ["Call ID", "Outcome", "Findings", "Audit"],
-        response.items.map(item => [
-          displayCall(item),
-          badge(item.status),
-          item.findings,
-          item.complete ? "COMPLETE" : "INCOMPLETE"
-        ]),
-        "No valid calls were accepted."
-      ),
-      ...response.rejected.map(row => node("p", "Record " + row.record + " · " + row.code.replaceAll("_", " "), "muted")),
-      add(node("div", null, "actions"), button("View violations", () => navigate("violations"), "btn-primary"))
-    );
+    renderIngestResults(response);
     feedback(response.items.length ? "Audit results committed to ledger." : "Input validation errors recorded.", !response.items.length);
   }
 
   const runPrimary = button("Run audit", () => execute(async () => {
-    if (mode === "sample") {
+    if (mode === "batch") {
+      const result = await loadDemoCalls(null, false);
+      if (result) renderIngestResults(result);
+      return;
+    }
+    if (mode === "single") {
       const dataset = await api("/sample");
       dataset.call_id = "demo-" + crypto.randomUUID();
       await submit(JSON.stringify(dataset), "json");
@@ -1625,7 +1668,8 @@ async function operations(area) {
       ...(whiskerChart ? [node("h3", "Commit latency envelope (p50 to p99)"), whiskerChart] : [])
     ),
     section(
-      add(node("h2"), termTip("Tier 0 / Tier 1 / Tier 2", "Held-out ML evaluation")),
+      "Held-out ML evaluation",
+      add(node("p", null, "muted"), termTip("Tier 0 / Tier 1 / Tier 2", "Model tiers"), document.createTextNode(" · Calibrated local classifiers compared against baseline test splits.")),
       table(
         ["Category", "F1", "Baseline F1", "FP", "FN", "ECE"],
         Object.entries(scores).map(([category, row]) => [
@@ -1640,9 +1684,10 @@ async function operations(area) {
       )
     ),
     section(
-      add(node("h2"), termTip("Drift", "Drift & queue status")),
-      add(node("div", null, "actions"), badge(drift.status)),
+      "Drift & queue status",
+      add(node("div", null, "actions status-badge-row"), badge(drift.status)),
       statList([
+        [termTip("Drift", "Drift window status"), drift.status.replaceAll("_", " ")],
         ["Baseline samples", amount(drift.baseline_count)],
         ["Current samples", amount(drift.current_count)],
         ["PSI", amount(drift.psi, 3)],
@@ -1836,6 +1881,7 @@ document.querySelector("#lock").addEventListener("click", () => {
 for (const tab of document.querySelectorAll("nav button[data-view]")) {
   tab.addEventListener("click", () => {
     if (!key) {
+      feedback("Unlock the console with an API key or demo key to open workspace views.", true);
       document.querySelector("#key").focus();
       return;
     }
@@ -1846,6 +1892,7 @@ for (const tab of document.querySelectorAll("nav button[data-view]")) {
 document.querySelector("#mast-home").addEventListener("click", event => {
   event.preventDefault();
   if (!key) {
+    feedback("Unlock the console with an API key or demo key to open workspace views.", true);
     document.querySelector("#key").focus();
     return;
   }
