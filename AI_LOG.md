@@ -54,3 +54,12 @@ Browser verification used a local synthetic file upload, redacted evidence highl
 | The prior final evaluation used one positive per class. | Frozen paired scenario families increase support. Three candidate configurations were compared on a separate development panel. The selected model's coercion misses and review workload remain visible in the report. |
 | The workspace environment could not be resynchronized while the running demo held its executable open. | Verification used isolated virtual environments, preserving the running console and letting runtime and developer dependencies be exercised separately. |
 | The first live Kafka offset probe got `NOT_COORDINATOR` during group startup. | The independent smoke observer now retries bounded, known coordinator startup errors. The rerun persisted the valid spool record once and saw the sanitized checksum DLQ before offset 2. |
+
+## Corrective validation
+
+| Observed issue | Diagnosis and change |
+| --- | --- |
+| All 252 historical evaluation calls received a strong deception signal on the same accurate disclosure. | The contextual engine now bypasses inference only for a closed grammar of whole procedural turns. Tests verify that a suffix restores inference and that missing data, handoff obligations and confirmed critical findings retain their routes. |
+| Global retraining improved development coercion recall but introduced misses in unrelated categories. | The selected candidate refits only the coercion head on independent training and calibration families. It retains the feature map and other heads exactly. The choice was frozen before the final holdout was written. |
+| Removing procedural alerts exposed two previously masked historical misses after the coercion refit. | One concerned confidentiality conditioned on payment and one claimed approval while dismissing missing documentation. Narrow contextual cues route both kinds of conflict for review even below the model's threshold. The historical failures informed those cues. Independently authored tests check the cues and their benign controls. |
+| The Phase 4 peak p99 combined offer latency with Windows subprocess startup. | The corrected benchmark records parsing, durable admission and all worker handshakes before the warm offer clock. The timed path still includes bounded queues, detectors, model inference and SQLite commits. It reports committed throughput and outstanding-event growth. |

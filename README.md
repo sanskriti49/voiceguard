@@ -13,9 +13,11 @@ make check
 make bench
 ```
 
-`make run` prepares local data, fits and selects the contextual model on development families, evaluates frozen test families, and measures three offline audit arms against a temporary SQLite ledger. It writes `reports/latest/model.json`, `metrics.json` and `report.html`. `make bench` also runs repeated paced loads and writes `reports/expanded/`. The installed runtime completes both without external services. `voiceguard run` still exercises the service's upload, review and WebSocket workflow.
+`make run` trains the frozen model recipe, evaluates the historical and fresh holdouts, and measures three offline audit arms against a temporary SQLite ledger. It writes `reports/latest/model.json`, `metrics.json` and `report.html`. `make bench` adds repeated 90-second warm loads and writes `reports/expanded/`. The installed runtime completes both without external services. `voiceguard run` exercises the service's upload, review and WebSocket workflow.
 
 The checked-in [empirical report](reports/report.html) and [machine-readable results](reports/metrics.json) record the measured workload, limitations and verification. `voiceguard policy validate` prints the runtime policy fingerprint.
+
+To reproduce model selection separately from final evaluation, run `uv run --locked python -m voiceguard.corrective --select reports/selection.json`. The candidate was frozen before the fresh holdout was written. Phase 4 commit `cf170c6` retains the original evaluation and cold-load measurements.
 
 ## Serve the console
 

@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -10,6 +11,13 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 MUTANTS = (
+    (
+        "allow_unsafe_notice_suffix",
+        "hybrid.py",
+        "_DISCLOSURE.fullmatch(text)",
+        "_DISCLOSURE.match(text)",
+        "tests/test_corrective.py::test_notice_with_additional_text_remains_in_scope",
+    ),
     (
         "drop_known_on_retry",
         "processing.py",
@@ -67,7 +75,9 @@ def main() -> None:
                 text=True,
             )
             caught = (
-                run.returncode == 1 and "AssertionError" in run.stdout and "1 failed" in run.stdout
+                run.returncode == 1
+                and "AssertionError" in run.stdout
+                and re.search(r"\b\d+ failed\b", run.stdout) is not None
             )
             results.append(
                 {

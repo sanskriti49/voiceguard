@@ -241,6 +241,7 @@ async def measure(
     burst: bool = False,
     *,
     judge: Any = None,
+    prestart: bool = False,
 ) -> dict[str, Any]:
     lines = blob.splitlines()
     prepared_lengths = [
@@ -261,7 +262,13 @@ async def measure(
         store = Store(database)
         try:
             result = await process(
-                batch, store, cpu, settings, schedule=offsets if target else None, judge=judge
+                batch,
+                store,
+                cpu,
+                settings,
+                schedule=offsets if target else None,
+                judge=judge,
+                prestart=prestart,
             )
             committed = store.conn.execute("SELECT count(*) FROM events").fetchone()[0]
         finally:
@@ -276,6 +283,7 @@ async def measure(
     # End-of-window rate is exact in event units. Turns and events are reported separately.
     windows = []
     if target:
+        backlog = 0
         for left in range(0, int(seconds), 10):
             right = min(int(seconds), left + 10)
             offered_window = sum(
@@ -286,17 +294,29 @@ async def measure(
             completed_window = sum(
                 t.events for t in samples if first + left <= t.committed < first + right
             )
+            backlog += offered_window - completed_window
             windows.append(
                 {
                     "start_s": left,
+                    "duration_s": right - left,
                     "offered_events": offered_window,
                     "committed_events": completed_window,
+                    "outstanding_events": backlog,
+                    "committed_turns": sum(
+                        t.turns for t in samples if first + left <= t.committed < first + right
+                    ),
                 }
             )
     unique_speech = {
         event.text for row in batch.calls for event in row.call.events if event.kind == "turn"
     }
     in_window = sum(t.events for t in samples if t.committed <= end)
+    tail_growth = (
+        (windows[-1]["outstanding_events"] - windows[-4]["outstanding_events"])
+        / sum(window["duration_s"] for window in windows[-3:])
+        if len(windows) >= 4
+        else None
+    )
     return {
         "target_turns_per_s": target,
         "offered_turns_per_s": sum(lengths) / seconds if target else None,
@@ -312,6 +332,12 @@ async def measure(
         "distinct_event_counts_per_call": auxiliary,
         "seconds": duration,
         "input_parse_s": staged - start,
+        "admission_s": result.admission_seconds,
+        "worker_startup_s": result.startup_seconds,
+        "warm_turns_per_s": sum(t.turns for t in samples if t.committed < end) / seconds
+        if prestart and target
+        else None,
+        "tail_backlog_growth_events_per_s": tail_growth,
         "drain_after_offers_s": max(0.0, last - end),
         "commit_ms": result.latency_ms,
         "queue_ms": latency_summary([(t.started - t.offer) * 1000 for t in samples]),
@@ -399,12 +425,25 @@ LOADS: tuple[tuple[str, float, int, Literal["thread", "process"], bool], ...] = 
 
 
 async def experiment(
-    model: Model, mode: str, *, seconds: int, trials: int, include: set[str] | None = None
+    model: Model,
+    mode: str,
+    *,
+    seconds: int,
+    trials: int,
+    include: set[str] | None = None,
+    warm: bool = False,
+    phase4_control: bool = False,
 ) -> dict[str, Any]:
     model.cache_size = 0
     model.fast_vectorization = mode != "baseline"
     policy = select_policy(None)
-    cpu = CpuAudit(policy, model, trace_monitors=True, project_in_worker=mode != "baseline")
+    cpu = CpuAudit(
+        policy,
+        model,
+        trace_monitors=True,
+        project_in_worker=mode != "baseline",
+        contextual_triage=not phase4_control and mode != "baseline",
+    )
     catalog = workload(max(120, int(900 * seconds / 26)))
     measured: dict[str, list[dict[str, Any]]] = {}
     with TemporaryDirectory() as temp:
@@ -417,17 +456,27 @@ async def experiment(
                     continue
                 settings = Settings(workers=workers, mode=backend)
                 value = await measure(
-                    folder / f"{name}-{i}.db", catalog, cpu, settings, rate, seconds, burst
+                    folder / f"{name}-{i}.db",
+                    catalog,
+                    cpu,
+                    settings,
+                    rate,
+                    seconds,
+                    burst,
+                    prestart=warm and backend == "process",
                 )
                 measured.setdefault(name, []).append(value)
                 print(
-                    f"{mode} {name} trial {i + 1}: {value['turns_per_s']:.1f} turns/s",
+                    f"{mode} {name} trial {i + 1}: {value['turns_per_s']:.1f} turns/s total"
+                    f", warm {value['warm_turns_per_s']}",
                     flush=True,
                 )
     return {
         "environment": environment(),
         "model": model.version,
         "policy": policy.sha256,
+        "prestarted": warm,
+        "phase4_control": phase4_control,
         "trials": measured,
         "profile": profile(catalog, cpu),
         "semantics": "Complete local batch pipeline. Commit latency starts at scheduled offer. "
@@ -442,6 +491,8 @@ def main() -> None:
     parser.add_argument("--seconds", type=int, default=45, choices=range(10, 121), metavar="10–120")
     parser.add_argument("--trials", type=int, default=2, choices=(1, 2, 3))
     parser.add_argument("--baseline", action="store_true")
+    parser.add_argument("--warm", action="store_true")
+    parser.add_argument("--phase4-control", action="store_true")
     parser.add_argument("--scenario", choices=[row[0] for row in LOADS], action="append")
     args = parser.parse_args()
     measured = asyncio.run(
@@ -451,6 +502,8 @@ def main() -> None:
             seconds=args.seconds,
             trials=args.trials,
             include=set(args.scenario) if args.scenario else None,
+            warm=args.warm,
+            phase4_control=args.phase4_control,
         )
     )
     args.output.write_text(json.dumps(measured, indent=2) + "\n", encoding="utf-8")

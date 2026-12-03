@@ -311,7 +311,7 @@ class LiveCall:
     def score(self, recent: Speech) -> float | None:
         model = self.cpu.model
         self.contextual.extend(self.cpu.audio(recent))
-        if model is None:
+        if model is None or not self.cpu.contextual_applies(recent.turn):
             return None
         try:
             prepared = isinstance(model, Model)
@@ -324,7 +324,7 @@ class LiveCall:
                 model.predict_prepared([row]) if isinstance(model, Model) else model.predict([row])
             )
             found, probability = self.cpu.score_turn(
-                recent, scores[0], {r.model.id for r in self.cpu.policy.rules}
+                recent, scores[0], {r.model.id for r in self.cpu.policy.rules}, previous
             )
             self.contextual.extend(found)
             return probability

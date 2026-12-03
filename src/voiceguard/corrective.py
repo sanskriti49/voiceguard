@@ -84,7 +84,15 @@ def routed(cpu: CpuAudit, panel: list[Case], *, varied: bool = False) -> dict[st
         result = cpu(call).result()
         statuses[result.status.value] += 1
         complete += result.complete
-        abstained += any(x.evidence.reason == "contextual_ambiguity" for x in result.findings)
+        abstained += any(
+            x.evidence.reason
+            in {
+                "contextual_ambiguity",
+                "payment_condition_on_privacy",
+                "approval_with_missing_prerequisite",
+            }
+            for x in result.findings
+        )
         issues.update({item.reason for item in result.issues})
         for rule_id, reason, position in {
             (s.rule_id, s.evidence.reason, s.evidence.event_ref) for s in result.findings
@@ -168,7 +176,7 @@ def fit() -> tuple[Model, Model, dict[str, Any]]:
     )
     checked = leakage(reference, final)
     policy = select_policy(None)
-    before = CpuAudit(policy, baseline, screen_procedural=False)
+    before = CpuAudit(policy, baseline, contextual_triage=False)
     screen_only = CpuAudit(policy, baseline)
     after = CpuAudit(policy, winner)
     panels = {}
@@ -186,7 +194,7 @@ def fit() -> tuple[Model, Model, dict[str, Any]]:
             "ablation": asyncio.run(ablate(winner, panel, varied=varied)),
             "triage": {
                 "before": routed(before, panel, varied=varied),
-                "screen_only": routed(screen_only, panel, varied=varied),
+                "scope_and_cues": routed(screen_only, panel, varied=varied),
                 "after": routed(after, panel, varied=varied),
             },
         }
@@ -221,7 +229,7 @@ def fit() -> tuple[Model, Model, dict[str, Any]]:
             "limitations": [
                 "Final labels and scenario families were authored after candidate selection, using one authoring workflow. The final set remains synthetic.",
                 "A false alert can route a positive call for the wrong reason. The tables distinguish target misses from positive calls marked CLEAN.",
-                "Only Tier 1 applicability changes on closed procedural utterances. Confirmed rules, required metadata and existing obligations still run.",
+                "Closed procedural utterances are outside Tier 1 scope. Narrow conditional privacy and prerequisite cues defer to review. Confirmed rules, required metadata and existing obligations still run.",
                 "Live LLM accuracy and the historical THREAT exception remain unverified.",
             ],
         },

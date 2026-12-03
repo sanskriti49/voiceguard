@@ -45,6 +45,7 @@ class Timing:
     ready: float
     committed: float
     events: int
+    turns: int
 
 
 @dataclass(slots=True)
@@ -58,6 +59,8 @@ class ProcessingReport:
     committed: tuple[str, ...] = ()
     commit_samples_ms: tuple[float, ...] = ()
     timings: tuple[Timing, ...] = ()
+    admission_seconds: float = 0.0
+    startup_seconds: float = 0.0
 
 
 class Pipe(Protocol):
@@ -95,29 +98,38 @@ class ProcessLane:
             self.conn.close()
             self.conn = None
         if self.process:
-            if self.process.is_alive():
-                self.process.terminate()
-            self.process.join(1)
-            if self.process.is_alive():
-                self.process.kill()
-                self.process.join()
+            if self.process.pid is not None:
+                if self.process.is_alive():
+                    self.process.terminate()
+                self.process.join(1)
+                if self.process.is_alive():
+                    self.process.kill()
+                    self.process.join()
             self.process.close()
             self.process = None
+
+    def start(self) -> None:
+        if self.conn is not None:
+            return
+        try:
+            ctx = mp.get_context("spawn")
+            parent, remote = ctx.Pipe()
+            self.conn = parent
+            self.process = ctx.Process(target=child, args=(remote, self.cpu), daemon=True)
+            try:
+                self.process.start()
+            finally:
+                remote.close()
+            if not parent.poll(25) or parent.recv() != "ready":
+                raise TimeoutError
+        except Exception:
+            self.close()
+            raise
 
     def run(self, item: CallInput, timeout: float) -> Work:
         partial: Work | None = None
         try:
-            if self.conn is None:
-                ctx = mp.get_context("spawn")
-                parent, remote = ctx.Pipe()
-                self.conn = parent
-                self.process = ctx.Process(target=child, args=(remote, self.cpu), daemon=True)
-                try:
-                    self.process.start()
-                finally:
-                    remote.close()
-                if not parent.poll(25) or parent.recv() != "ready":
-                    raise TimeoutError
+            self.start()
             active = self.conn
             assert active is not None
             deadline = perf_counter() + timeout
@@ -174,6 +186,7 @@ async def process(
     judge: Judge | None = None,
     retry: bool = False,
     schedule: Sequence[float] | None = None,
+    prestart: bool = False,
 ) -> ProcessingReport:
     start = perf_counter()
     if schedule is not None and (
@@ -186,6 +199,7 @@ async def process(
     source = store.identify(["source", batch.source, version])
     jobs = [store.job(item, version) for item in batch.calls]
     waiting, _, output = store.register(source, jobs, batch.dead_letters, retry=retry)
+    admitted = perf_counter()
     lanes: list[asyncio.Queue[tuple[Job, float] | None]] = [
         asyncio.Queue(maxsize=settings.capacity) for _ in range(settings.workers)
     ]
@@ -218,9 +232,10 @@ async def process(
         for queue in lanes:
             await queue.put(None)
 
-    async def worker(queue: asyncio.Queue[tuple[Job, float] | None]) -> None:
+    async def worker(
+        queue: asyncio.Queue[tuple[Job, float] | None], lane: ProcessLane | None
+    ) -> None:
         nonlocal failed_attempts
-        lane = ProcessLane(cpu) if settings.mode == "process" else None
         try:
             while (entry := await queue.get()) is not None:
                 job, arrival = entry
@@ -323,14 +338,44 @@ async def process(
                     newly_committed.append(done.job.id)
                     latencies.append(1000 * (committed - arrival))
                     timings.append(
-                        Timing(arrival, started, ready, committed, len(done.job.item.call.events))
+                        Timing(
+                            arrival,
+                            started,
+                            ready,
+                            committed,
+                            len(done.job.item.call.events),
+                            sum(event.kind == "turn" for event in done.job.item.call.events),
+                        )
                     )
 
-    async with asyncio.TaskGroup() as group:
-        group.create_task(producer())
-        group.create_task(writer())
-        for queue in lanes:
-            group.create_task(worker(queue))
+    processes = [ProcessLane(cpu) if settings.mode == "process" else None for _ in lanes]
+    startup_seconds = 0.0
+    try:
+        if prestart and waiting and settings.mode == "process":
+            # Wait for all handshakes before starting the offer clock. Drain the
+            # starters even on cancellation so a child cannot outlive cleanup.
+            warming = asyncio.gather(
+                *(asyncio.to_thread(lane.start) for lane in processes if lane),
+                return_exceptions=True,
+            )
+            try:
+                failures = await asyncio.shield(warming)
+            except asyncio.CancelledError:
+                await warming
+                raise
+            for failure in failures:
+                if isinstance(failure, BaseException):
+                    raise failure
+            startup_seconds = perf_counter() - admitted
+        async with asyncio.TaskGroup() as group:
+            group.create_task(producer())
+            group.create_task(writer())
+            for queue, lane in zip(lanes, processes, strict=True):
+                group.create_task(worker(queue, lane))
+    finally:
+        for lane in processes:
+            if lane:
+                lane.close()
 
     # Rebase only the output reference on identical calls received in other batch positions.
     results = [output[job.id].model_copy(update={"call_ref": job.item.ref}) for job in jobs]
@@ -344,4 +389,6 @@ async def process(
         tuple(newly_committed),
         tuple(latencies),
         tuple(timings),
+        admitted - start,
+        startup_seconds,
     )

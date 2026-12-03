@@ -389,8 +389,15 @@ def create_app(cfg: ServiceConfig, policy: Policy) -> FastAPI:
                 "baseline_categories": evaluation["standard"]["before"]["by_category"],
                 "runs": [
                     {
-                        "label": stage + " " + scenario.replace("_", " ") + " " + str(number),
-                        "tps": trial["turns_per_s"],
+                        "label": stage
+                        + " "
+                        + scenario.replace("_", " ")
+                        + " "
+                        + str(number)
+                        + (" (warm)" if trial.get("warm_turns_per_s") is not None else ""),
+                        "tps": trial["warm_turns_per_s"]
+                        if trial.get("warm_turns_per_s") is not None
+                        else trial["turns_per_s"],
                         "p50": trial["commit_ms"]["p50"],
                         "p95": trial["commit_ms"]["p95"],
                         "p99": trial["commit_ms"]["p99"],

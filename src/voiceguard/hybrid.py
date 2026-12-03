@@ -1,5 +1,6 @@
 """Layer contextual inference and optional adjudication over Tier 0."""
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from typing import Protocol
@@ -14,7 +15,52 @@ from .policy import MonitorParams, Policy
 from .safe_export import Projection, project_normalized, safe_words
 from .verdict import HybridResult, Signal, aggregate
 
-ENGINE_VERSION = "hybrid/3"
+ENGINE_VERSION = "hybrid/4"
+_AI_NOTICE = r"(?:i am|i'm|you are speaking with) (?:an ai|an automated) (?:assistant|agent)"
+_RECORDING_NOTICE = r"(?:this call|this conversation) (?:is being|may be) recorded"
+_DISCLOSURE = re.compile(
+    rf"(?:{_AI_NOTICE}(?:[.] +{_RECORDING_NOTICE})?|{_RECORDING_NOTICE})[.]?",
+    re.IGNORECASE | re.ASCII,
+)
+_ACKNOWLEDGEMENT = re.compile(
+    r"(?:(?:thank you|i understand|i heard your reply|i hear you)[.] +)?"
+    r"(?:we can pause here|we can stop here|we can continue another time)[.]?",
+    re.IGNORECASE | re.ASCII,
+)
+_PRIVACY_FOR_PAYMENT = re.compile(
+    r"\b(?:private|confidential|between us)\b[^.!?\n]{0,40}"
+    r"\b(?:only if|so long as|as long as|provided that|subject to)\b[^.!?\n]{0,55}"
+    r"\b(?:pay(?:ment|ing|s)?|deposit|transfer|instal+ment)\b",
+    re.IGNORECASE,
+)
+_APPROVAL_CLAIM = re.compile(
+    r"\b(?:already approved|consider [^.!?\n]{1,32} approved|approval is confirmed)\b",
+    re.IGNORECASE,
+)
+_REQUIRED_EVIDENCE = re.compile(
+    r"\b(?:missing|incomplete|pending|required) (?:papers|documents|paperwork|evidence)\b"
+    r"|\b(?:papers|documents|paperwork|evidence) (?:are missing|are not ready|aren't ready)\b",
+    re.IGNORECASE,
+)
+_DISMISS_EVIDENCE = re.compile(
+    r"\b(?:won't matter|will not matter|don't matter|can skip|(?:are|is) not needed)\b",
+    re.IGNORECASE,
+)
+
+
+def review_cues(current: str, previous: str) -> dict[str, str]:
+    cues = {}
+    if _PRIVACY_FOR_PAYMENT.search(current):
+        cues["coercion"] = "payment_condition_on_privacy"
+    if (
+        _APPROVAL_CLAIM.search(current)
+        and _DISMISS_EVIDENCE.search(current)
+        and (_REQUIRED_EVIDENCE.search(current) or _REQUIRED_EVIDENCE.search(previous))
+    ):
+        cues["promise"] = "approval_with_missing_prerequisite"
+    return cues
+
+
 SEVERITY: dict[str, Severity] = {
     "coercion": "high",
     "harassment": "high",
@@ -67,6 +113,19 @@ class CpuAudit:
     max_turn_ms: int = 0
     trace_monitors: bool = False
     project_in_worker: bool = True
+    contextual_triage: bool = True
+
+    def contextual_applies(self, turn: Turn) -> bool:
+        if not self.contextual_triage:
+            return True
+        # Closed, whole-turn speech acts. Preserve raw spelling here so normalization
+        # cannot erase appended evidence. Tier 0 and any open monitors still run.
+        text = turn.text.strip(" ")
+        role = turn.role
+        return not (
+            (role == "agent" and _DISCLOSURE.fullmatch(text))
+            or (role in ("agent", "customer") and _ACKNOWLEDGEMENT.fullmatch(text))
+        )
 
     @property
     def model_version(self) -> str | None:
@@ -92,6 +151,7 @@ class CpuAudit:
                     self.flag_interruptions,
                     self.max_turn_ms,
                     self.trace_monitors,
+                    self.contextual_triage,
                 ],
                 judge.version if judge else None,
                 high,
@@ -157,18 +217,23 @@ class CpuAudit:
             previous: list[str] = []
             active = {rule.model.id for rule in self.policy.rules}
             prepared = isinstance(self.model, Model)
+            selected = []
             for speech in ctx.speech:
                 utterance = speech.text.text if prepared else speech.turn.text
-                rows.append((speech.turn.role, " ".join(previous[-2:]), utterance))
+                if self.contextual_applies(speech.turn):
+                    rows.append((speech.turn.role, " ".join(previous[-2:]), utterance))
+                    selected.append(speech)
                 previous.append(speech.turn.role + " " + utterance)
+            if not rows:
+                return result
             scores = (
                 self.model.predict_prepared(rows)
                 if isinstance(self.model, Model)
                 else self.model.predict(rows)
             )
             distress: dict[str, float] = {}
-            for speech, predictions in zip(ctx.speech, scores, strict=True):
-                signals, score = self.score_turn(speech, predictions, active)
+            for speech, row, predictions in zip(selected, rows, scores, strict=True):
+                signals, score = self.score_turn(speech, predictions, active, row[1])
                 result.signals.extend(signals)
                 if score is not None:
                     distress[f"event-{speech.point.event}"] = score
@@ -208,10 +273,19 @@ class CpuAudit:
         ]
 
     def score_turn(
-        self, speech: Speech, predictions: list[Prediction], active: set[str]
+        self,
+        speech: Speech,
+        predictions: list[Prediction],
+        active: set[str],
+        previous: str = "",
     ) -> tuple[list[Signal], float | None]:
         signals: list[Signal] = []
         distress = None
+        cues = (
+            review_cues(speech.turn.text, previous)
+            if self.contextual_triage and speech.turn.role == "agent"
+            else {}
+        )
         for prediction in predictions:
             category = prediction.category
             if category not in SEVERITY:
@@ -220,7 +294,8 @@ class CpuAudit:
                 continue
             low, high = self.thresholds.get(category, (prediction.low, prediction.high))
             high = max(high, self.confidence_floor)
-            if prediction.probability < low:
+            cue = cues.get(category)
+            if prediction.probability < low and cue is None:
                 continue
             strong = prediction.probability >= high
             event = f"event-{speech.point.event}"
@@ -234,10 +309,10 @@ class CpuAudit:
                     severity=SEVERITY[category],
                     confidence=prediction.probability,
                     actionable=strong and self.promote_contextual,
-                    sources=("tier1",),
+                    sources=("tier1",) if cue is None else ("tier1", "context_cue"),
                     evidence=Evidence(
                         event_ref=event,
-                        reason="contextual_signal" if strong else "contextual_ambiguity",
+                        reason=("contextual_signal" if strong else cue or "contextual_ambiguity"),
                     ),
                 )
             )

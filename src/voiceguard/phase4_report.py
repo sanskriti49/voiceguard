@@ -11,10 +11,10 @@ from tempfile import TemporaryDirectory
 from typing import Any
 
 from .cli import select_policy
+from .corrective import fit
 from .hybrid import CpuAudit
 from .judge import MockJudge
 from .learning import Model, public_data
-from .phase4_eval import fit
 from .phase4_perf import SEED, environment, experiment, measure, workload
 from .processing import Settings
 
@@ -62,6 +62,18 @@ def format_value(value: Any) -> str:
     return str(value)
 
 
+def backlog_growth(row: dict[str, Any]) -> float | None:
+    if row.get("tail_backlog_growth_events_per_s") is not None:
+        return float(row["tail_backlog_growth_events_per_s"])
+    windows = row["windows"]
+    if len(windows) >= 4 and "outstanding_events" in windows[-4]:
+        return float(
+            (windows[-1]["outstanding_events"] - windows[-4]["outstanding_events"])
+            / sum(window["duration_s"] for window in windows[-3:])
+        )
+    return None
+
+
 def table(headers: list[str], rows: list[list[Any]], *, caption: str = "") -> str:
     return (
         "<div class='scroll'><table>"
@@ -97,6 +109,37 @@ def calibration_svg(rows: list[dict[str, Any]], label: str) -> str:
 
 def draw(report: dict[str, Any]) -> str:
     evaluation = report["evaluation"]
+    history = [
+        evaluation["final"][name].get("triage", {}).get("before", {})
+        for name in ("standard", "adversarial")
+    ]
+    review_causes = table(
+        ["Historical route evidence", "Calls"],
+        [
+            [
+                "Strong deception on the opening disclosure",
+                sum(
+                    row.get("rule_event_call_support", {}).get(
+                        "event-1 ML_DECEPTION contextual_signal", 0
+                    )
+                    for row in history
+                ),
+            ],
+            [
+                "Human handoff finding",
+                sum(row.get("rule_call_support", {}).get("HUMAN_HANDOFF", 0) for row in history),
+            ],
+            [
+                "Incomplete audit",
+                sum(
+                    row["calls"] - round(row["calls"] * row["audit_coverage"])
+                    for row in history
+                    if row
+                ),
+            ],
+        ],
+        caption="Phase 4 route diagnosis. Evidence may overlap.",
+    )
     panels = []
     for name, panel in evaluation["final"].items():
         before, after = panel["before"], panel["after"]
@@ -176,6 +219,34 @@ def draw(report: dict[str, Any]) -> str:
                 modes,
                 caption="End-to-end audit ablation",
             )
+            + table(
+                [
+                    "Arm",
+                    "Review rate",
+                    "Abstention",
+                    "Coverage",
+                    "Target misses",
+                    "Positive calls marked CLEAN",
+                    "Coercion hits",
+                    "Coercion false alerts",
+                    "Call-rule pairs",
+                ],
+                [
+                    [
+                        arm,
+                        result["review_rate"],
+                        result["abstention_rate"],
+                        result["audit_coverage"],
+                        result["missed_targets"],
+                        result["positive_calls_marked_clean"],
+                        result["anchored_coercion"]["hits"],
+                        result["anchored_coercion"]["false_alerts"],
+                        sum(result["rule_call_support"].values()),
+                    ]
+                    for arm, result in panel.get("triage", {}).items()
+                ],
+                caption="Call-level triage against authored labels",
+            )
             + "<h3>Reliability curves</h3><div class='figures'>"
             + figures
             + "</div>"
@@ -199,12 +270,18 @@ def draw(report: dict[str, Any]) -> str:
             row["offered_turns_per_s"],
             row["turns_per_s"],
             row["dispatch_to_drain_turns_per_s"],
+            row.get("warm_turns_per_s"),
+            row.get("input_parse_s"),
+            row.get("admission_s"),
+            row.get("worker_startup_s"),
+            backlog_growth(row),
             row["drain_after_offers_s"],
             row["commit_ms"]["p50"],
             row["commit_ms"]["p95"],
             row["commit_ms"]["p99"],
             row["queue_ms"]["p95"],
             row["processing_ms"]["p95"],
+            row["write_wait_ms"]["p95"],
             row["peak_aggregate_rss_mib"],
             row["cpu_core_equivalents"],
             f"{row['queue_peak']}/{row['queue_capacity']}",
@@ -229,12 +306,18 @@ def draw(report: dict[str, Any]) -> str:
                 "Offered/s",
                 "Achieved/s",
                 "Dispatch/s",
+                "Warm durable/s",
+                "Parse s",
+                "Admission s",
+                "Startup s",
+                "Tail backlog growth/s",
                 "Drain s",
                 "p50 ms",
                 "p95 ms",
                 "p99 ms",
                 "Queue p95 ms",
                 "Processing p95 ms",
+                "Write wait p95 ms",
                 "RSS MiB",
                 "CPU cores",
                 "Queue peak",
@@ -266,7 +349,7 @@ def draw(report: dict[str, Any]) -> str:
     verification = report["verification"]
     return """<!doctype html><html lang='en'><meta charset='utf-8'>
 <meta name='viewport' content='width=device-width,initial-scale=1'>
-<title>VoiceGuard Phase 4 evaluation</title><style>
+<title>VoiceGuard corrective evaluation</title><style>
 :root{color:#172c43;background:#f4f7fa;font:16px system-ui,sans-serif}
 body{margin:0}main{max-width:96rem;margin:auto;padding:1.5rem clamp(.85rem,3vw,2.5rem)}
 header{border-bottom:1px solid #b9c7d4;margin-bottom:1rem}h1{margin:.3rem 0}h2{margin-top:0}
@@ -275,14 +358,33 @@ p,li{line-height:1.55}.scroll{overflow:auto}table{border-collapse:collapse;width
 caption{text-align:left;font-weight:650;margin:.55rem 0}th,td{border-bottom:1px solid #d8e2eb;padding:.48rem .55rem;white-space:nowrap}
 th{background:#eef4f9}td:first-child,th:first-child{text-align:left}.figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.65rem}figure{margin:0}svg{width:100%;font-size:12px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{cursor:pointer}code{font-family:ui-monospace,monospace}
-</style><main><header><h1>VoiceGuard Phase 4 evaluation</h1>
+</style><main><header><h1>VoiceGuard corrective evaluation</h1>
 <p>Local performance, paired-family quality, and verification evidence.</p></header>""" + (
         "<section><h2>Experimental scope</h2><p>Offline synthetic fintech audits. "
         "Model selection uses only the development panel. Mock adjudication measures integration behavior.</p>"
         "<ul>"
         + "".join(f"<li>{html.escape(x)}</li>" for x in report["limitations"])
         + "</ul></section>"
+        + "<section><h2>Review workload</h2>"
+        + review_causes
+        + "</section>"
         + "".join(panels)
+        + "<section><h2>Critical rule recall</h2>"
+        + table(
+            ["Stage", "Calls caught", "Critical calls", "Expected rule findings", "Rule recall"],
+            [
+                [
+                    name,
+                    row["critical_calls_detected"],
+                    row["critical_call_support"],
+                    row["critical_rule_support"],
+                    row["critical_rule_recall"],
+                ]
+                for name, row in evaluation.get("critical", {}).items()
+            ],
+            caption="Deterministic critical catalog",
+        )
+        + "</section>"
         + "<section><h2>Public text proxy</h2><p>Masked Civil Comments toxicity. "
         f"F1 {evaluation['public_text']['metrics']['f1']:.3f} on "
         f"{evaluation['public_text']['test']} items. See <code>data/DATASETS.md</code> for provenance.</p></section>"
@@ -345,7 +447,7 @@ def generate(
     if evaluation_path and model_path:
         details = read_json(evaluation_path)
         winner = Model.load(model_path)
-        baseline = Model.load(model_path.with_name("phase3-control.json"))
+        baseline = Model.load(model_path.with_name("phase4-control.json"))
         if (
             details.get("selected_hash") != winner.version
             or details.get("baseline_hash") != baseline.version
@@ -354,11 +456,22 @@ def generate(
     else:
         winner, baseline, details = fit()
     if expanded:
+        scenarios = {"peak_process", "above_process", "saturation_process"}
         measured_before = asyncio.run(
-            experiment(baseline, "baseline", seconds=seconds, trials=trials)
+            experiment(
+                baseline,
+                "candidate",
+                seconds=seconds,
+                trials=trials,
+                include=scenarios,
+                warm=True,
+                phase4_control=True,
+            )
         )
         measured_after = asyncio.run(
-            experiment(baseline, "candidate", seconds=seconds, trials=trials)
+            experiment(
+                winner, "candidate", seconds=seconds, trials=trials, include=scenarios, warm=True
+            )
         )
     else:
         measured_before = read_json(before)
@@ -384,6 +497,9 @@ def generate(
     load_trials = measured_after.get("trials", {})
     peak_mode = "peak_process" if load_trials.get("peak_process") else "peak"
     load_peaks = load_trials.get(peak_mode, [])
+    warm_rates = [
+        row["warm_turns_per_s"] for row in load_peaks if row.get("warm_turns_per_s") is not None
+    ]
     report = {
         "schema": 1,
         "environment": environment(),
@@ -407,13 +523,14 @@ def generate(
             "median_achieved_turns_per_s": median(row["turns_per_s"] for row in load_peaks)
             if load_peaks
             else None,
+            "median_warm_committed_turns_per_s": median(warm_rates) if warm_rates else None,
         },
         "reproducibility": {
             "training": "make run",
             "expanded_load": "make bench",
             "load_driver": (
                 "uv run --locked --offline python -m voiceguard.phase4_perf "
-                "--model reports/latest/phase3-control.json --output reports/load.json"
+                "--model reports/latest/model.json --warm --scenario peak_process --output reports/load.json"
             ),
             "coverage": ("uv run --locked coverage run --branch --source=voiceguard -m pytest -q"),
             "invariant_mutations": "uv run --locked python scripts/mutate_phase4.py",
@@ -423,14 +540,14 @@ def generate(
         "limitations": [
             *details["limitations"],
             "The load driver paces offers from an immutable file to local bounded call lanes. Network latency is outside the measured intervals.",
-            "Fixed-workload before/after uses identical Phase 3 weights, with whole-row caching disabled. Selected-model ablation is measured separately.",
+            "Matched warm trials disable whole-row caching. Baseline uses original Phase 4 weighting and scores procedural turns.",
             "Finite local trials characterize this host. Longer runs, actual call traffic and fleet availability remain unvalidated.",
-            "The intermediate stage uses one-sweep character accumulation. The final stage uses sparse multiplication. Worker cold-start time is included after offer scheduling.",
+            "Warm offers begin after durable admission and all worker handshakes. Cold total throughput includes input parsing and starts.",
         ],
     }
     output.mkdir(parents=True, exist_ok=True)
     winner.save(output / "model.json")
-    baseline.save(output / "phase3-control.json")
+    baseline.save(output / "phase4-control.json")
     atomic_text(output / "model_card.json", json.dumps(details["model_card"], indent=2) + "\n")
     atomic_text(output / "metrics.json", json.dumps(report, indent=2) + "\n")
     atomic_text(output / "report.html", draw(report))
@@ -446,7 +563,7 @@ def main() -> None:
     parser.add_argument("--quick", type=Path)
     parser.add_argument("--verification", type=Path)
     parser.add_argument("--expanded", action="store_true")
-    parser.add_argument("--seconds", type=int, default=45, choices=range(10, 121), metavar="10–120")
+    parser.add_argument("--seconds", type=int, default=90, choices=range(10, 121), metavar="10–120")
     parser.add_argument("--trials", type=int, default=2, choices=(1, 2, 3))
     parser.add_argument("--evaluation", type=Path)
     parser.add_argument("--model", type=Path)
