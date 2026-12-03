@@ -54,89 +54,6 @@
   src: url("/static/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
 }
 
-:root,
-:root[data-theme="light"] {
-  --paper: #F5F2EB;
-  --surface: #FBFAF6;
-  --ink: #161A20;
-  --muted: #5E6672;
-  --rule: #D9D4C7;
-  --accent: #0F5257;
-  --accent-ink: #FBFAF6;
-  --accent-hover: #0B3E42;
-  --accent-tint: rgba(15, 82, 87, 0.08);
-  --row-hover: rgba(22, 26, 32, 0.03);
-
-  --sev-info: #5B6B7B;
-  --sev-info-text: #4A5866;
-  --sev-info-bg: rgba(91, 107, 123, 0.08);
-
-  --sev-low: #8A7A1F;
-  --sev-low-text: #625610;
-  --sev-low-bg: rgba(138, 122, 31, 0.09);
-
-  --sev-medium: #C26A12;
-  --sev-medium-text: #8E4906;
-  --sev-medium-bg: rgba(194, 106, 18, 0.09);
-
-  --sev-high: #B3261E;
-  --sev-high-text: #A6211A;
-  --sev-high-bg: rgba(179, 38, 30, 0.08);
-
-  --sev-critical: #7A0F1F;
-  --sev-critical-text: #7A0F1F;
-  --sev-critical-bg: rgba(122, 15, 31, 0.09);
-
-  --sev-clean: #0F5257;
-  --sev-clean-text: #0F5257;
-  --sev-clean-bg: rgba(15, 82, 87, 0.08);
-
-  --mark-bg: #EFE0B4;
-  --mark-ink: #161A20;
-  --popover-shadow: 0 2px 8px rgba(22, 26, 32, 0.08);
-}
-
-:root[data-theme="dark"] {
-  --paper: #0E1216;
-  --surface: #151A20;
-  --ink: #E4E7EA;
-  --muted: #8A939E;
-  --rule: #262D35;
-  --accent: #4FB3AE;
-  --accent-ink: #0E1216;
-  --accent-hover: #67C5C0;
-  --accent-tint: rgba(79, 179, 174, 0.12);
-  --row-hover: rgba(228, 231, 234, 0.03);
-
-  --sev-info: #95A6B8;
-  --sev-info-text: #A3B3C4;
-  --sev-info-bg: rgba(149, 166, 184, 0.12);
-
-  --sev-low: #C7B657;
-  --sev-low-text: #D2C269;
-  --sev-low-bg: rgba(199, 182, 87, 0.12);
-
-  --sev-medium: #E59244;
-  --sev-medium-text: #ECA059;
-  --sev-medium-bg: rgba(229, 146, 68, 0.12);
-
-  --sev-high: #EE746B;
-  --sev-high-text: #F2857D;
-  --sev-high-bg: rgba(238, 116, 107, 0.12);
-
-  --sev-critical: #F06A7E;
-  --sev-critical-text: #F57D8F;
-  --sev-critical-bg: rgba(240, 106, 126, 0.14);
-
-  --sev-clean: #4FB3AE;
-  --sev-clean-text: #5BC2BD;
-  --sev-clean-bg: rgba(79, 179, 174, 0.12);
-
-  --mark-bg: rgba(229, 146, 68, 0.28);
-  --mark-ink: #E4E7EA;
-  --popover-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-}
-
 :root {
   --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
   --font-sans: "IBM Plex Sans", system-ui, "Segoe UI", Roboto, sans-serif;
@@ -175,7 +92,13 @@ body {
   font-size: var(--text-base);
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
+  accent-color: var(--accent);
   -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--accent-tint);
+  color: var(--ink);
 }
 
 body {
@@ -189,6 +112,7 @@ textarea {
   font: inherit;
   color: inherit;
   font-variant-numeric: tabular-nums;
+  accent-color: var(--accent);
   transition: opacity 120ms ease-out, color 120ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out;
 }
 
@@ -203,10 +127,12 @@ button:disabled {
 
 a {
   color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -296,7 +222,7 @@ nav button {
 
 nav button:hover:not(:disabled) {
   color: var(--ink);
-  background: var(--row-hover);
+  background: var(--nav-hover);
 }
 
 nav button[aria-current="page"] {
@@ -602,13 +528,13 @@ input[type="file"] {
 
 .btn-secondary {
   background: transparent;
-  border: 1px solid var(--rule);
-  color: var(--ink);
+  border: 1px solid var(--accent);
+  color: var(--accent);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  border-color: var(--ink);
-  background: var(--row-hover);
+  border-color: var(--accent);
+  background: var(--accent-tint);
 }
 
 .btn-destructive {
@@ -1015,7 +941,7 @@ label {
 }
 
 .chart-bar {
-  fill: var(--accent);
+  fill: var(--chart-neutral);
 }
 
 .chart-bar-critical {
@@ -1040,24 +966,24 @@ label {
 
 .sparkline-path {
   fill: none;
-  stroke: var(--accent);
+  stroke: var(--chart-neutral);
   stroke-width: 1.5;
   stroke-linecap: square;
   stroke-linejoin: miter;
 }
 
 .whisker-line {
-  stroke: var(--ink);
+  stroke: var(--chart-neutral);
   stroke-width: 1.5;
 }
 
 .whisker-cap {
-  stroke: var(--ink);
+  stroke: var(--chart-neutral);
   stroke-width: 1.5;
 }
 
 .whisker-p50 {
-  stroke: var(--accent);
+  stroke: var(--ink);
   stroke-width: 2;
 }
 

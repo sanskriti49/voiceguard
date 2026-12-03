@@ -21,6 +21,8 @@ BANNED_LITERALS = (
     "@keyframes pulse",
     "http://",
     "https://",
+    "#0f5257",
+    "#4fb3ae",
 )
 
 
@@ -30,6 +32,24 @@ def _ui_text_assets() -> list[Path]:
         for path in WEB_DIR.rglob("*")
         if path.is_file() and path.suffix in {".html", ".css", ".js", ".svg"}
     )
+
+
+def _lum(hex_color: str) -> float:
+    channels = [int(hex_color[i : i + 2], 16) / 255.0 for i in (1, 3, 5)]
+    lin = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+
+def _contrast(c1: str, c2: str) -> float:
+    hi, lo = sorted((_lum(c1), _lum(c2)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def _parse_tokens() -> tuple[dict[str, str], dict[str, str]]:
+    text = (WEB_DIR / "tokens.css").read_text(encoding="utf-8")
+    light_block, dark_block = text.split(':root[data-theme="dark"]', maxsplit=1)
+    pair_re = re.compile(r"(--[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{6})\s*;")
+    return dict(pair_re.findall(light_block)), dict(pair_re.findall(dark_block))
 
 
 def test_ui_bundle_contains_no_banned_patterns_or_external_urls():
@@ -43,6 +63,35 @@ def test_ui_bundle_contains_no_banned_patterns_or_external_urls():
         assert not re.search(r"border-radius\s*:\s*50%", lowered), (
             f"Banned 50% border-radius found in {path.name}"
         )
+        if path.name != "tokens.css":
+            hexes = re.findall(r"#[0-9a-fA-F]{3,8}\b", content)
+            assert not hexes, (
+                f"Hardcoded hex colour {hexes} found outside tokens.css in {path.name}"
+            )
+
+
+def test_theme_tokens_meet_wcag_aa_contrast():
+    light, dark = _parse_tokens()
+    for name, tokens in (("light", light), ("dark", dark)):
+        paper = tokens["--paper"]
+        surface = tokens["--surface"]
+        accent = tokens["--accent"]
+        accent_ink = tokens["--accent-ink"]
+        muted = tokens["--muted"]
+        focus_ring = tokens["--focus-ring"]
+
+        assert _contrast(accent, paper) >= 4.5, f"{name} accent-on-paper below 4.5"
+        assert _contrast(accent_ink, accent) >= 4.5, f"{name} accent-ink-on-accent below 4.5"
+        assert _contrast(muted, paper) >= 4.5, f"{name} muted-on-paper below 4.5"
+        assert _contrast(focus_ring, paper) >= 3.0, f"{name} focus-ring-on-paper below 3.0"
+
+        for sev in ("info", "low", "medium", "high", "critical"):
+            graphic = tokens[f"--sev-{sev}"]
+            text = tokens[f"--sev-{sev}-text"]
+            assert _contrast(graphic, paper) >= 3.0, f"{name} {sev} graphic on paper below 3.0"
+            assert _contrast(graphic, surface) >= 3.0, f"{name} {sev} graphic on surface below 3.0"
+            assert _contrast(text, paper) >= 4.5, f"{name} {sev} text on paper below 4.5"
+            assert _contrast(text, surface) >= 4.5, f"{name} {sev} text on surface below 4.5"
 
 
 def test_ui_fonts_and_preloads_are_self_hosted_and_constrained():
@@ -72,6 +121,7 @@ def test_ui_static_assets_and_fonts_served(default_policy, tmp_path):
     with TestClient(create_app(cfg, default_policy)) as client:
         for route in (
             "/",
+            "/assets/tokens.css",
             "/assets/styles.css",
             "/assets/app.js",
             "/assets/theme.js",

@@ -23,7 +23,7 @@ from .scenarios import NOTICE, call, turn
 from .streaming import MESSAGES, StreamError
 
 IDENT = r"^[a-f0-9]{64}$"
-Asset = Literal["app.js", "styles.css", "theme.js", "icons.js"]
+Asset = Literal["app.js", "styles.css", "tokens.css", "theme.js", "icons.js"]
 FontFile = Literal[
     "source-serif-4-latin-400-normal.woff2",
     "source-serif-4-latin-600-normal.woff2",

@@ -1,0 +1,92 @@
+:root,
+:root[data-theme="light"] {
+  --paper: #F5F2EB;
+  --surface: #FBFAF6;
+  --ink: #161A20;
+  --muted: #5E6672;
+  --rule: #D9D4C7;
+
+  --accent: #1D3A5F;
+  --accent-ink: #FBFAF6;
+  --accent-hover: #152B47;
+  --accent-tint: #E6EBF2;
+  --focus-ring: #1D3A5F;
+
+  --row-hover: var(--accent-tint);
+  --nav-hover: rgba(22, 26, 32, 0.04);
+  --chart-neutral: rgba(22, 26, 32, 0.70);
+
+  --sev-info: #6A6560;
+  --sev-info-text: #57534E;
+  --sev-info-bg: rgba(106, 101, 96, 0.09);
+
+  --sev-low: #8A7A1F;
+  --sev-low-text: #625610;
+  --sev-low-bg: rgba(138, 122, 31, 0.09);
+
+  --sev-medium: #C26A12;
+  --sev-medium-text: #8E4906;
+  --sev-medium-bg: rgba(194, 106, 18, 0.09);
+
+  --sev-high: #B3261E;
+  --sev-high-text: #A6211A;
+  --sev-high-bg: rgba(179, 38, 30, 0.08);
+
+  --sev-critical: #7A0F1F;
+  --sev-critical-text: #7A0F1F;
+  --sev-critical-bg: rgba(122, 15, 31, 0.09);
+
+  --sev-clean: var(--accent);
+  --sev-clean-text: var(--accent);
+  --sev-clean-bg: var(--accent-tint);
+
+  --mark-bg: #EFE0B4;
+  --mark-ink: #161A20;
+  --popover-shadow: 0 2px 8px rgba(22, 26, 32, 0.08);
+}
+
+:root[data-theme="dark"] {
+  --paper: #0E1216;
+  --surface: #151A20;
+  --ink: #E4E7EA;
+  --muted: #8A939E;
+  --rule: #262D35;
+
+  --accent: #8DB3E2;
+  --accent-ink: #0E1216;
+  --accent-hover: #A4C3EA;
+  --accent-tint: #1A2433;
+  --focus-ring: #8DB3E2;
+
+  --row-hover: var(--accent-tint);
+  --nav-hover: rgba(228, 231, 234, 0.04);
+  --chart-neutral: rgba(228, 231, 234, 0.70);
+
+  --sev-info: #9A958E;
+  --sev-info-text: #9A958E;
+  --sev-info-bg: rgba(154, 149, 142, 0.12);
+
+  --sev-low: #C7B657;
+  --sev-low-text: #D2C269;
+  --sev-low-bg: rgba(199, 182, 87, 0.12);
+
+  --sev-medium: #E59244;
+  --sev-medium-text: #ECA059;
+  --sev-medium-bg: rgba(229, 146, 68, 0.12);
+
+  --sev-high: #EE746B;
+  --sev-high-text: #F2857D;
+  --sev-high-bg: rgba(238, 116, 107, 0.12);
+
+  --sev-critical: #F06A7E;
+  --sev-critical-text: #F57D8F;
+  --sev-critical-bg: rgba(240, 106, 126, 0.14);
+
+  --sev-clean: var(--accent);
+  --sev-clean-text: var(--accent);
+  --sev-clean-bg: var(--accent-tint);
+
+  --mark-bg: rgba(229, 146, 68, 0.28);
+  --mark-ink: #E4E7EA;
+  --popover-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
