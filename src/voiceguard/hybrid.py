@@ -11,10 +11,10 @@ from .judge import Judge, Question
 from .learning import Model, Prediction
 from .models import Evidence, Severity, Turn
 from .policy import MonitorParams, Policy
-from .safe_export import safe_words
+from .safe_export import Projection, project_normalized, safe_words
 from .verdict import HybridResult, Signal, aggregate
 
-ENGINE_VERSION = "hybrid/2"
+ENGINE_VERSION = "hybrid/3"
 SEVERITY: dict[str, Severity] = {
     "coercion": "high",
     "harassment": "high",
@@ -41,6 +41,7 @@ class Work:
     issues: list[Evidence]
     audited: bool = True
     trace: tuple[dict[str, object], ...] = ()
+    projections: dict[int, Projection] = field(default_factory=dict)
 
     def result(self) -> HybridResult:
         return aggregate(
@@ -65,6 +66,7 @@ class CpuAudit:
     flag_interruptions: bool = False
     max_turn_ms: int = 0
     trace_monitors: bool = False
+    project_in_worker: bool = True
 
     @property
     def model_version(self) -> str | None:
@@ -116,6 +118,24 @@ class CpuAudit:
             for evidence in f.evidence
         ]
         signals.extend(flag for speech in ctx.speech for flag in self.audio(speech))
+        projections: dict[int, Projection] = {}
+        if self.project_in_worker:
+            projections = {
+                i: Projection("[redacted]", [])
+                for i, event in enumerate(item.call.events, 1)
+                if isinstance(event, Turn)
+            }
+            failed_pii = {e.event_ref for e in base.issues if e.reason == "pii_scan_failed"}
+            for speech in ctx.speech:
+                ordinal = speech.point.event
+                # A failed PII check must never fall back to copying normalized text.
+                if ordinal not in ctx.pii or f"event-{ordinal}" in failed_pii:
+                    continue
+                try:
+                    projections[ordinal] = project_normalized(speech.text, ctx.pii[ordinal])
+                except Exception:
+                    projections[ordinal] = Projection("[redacted]", [])
+                    base.issues.append(Evidence(reason="projection_failed"))
         result = Work(
             item.ref,
             self.policy.sha256,
@@ -123,6 +143,7 @@ class CpuAudit:
             signals,
             base.issues,
             trace=tuple(ctx.trace or ()),
+            projections=projections,
         )
         if publish:
             publish(result)
@@ -281,8 +302,15 @@ async def with_judge(
         visited.add(identity)
         index = int(evidence.event_ref.removeprefix("event-")) if evidence.event_ref else 0
         transcript = tuple(
-            (event.role, safe_words(event.text))
-            for event in item.call.events[max(0, index - 3) : index]
+            (
+                event.role,
+                work.projections[ordinal].text
+                if ordinal in work.projections
+                else safe_words(event.text),
+            )
+            for ordinal, event in enumerate(
+                item.call.events[max(0, index - 3) : index], start=max(0, index - 3) + 1
+            )
             if isinstance(event, Turn)
         )
         question = Question(signal.category, transcript, work.policy_version, work.model_version)

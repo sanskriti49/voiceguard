@@ -93,14 +93,33 @@ def leakage(reference: list[tuple[str, str]], held_out: list[Case]) -> dict[str,
     known = {fingerprint(*row) for row in reference}
     unseen: set[str] = set()
     duplicates = 0
+
+    def shingles(value: str) -> frozenset[str]:
+        words = value.replace("\0", " | ").split()
+        return frozenset(" ".join(words[i : i + 3]) for i in range(len(words) - 2))
+
+    train_shingles = [shingles(value) for value in known]
+    evaluation_shingles: list[tuple[str, frozenset[str]]] = []
+    near_pairs = 0
     for sample in held_out:
         key = fingerprint(sample.previous, sample.current)
         duplicates += int(key in known or key in unseen)
         unseen.add(key)
-    if duplicates:
+        tokens = shingles(key)
+        if tokens:
+            prior = train_shingles + [
+                s for family, s in evaluation_shingles if family != sample.group
+            ]
+            for other in prior:
+                if not other or min(len(tokens), len(other)) < 0.9 * max(len(tokens), len(other)):
+                    continue
+                near_pairs += int(len(tokens & other) >= 0.9 * len(tokens | other))
+        evaluation_shingles.append((sample.group, tokens))
+    if duplicates or near_pairs:
         raise ValueError("normalized evaluation overlap")
     return {
         "reference_pairs": len(known),
         "unique_final_pairs": len(unseen),
         "exact_normalized_overlap": duplicates,
+        "cross_family_near_pairs_at_0_9": near_pairs,
     }

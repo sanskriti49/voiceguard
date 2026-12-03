@@ -3,7 +3,7 @@
 import json
 import re
 import secrets
-from collections import OrderedDict
+from collections import Counter, OrderedDict
 from dataclasses import asdict, dataclass
 from hashlib import blake2s
 from importlib.metadata import version
@@ -12,6 +12,7 @@ from threading import Lock
 from typing import Any
 
 import numpy as np
+from scipy.sparse import csr_matrix  # type: ignore[import-untyped]
 from sklearn.feature_extraction.text import TfidfVectorizer  # type: ignore[import-untyped]
 from sklearn.linear_model import LogisticRegression  # type: ignore[import-untyped]
 from sklearn.pipeline import FeatureUnion  # type: ignore[import-untyped]
@@ -81,15 +82,58 @@ def training_features(row: Example, revision: int) -> str:
     )
 
 
-def vectorizers(specs: list[dict[str, Any]] | None = None) -> Any:
+def vectorizers(specs: list[dict[str, Any]] | None = None, *, revision: int = 2) -> Any:
     parts = []
     for i, (name, options) in enumerate(VEC_SETTINGS):
         vocab = None if specs is None else specs[i]["vocab"]
-        vectorizer = TfidfVectorizer(vocabulary=vocab, **options)
+        settings = options.copy()
+        if revision == 4 and name == "word":
+            settings["token_pattern"] = r"(?u)[\w\u0900-\u097f]{2,}"
+        elif revision == 4:
+            settings["ngram_range"] = (3, 4)
+        vectorizer = TfidfVectorizer(vocabulary=vocab, **settings)
         if specs is not None:
             vectorizer.idf_ = np.asarray(specs[i]["idf"], dtype=float)
         parts.append((name, vectorizer))
     return FeatureUnion(parts)
+
+
+def character_matrix(vectorizer: Any, documents: list[str]) -> Any:
+    """Factor the exact char_wb analyzer by whitespace-delimited word.
+
+    This memoization lives only for one inference batch and retains no caller
+    tokens once that batch returns. The fitted IDF and normalization are unchanged.
+    """
+    vocabulary: dict[str, int] = vectorizer.vocabulary_
+    preprocess = vectorizer.build_preprocessor()
+    analyze = vectorizer.build_analyzer()
+    tokens: dict[str, int] = {}
+    doc_indexes: list[int] = []
+    doc_counts: list[int] = []
+    doc_ptr = [0]
+    gram_indexes: list[int] = []
+    gram_ptr = [0]
+    for document in documents:
+        for token, count in Counter(preprocess(document).split()).items():
+            if token not in tokens:
+                tokens[token] = len(tokens)
+                gram_indexes.extend(
+                    col for gram in analyze(token) if (col := vocabulary.get(gram)) is not None
+                )
+                gram_ptr.append(len(gram_indexes))
+            doc_indexes.append(tokens[token])
+            doc_counts.append(count)
+        doc_ptr.append(len(doc_indexes))
+    token_matrix = csr_matrix(
+        (doc_counts, doc_indexes, doc_ptr), shape=(len(documents), len(tokens)), dtype=float
+    )
+    gram_matrix = csr_matrix(
+        (np.ones(len(gram_indexes)), gram_indexes, gram_ptr),
+        shape=(len(tokens), len(vocabulary)),
+    )
+    matrix = token_matrix @ gram_matrix
+    matrix.sort_indices()
+    return vectorizer._tfidf.transform(matrix, copy=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -101,15 +145,18 @@ class Prediction:
 
 
 class Model:
-    def __init__(self, artifact: dict[str, Any], *, cache_size: int = 2048):
+    def __init__(
+        self, artifact: dict[str, Any], *, cache_size: int = 2048, fast_vectorization: bool = True
+    ):
         self.artifact = artifact
         self.revision = int(artifact["config"]["format"])
         self.cache_size = cache_size
+        self.fast_vectorization = fast_vectorization
         self._cache: OrderedDict[bytes, tuple[Prediction, ...]] = OrderedDict()
         self._key = secrets.token_bytes(32)
         self._lock = Lock()
         self.version: str = digest(artifact)
-        self.transform = vectorizers(artifact["vectorizers"])
+        self.transform = vectorizers(artifact["vectorizers"], revision=self.revision)
         self.classes: dict[str, dict[str, Any]] = artifact["classifiers"]
         self.coefs = np.asarray([self.classes[c]["coef"] for c in CATEGORIES], dtype=float)
         self.intercepts = np.asarray(
@@ -153,15 +200,22 @@ class Model:
                 self._cache.popitem(last=False)
         return [list(hits[key]) for key in keys]
 
-    def __getstate__(self) -> tuple[dict[str, Any], int]:
-        return self.artifact, self.cache_size
+    def __getstate__(self) -> tuple[dict[str, Any], int, bool]:
+        return self.artifact, self.cache_size, self.fast_vectorization
 
-    def __setstate__(self, state: tuple[dict[str, Any], int]) -> None:
-        Model.__init__(self, state[0], cache_size=state[1])
+    def __setstate__(self, state: tuple[dict[str, Any], int, bool]) -> None:
+        Model.__init__(self, state[0], cache_size=state[1], fast_vectorization=state[2])
 
     def _predict_misses(self, rows: list[tuple[str, str, str]]) -> list[list[Prediction]]:
-        matrix = self.transform.transform([revision_features(*row, self.revision) for row in rows])
-        score = np.asarray(matrix @ self.coefs.T + self.intercepts)
+        documents = [revision_features(*row, self.revision) for row in rows]
+        if self.fast_vectorization:
+            word, char = (entry[1] for entry in self.transform.transformer_list)
+            word_count = len(word.vocabulary_)
+            word_scores = word.transform(documents) @ self.coefs[:, :word_count].T
+            char_scores = character_matrix(char, documents) @ self.coefs[:, word_count:].T
+            score = np.asarray(word_scores + char_scores + self.intercepts)
+        else:
+            score = np.asarray(self.transform.transform(documents) @ self.coefs.T + self.intercepts)
         logits = np.clip(score * self.calibration[:, 0] + self.calibration[:, 1], -60, 60)
         prob = 1 / (1 + np.exp(-logits))
         return [
@@ -187,7 +241,7 @@ class Model:
             raise ValueError("model size limit")
         envelope = decode(raw.decode("utf-8"))
         artifact = envelope["data"]
-        if digest(artifact) != envelope["sha256"] or artifact["config"]["format"] not in (2, 3):
+        if digest(artifact) != envelope["sha256"] or artifact["config"]["format"] not in (2, 3, 4):
             raise ValueError("model checksum or format mismatch")
         return cls(artifact)
 
@@ -223,11 +277,16 @@ def make_matrix(transform: Any, rows: list[Example], revision: int) -> Any:
     return transform.transform([training_features(row, revision) for row in rows])
 
 
-def train(rows: list[Example], *, revision: int = 2) -> Model:
+def family_weights(rows: list[Example]) -> list[float]:
+    counts = Counter(row.family for row in rows)
+    return [len(rows) / (len(counts) * counts[row.family]) for row in rows]
+
+
+def train(rows: list[Example], *, revision: int = 2, group_weighted: bool = False) -> Model:
     validate_splits(rows)
     training = [row for row in rows if row.split == "train"]
     calib = [row for row in rows if row.split == "calibration"]
-    transform = vectorizers()
+    transform = vectorizers(revision=revision)
     matrix = transform.fit_transform([training_features(row, revision) for row in training])
     c_matrix = make_matrix(transform, calib, revision)
     classifiers = {}
@@ -235,12 +294,25 @@ def train(rows: list[Example], *, revision: int = 2) -> Model:
         base = LogisticRegression(
             C=CONFIG["C"], max_iter=250, random_state=19, class_weight="balanced"
         )
-        base.fit(matrix, [row.label == category for row in training])
+        if group_weighted:
+            t_indices = [i for i, row in enumerate(training) if row.role == CATEGORIES[category][0]]
+            tuned_train = [training[i] for i in t_indices]
+            base.fit(
+                matrix[t_indices, :],
+                [row.label == category for row in tuned_train],
+                sample_weight=family_weights(tuned_train),
+            )
+        else:
+            base.fit(matrix, [row.label == category for row in training])
         c_indices = [i for i, row in enumerate(calib) if row.role == CATEGORIES[category][0]]
         truth = [calib[i].label == category for i in c_indices]
         scores = base.decision_function(c_matrix[c_indices, :]).reshape(-1, 1)
         # Small, family-disjoint calibration samples favor a two-parameter sigmoid.
-        sigmoid = LogisticRegression(C=1.0, random_state=19).fit(scores, truth)
+        sigmoid = LogisticRegression(C=1.0, random_state=19).fit(
+            scores,
+            truth,
+            sample_weight=family_weights([calib[i] for i in c_indices]) if group_weighted else None,
+        )
         prob = sigmoid.predict_proba(scores)[:, 1].tolist()
         scores_grid = sorted({round(float(value), 4) for value in prob if 0.01 < value < 0.995})
         scored = [(value, metrics(truth, prob, value)) for value in scores_grid]
@@ -258,6 +330,10 @@ def train(rows: list[Example], *, revision: int = 2) -> Model:
             "low": low,
         }
     configuration = CONFIG | {"format": revision}
+    if revision == 4:
+        configuration |= {"char": [3, 4], "devanagari_word_tokens": True}
+    if group_weighted:
+        configuration |= {"group_weighted": True, "role_conditioned": True}
     return Model(
         {
             "config": configuration,

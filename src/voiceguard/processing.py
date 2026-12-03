@@ -3,6 +3,7 @@
 import asyncio
 import math
 import multiprocessing as mp
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from multiprocessing.process import BaseProcess
 from statistics import median
@@ -37,6 +38,15 @@ class Settings:
             raise ValueError("invalid arrival rate")
 
 
+@dataclass(frozen=True, slots=True)
+class Timing:
+    offer: float
+    started: float
+    ready: float
+    committed: float
+    events: int
+
+
 @dataclass(slots=True)
 class ProcessingReport:
     results: list[HybridResult]
@@ -47,6 +57,7 @@ class ProcessingReport:
     attempts_failed: int
     committed: tuple[str, ...] = ()
     commit_samples_ms: tuple[float, ...] = ()
+    timings: tuple[Timing, ...] = ()
 
 
 class Pipe(Protocol):
@@ -162,8 +173,15 @@ async def process(
     *,
     judge: Judge | None = None,
     retry: bool = False,
+    schedule: Sequence[float] | None = None,
 ) -> ProcessingReport:
     start = perf_counter()
+    if schedule is not None and (
+        len(schedule) != len(batch.calls)
+        or any(not math.isfinite(t) or t < 0 for t in schedule)
+        or any(a > b for a, b in zip(schedule, schedule[1:], strict=False))
+    ):
+        raise ValueError("invalid arrival schedule")
     version = cpu.version(judge, settings.judge_high)
     source = store.identify(["source", batch.source, version])
     jobs = [store.job(item, version) for item in batch.calls]
@@ -171,18 +189,25 @@ async def process(
     lanes: list[asyncio.Queue[tuple[Job, float] | None]] = [
         asyncio.Queue(maxsize=settings.capacity) for _ in range(settings.workers)
     ]
-    completed: asyncio.Queue[tuple[Finished, float] | None] = asyncio.Queue(
+    completed: asyncio.Queue[tuple[Finished, float, float, float] | None] = asyncio.Queue(
         maxsize=settings.capacity * settings.workers
     )
     peak = failed_attempts = 0
     latencies: list[float] = []
     newly_committed: list[str] = []
+    timings: list[Timing] = []
+    schedule_by_id = (
+        dict(zip((j.id for j in jobs), schedule, strict=True)) if schedule is not None else {}
+    )
 
     async def producer() -> None:
         nonlocal peak
         arrival = perf_counter()
         for index, job in enumerate(waiting):
-            if settings.calls_per_second:
+            if schedule is not None:
+                target = arrival + schedule_by_id[job.id]
+                await asyncio.sleep(max(0, target - perf_counter()))
+            elif settings.calls_per_second:
                 target = arrival + index / settings.calls_per_second
                 await asyncio.sleep(max(0, target - perf_counter()))
             else:
@@ -199,6 +224,7 @@ async def process(
         try:
             while (entry := await queue.get()) is not None:
                 job, arrival = entry
+                started = perf_counter()
                 code: str | None = "attempt_budget_exhausted"
                 work = cpu.failed(job.item.ref, "attempt_budget_exhausted")
                 known: list[Signal] = []
@@ -233,6 +259,7 @@ async def process(
                                     "normalization_failed",
                                     "pii_scan_failed",
                                     "split_pii_scan_failed",
+                                    "projection_failed",
                                 }
                             ),
                             None,
@@ -249,15 +276,25 @@ async def process(
                     failed_attempts += 1
                     if attempt < settings.attempts:
                         await asyncio.sleep(0.025 * 2 ** (attempt - 1))
-                if code and known:
+                if known:
                     work.signals.extend(known)
                 result = await with_judge(
                     job.item, work, judge if code is None else None, high=settings.judge_high
                 )
+                ready = perf_counter()
                 await completed.put(
                     (
-                        Finished(job, result, code, (perf_counter() - arrival) * 1000, work.trace),
+                        Finished(
+                            job,
+                            result,
+                            code,
+                            (perf_counter() - arrival) * 1000,
+                            work.trace,
+                            work.projections,
+                        ),
                         arrival,
+                        started,
+                        ready,
                     )
                 )
         finally:
@@ -279,12 +316,15 @@ async def process(
                     break
                 item = completed.get_nowait()
             if group:
-                store.finish([done for done, _ in group])
+                store.finish([entry[0] for entry in group])
                 committed = perf_counter()
-                for done, arrival in group:
+                for done, arrival, started, ready in group:
                     output[done.job.id] = done.result
                     newly_committed.append(done.job.id)
                     latencies.append(1000 * (committed - arrival))
+                    timings.append(
+                        Timing(arrival, started, ready, committed, len(done.job.item.call.events))
+                    )
 
     async with asyncio.TaskGroup() as group:
         group.create_task(producer())
@@ -303,4 +343,5 @@ async def process(
         failed_attempts,
         tuple(newly_committed),
         tuple(latencies),
+        tuple(timings),
     )

@@ -190,55 +190,65 @@ def phrase_spans(
 def scan_speech(rule: CompiledRule, ctx: Context) -> Assessment:
     result = Assessment()
     for speech in ctx.speech:
-        params = rule.params
-        if isinstance(params, PiiParams):
-            if speech.turn.role == "agent":
-                for span in sorted(
-                    set(ctx.pii.get(speech.point.event, [])),
-                    key=lambda item: (item.start, item.end, item.kind),
-                ):
-                    if span.kind in params.kinds:
-                        result.matched(
-                            speech.evidence("sensitive_" + span.kind, span.start, span.end)
-                        )
-        elif isinstance(params, PhraseParams):
-            if speech.turn.role != params.role:
-                continue
-            # Exclusions are local to each match. A denial elsewhere cannot hide a violation.
-            text = speech.text.text
-            excluded = [
-                span for pattern in rule.exclusions for span in phrase_spans(rule, pattern, text)
-            ]
-            matches = {
-                span for pattern in rule.patterns for span in phrase_spans(rule, pattern, text)
-            }
-            for start, end in sorted(matches):
-                if start != end and not any(a <= start and end <= b for a, b in excluded):
-                    result.matched(speech.evidence("phrase_match", start, end))
-        elif isinstance(params, ClaimParams) and speech.turn.role == "agent":
-            for match in rule.patterns[0].finditer(speech.text.text, timeout=PATTERN_TIMEOUT_S):
-                start, end = match.span("value")
-                if start < 0 or start == end:
-                    result.unavailable(evidence(speech.point, "claim_unparseable"))
-                    continue
-                expected = getattr(ctx.call.account, params.field, None)
-                if expected is None:
-                    result.unavailable(
-                        speech.evidence("authoritative_value_unavailable", start, end)
-                    )
-                    continue
-                value = match["value"]
-                try:
-                    actual = (
-                        date_claim(value)
-                        if params.field == "due_date"
-                        else Decimal(value.replace(",", "")) * 100
-                    )
-                    if actual != expected:
-                        result.matched(speech.evidence("claim_mismatch", start, end))
-                except (ValueError, InvalidOperation):
-                    result.unavailable(speech.evidence("claim_unparseable", start, end))
+        try:
+            scan_turn(rule, ctx, speech, result)
+        except TimeoutError:
+            result.unavailable(evidence(speech.point, "regex_timeout:" + rule.model.id))
+            failure = evidence(speech.point, "detector_failed:" + rule.model.id)
+            if not any(item.reason == failure.reason for item in result.issues):
+                result.issues.append(failure)
     return result
+
+
+def scan_turn(rule: CompiledRule, ctx: Context, speech: Speech, result: Assessment) -> None:
+    params = rule.params
+    if isinstance(params, PiiParams):
+        if speech.turn.role == "agent":
+            for span in sorted(
+                set(ctx.pii.get(speech.point.event, [])),
+                key=lambda item: (item.start, item.end, item.kind),
+            ):
+                if span.kind in params.kinds:
+                    result.matched(speech.evidence("sensitive_" + span.kind, span.start, span.end))
+    elif isinstance(params, PhraseParams):
+        if speech.turn.role != params.role:
+            return
+        # Exclusions are local to each match. A denial elsewhere cannot hide a violation.
+        text = speech.text.text
+        excluded = [
+            span for pattern in rule.exclusions for span in phrase_spans(rule, pattern, text)
+        ]
+        matches = {span for pattern in rule.patterns for span in phrase_spans(rule, pattern, text)}
+        exclusions = iter(sorted(excluded))
+        exclusion = next(exclusions, None)
+        covered_through = -1
+        for start, end in sorted(matches):
+            while exclusion is not None and exclusion[0] <= start:
+                covered_through = max(covered_through, exclusion[1])
+                exclusion = next(exclusions, None)
+            if start != end and end > covered_through:
+                result.matched(speech.evidence("phrase_match", start, end))
+    elif isinstance(params, ClaimParams) and speech.turn.role == "agent":
+        for match in rule.patterns[0].finditer(speech.text.text, timeout=PATTERN_TIMEOUT_S):
+            start, end = match.span("value")
+            if start < 0 or start == end:
+                result.unavailable(evidence(speech.point, "claim_unparseable"))
+                continue
+            expected = getattr(ctx.call.account, params.field, None)
+            if expected is None:
+                result.unavailable(speech.evidence("authoritative_value_unavailable", start, end))
+                continue
+            value = match["value"]
+            try:
+                actual = (
+                    date_claim(value)
+                    if params.field == "due_date"
+                    else Decimal(value.replace(",", "")) * 100
+                )
+                if actual != expected:
+                    result.matched(speech.evidence("claim_mismatch", start, end))
+            except (ValueError, InvalidOperation):
+                result.unavailable(speech.evidence("claim_unparseable", start, end))
 
 
 def call_check(rule: CompiledRule, ctx: Context) -> Assessment:

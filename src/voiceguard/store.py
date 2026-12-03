@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from .ingest import CallInput, canonical
 from .models import AuthorityEvent, DeadLetter, ToolCall, Turn
 from .ops_schema import DDL_OPERATIONS
-from .safe_export import export_event, project
+from .safe_export import Projection, export_event, project
 from .verdict import HybridResult
 
 DDL = """
@@ -65,6 +65,7 @@ class Finished:
     code: str | None = None
     elapsed_ms: float | None = None
     trace: tuple[dict[str, object], ...] = ()
+    projections: dict[int, Projection] | None = None
 
 
 @contextmanager
@@ -244,7 +245,7 @@ class Store:
                 for ordinal, event in enumerate(job.item.call.events, 1):
                     exported: dict[str, object]
                     if isinstance(event, Turn):
-                        projection = project(event.text)
+                        projection = (done.projections or {}).get(ordinal) or project(event.text)
                         exported = export_event(event, projection)
                         exported["highlights"] = [
                             {"finding": fid, "start": span[0], "end": span[1]}

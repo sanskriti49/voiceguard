@@ -4,8 +4,8 @@ import re
 from dataclasses import dataclass
 
 from .models import ToolCall, Turn
-from .normalize import normalize
-from .privacy import find_pii
+from .normalize import Normalized, normalize
+from .privacy import Span, find_pii
 
 # Export a fixed vocabulary. Even an unrecognized name or identifier is replaced.
 PUBLIC_WORDS = frozenset(
@@ -36,7 +36,11 @@ class Projection:
 
 def project(text: str) -> Projection:
     normalized = normalize(text)
-    spans = iter(find_pii(normalized))
+    return project_normalized(normalized, find_pii(normalized))
+
+
+def project_normalized(normalized: Normalized, pii: list[Span]) -> Projection:
+    spans = iter(sorted(pii, key=lambda span: (span.start, span.end)))
     sensitive = next(spans, None)
     output: list[str] = []
     mapping: list[tuple[int, int, int, int]] = []

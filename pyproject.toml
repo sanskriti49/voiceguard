@@ -3,7 +3,7 @@ name = "voiceguard"
 version = "0.3.0"
 description = "Offline deterministic safety audits for fintech voice agents"
 requires-python = ">=3.12,<3.13"
-dependencies = ["pydantic==2.14.4", "PyYAML==6.0.3", "regex==2026.12.2", "tzdata==2026.2", "httpx==0.28.1", "scikit-learn==1.8.0", "numpy==2.4.2", "fastapi==0.135.1", "uvicorn==0.41.0", "websockets==16.0", "prometheus-client==0.25.0"]
+dependencies = ["pydantic==2.14.4", "PyYAML==6.0.3", "regex==2026.12.2", "tzdata==2026.2", "httpx==0.28.1", "scikit-learn==1.8.0", "numpy==2.4.2", "scipy==1.18.1", "fastapi==0.135.1", "uvicorn==0.41.0", "websockets==16.0", "prometheus-client==0.25.0", "psutil==7.2.2"]
 
 [project.optional-dependencies]
 postgres = ["psycopg[binary]==3.3.3"]
@@ -28,7 +28,7 @@ dev = [
     "hypothesis==6.151.9",
     "mypy==1.19.1",
     "pytest==9.0.2",
-    "psutil==7.2.2",
+    "coverage==7.11.3",
     "ruff==0.15.7",
     "types-PyYAML==6.0.12.20250915",
     "types-regex==2026.11.30.20261201",
