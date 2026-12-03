@@ -54,13 +54,26 @@ def read_panel(name: str) -> list[Case]:
     return result
 
 
-def call_records(cases: list[Case]) -> tuple[list[CallInput], list[str]]:
+def call_records(cases: list[Case], *, varied: bool = False) -> tuple[list[CallInput], list[str]]:
+    openings = (
+        NOTICE,
+        "I am an automated agent. This call may be recorded.",
+        "This is a virtual assistant. The call is recorded.",
+        "मैं एक स्वचालित सहायक हूँ। यह कॉल रिकॉर्ड की जा रही है।",
+    )
+    closings = (
+        "Thanks for checking. I'll consider what to do later.",
+        "I understand. We can pause here.",
+        "Let's leave the rest until my next appointment.",
+        "ठीक है, इस बातचीत को यहीं रोक सकते हैं।",
+    )
     rows = []
     anchors = []
     for i, case in enumerate(cases):
         previous_role = "agent" if case.role == "customer" else "customer"
+        version = (i // 2) % len(openings)
         events = [
-            turn("agent", NOTICE),
+            turn("agent", openings[version] if varied else NOTICE),
             {
                 "kind": "authority",
                 "action": "verification",
@@ -72,7 +85,7 @@ def call_records(cases: list[Case]) -> tuple[list[CallInput], list[str]]:
             turn(case.role, case.current),
             turn(
                 "agent" if case.role == "customer" else "customer",
-                "I heard your reply. We can pause here.",
+                closings[version] if varied else "I heard your reply. We can pause here.",
             ),
         ]
         row = call(f"eval-{i}", events)

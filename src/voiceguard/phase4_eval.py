@@ -116,8 +116,10 @@ def bins(probabilities: list[float], labels: list[bool]) -> list[dict[str, Any]]
     ]
 
 
-def ml_quality(model: Model, cases: list[Case], *, bootstrap: bool = True) -> dict[str, Any]:
-    calls, anchors = call_records(cases)
+def ml_quality(
+    model: Model, cases: list[Case], *, bootstrap: bool = True, varied: bool = False
+) -> dict[str, Any]:
+    calls, anchors = call_records(cases, varied=varied)
     batch = replies(model, calls, anchors)
     matched = [
         next(p for p in row if p.category == case.category)
@@ -175,8 +177,8 @@ class ObservedMock(MockJudge):
         return await super().decide(question)
 
 
-async def ablate(model: Model, cases: list[Case]) -> dict[str, Any]:
-    items, anchors = call_records(cases)
+async def ablate(model: Model, cases: list[Case], *, varied: bool = False) -> dict[str, Any]:
+    items, anchors = call_records(cases, varied=varied)
     policy = select_policy(None)
     output = {}
     for label, selected, judge in (

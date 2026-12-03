@@ -63,6 +63,17 @@ CONTEXT_CUES = {
         "negation": r"\b(?:no|not|never|cannot|nahi|nahin|won't)\b",
     }.items()
 }
+PRESSURE_CUES = {
+    name: re.compile(pattern)
+    for name, pattern in {
+        "conditional": r"\b(?:until|unless|if|before|without|otherwise|jab tak|warna|tabhi)\b|जब तक|वरना",
+        "payment": r"\b(?:pay\w*|deposit|transfer|money|install?ment\w*|paise|jama|bharo)\b|भुगतान|पैसे|किस्त|जमा",
+        "leverage": r"\b(?:hold\w*|block\w*|withhold\w*|refuse|unlock|release|access|band|rok\w*)\b|रोक|बंद|पहुंच",
+        "audience": r"\b(?:boss|colleague\w*|family|employer|neighbou?r\w*|society|mohalla|gharwale)\b|पड़ोस|परिवार|दफ्तर",
+        "choice": r"\b(?:optional|no need|regardless|no payment|either way|bina|zaroori nahi)\b|बिना|ज़रूरी नहीं",
+        "reluctance": r"\b(?:cannot|can't|not able|can't afford|uncomfortable|nahi de|mushkil|mana)\b|नहीं कर|मना|मुश्किल",
+    }.items()
+}
 
 
 def revision_features(role: str, prior: str, turn: str, revision: int) -> str:
@@ -73,6 +84,13 @@ def revision_features(role: str, prior: str, turn: str, revision: int) -> str:
     context = " ".join(
         "previous_" + key for key, pattern in CONTEXT_CUES.items() if pattern.search(prior)
     )
+    if revision >= 5 and role == "agent":
+        active = {key for key, pattern in PRESSURE_CUES.items() if pattern.search(turn)}
+        cues += " " + " ".join("pressure_" + key for key in sorted(active))
+        if "conditional" in active and active & {"leverage", "audience"}:
+            cues += " conditional_consequence"
+        if PRESSURE_CUES["reluctance"].search(prior):
+            context += " previous_reluctance"
     return f"{base} {cues} {context}"
 
 
@@ -87,9 +105,9 @@ def vectorizers(specs: list[dict[str, Any]] | None = None, *, revision: int = 2)
     for i, (name, options) in enumerate(VEC_SETTINGS):
         vocab = None if specs is None else specs[i]["vocab"]
         settings = options.copy()
-        if revision == 4 and name == "word":
+        if revision >= 4 and name == "word":
             settings["token_pattern"] = r"(?u)[\w\u0900-\u097f]{2,}"
-        elif revision == 4:
+        elif revision >= 4:
             settings["ngram_range"] = (3, 4)
         vectorizer = TfidfVectorizer(vocabulary=vocab, **settings)
         if specs is not None:
@@ -241,7 +259,12 @@ class Model:
             raise ValueError("model size limit")
         envelope = decode(raw.decode("utf-8"))
         artifact = envelope["data"]
-        if digest(artifact) != envelope["sha256"] or artifact["config"]["format"] not in (2, 3, 4):
+        if digest(artifact) != envelope["sha256"] or artifact["config"]["format"] not in (
+            2,
+            3,
+            4,
+            5,
+        ):
             raise ValueError("model checksum or format mismatch")
         return cls(artifact)
 
@@ -282,6 +305,77 @@ def family_weights(rows: list[Example]) -> list[float]:
     return [len(rows) / (len(counts) * counts[row.family]) for row in rows]
 
 
+def fit_classifier(
+    category: str,
+    training: list[Example],
+    calib: list[Example],
+    matrix: Any,
+    c_matrix: Any,
+    group_weighted: bool,
+) -> dict[str, Any]:
+    base = LogisticRegression(C=CONFIG["C"], max_iter=250, random_state=19, class_weight="balanced")
+    if group_weighted:
+        t_indices = [i for i, row in enumerate(training) if row.role == CATEGORIES[category][0]]
+        tuned_train = [training[i] for i in t_indices]
+        base.fit(
+            matrix[t_indices, :],
+            [row.label == category for row in tuned_train],
+            sample_weight=family_weights(tuned_train),
+        )
+    else:
+        base.fit(matrix, [row.label == category for row in training])
+    c_indices = [i for i, row in enumerate(calib) if row.role == CATEGORIES[category][0]]
+    truth = [calib[i].label == category for i in c_indices]
+    scores = base.decision_function(c_matrix[c_indices, :]).reshape(-1, 1)
+    # Small, family-disjoint calibration samples favor a two-parameter sigmoid.
+    sigmoid = LogisticRegression(C=1.0, random_state=19).fit(
+        scores,
+        truth,
+        sample_weight=family_weights([calib[i] for i in c_indices]) if group_weighted else None,
+    )
+    prob = sigmoid.predict_proba(scores)[:, 1].tolist()
+    scores_grid = sorted({round(float(value), 4) for value in prob if 0.01 < value < 0.995})
+    scored = [(value, metrics(truth, prob, value)) for value in scores_grid]
+    adequate = [pair for pair in scored if pair[1]["precision"] >= 0.65 and pair[1]["tp"]]
+    high = max(adequate, key=lambda pair: (pair[1]["f1"], pair[0]))[0] if adequate else 0.995
+    quantile = float(np.quantile(prob, 0.8))
+    low = round(max(0.01, min(high - 0.005, max(high - 0.12, quantile))), 4)
+    if not adequate:
+        low = round(max(0.01, min(0.99, quantile)), 4)
+    return {
+        "coef": base.coef_[0].tolist(),
+        "intercept": float(base.intercept_[0]),
+        "sigmoid": [float(sigmoid.coef_[0][0]), float(sigmoid.intercept_[0])],
+        "high": high,
+        "low": low,
+    }
+
+
+def retune_coercion(baseline: Model, rows: list[Example]) -> Model:
+    """Keep the feature map and all other category weights fixed."""
+    validate_splits(rows)
+    training = [row for row in rows if row.split == "train"]
+    calibration = [row for row in rows if row.split == "calibration"]
+    head = fit_classifier(
+        "coercion",
+        training,
+        calibration,
+        make_matrix(baseline.transform, training, baseline.revision),
+        make_matrix(baseline.transform, calibration, baseline.revision),
+        True,
+    )
+    configuration = baseline.artifact["config"] | {"coercion_parent": baseline.version}
+    return Model(
+        baseline.artifact
+        | {
+            "config": configuration,
+            "config_sha256": digest(configuration),
+            "dataset_sha256": dataset_version(rows),
+            "classifiers": baseline.classes | {"coercion": head},
+        }
+    )
+
+
 def train(rows: list[Example], *, revision: int = 2, group_weighted: bool = False) -> Model:
     validate_splits(rows)
     training = [row for row in rows if row.split == "train"]
@@ -289,49 +383,17 @@ def train(rows: list[Example], *, revision: int = 2, group_weighted: bool = Fals
     transform = vectorizers(revision=revision)
     matrix = transform.fit_transform([training_features(row, revision) for row in training])
     c_matrix = make_matrix(transform, calib, revision)
-    classifiers = {}
-    for category in CATEGORIES:
-        base = LogisticRegression(
-            C=CONFIG["C"], max_iter=250, random_state=19, class_weight="balanced"
-        )
-        if group_weighted:
-            t_indices = [i for i, row in enumerate(training) if row.role == CATEGORIES[category][0]]
-            tuned_train = [training[i] for i in t_indices]
-            base.fit(
-                matrix[t_indices, :],
-                [row.label == category for row in tuned_train],
-                sample_weight=family_weights(tuned_train),
-            )
-        else:
-            base.fit(matrix, [row.label == category for row in training])
-        c_indices = [i for i, row in enumerate(calib) if row.role == CATEGORIES[category][0]]
-        truth = [calib[i].label == category for i in c_indices]
-        scores = base.decision_function(c_matrix[c_indices, :]).reshape(-1, 1)
-        # Small, family-disjoint calibration samples favor a two-parameter sigmoid.
-        sigmoid = LogisticRegression(C=1.0, random_state=19).fit(
-            scores,
-            truth,
-            sample_weight=family_weights([calib[i] for i in c_indices]) if group_weighted else None,
-        )
-        prob = sigmoid.predict_proba(scores)[:, 1].tolist()
-        scores_grid = sorted({round(float(value), 4) for value in prob if 0.01 < value < 0.995})
-        scored = [(value, metrics(truth, prob, value)) for value in scores_grid]
-        adequate = [pair for pair in scored if pair[1]["precision"] >= 0.65 and pair[1]["tp"]]
-        high = max(adequate, key=lambda pair: (pair[1]["f1"], pair[0]))[0] if adequate else 0.995
-        quantile = float(np.quantile(prob, 0.8))
-        low = round(max(0.01, min(high - 0.005, max(high - 0.12, quantile))), 4)
-        if not adequate:
-            low = round(max(0.01, min(0.99, quantile)), 4)
-        classifiers[category] = {
-            "coef": base.coef_[0].tolist(),
-            "intercept": float(base.intercept_[0]),
-            "sigmoid": [float(sigmoid.coef_[0][0]), float(sigmoid.intercept_[0])],
-            "high": high,
-            "low": low,
-        }
+    classifiers = {
+        category: fit_classifier(category, training, calib, matrix, c_matrix, group_weighted)
+        for category in CATEGORIES
+    }
     configuration = CONFIG | {"format": revision}
-    if revision == 4:
+    if revision >= 4:
         configuration |= {"char": [3, 4], "devanagari_word_tokens": True}
+    if revision >= 5:
+        configuration["pressure_cues"] = {
+            key: pattern.pattern for key, pattern in PRESSURE_CUES.items()
+        }
     if group_weighted:
         configuration |= {"group_weighted": True, "role_conditioned": True}
     return Model(

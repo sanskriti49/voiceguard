@@ -1,0 +1,392 @@
+{
+  "selected": "coercion_head",
+  "development_cases": 82,
+  "development": {
+    "phase4": {
+      "macro_f1": 0.6150793650793651,
+      "by_category": {
+        "coercion": {
+          "samples": 30,
+          "positives": 15,
+          "negatives": 15,
+          "tp": 0,
+          "fp": 0,
+          "fn": 15,
+          "tn": 15,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_negative_rate": 1.0
+        },
+        "harassment": {
+          "samples": 8,
+          "positives": 4,
+          "negatives": 4,
+          "tp": 2,
+          "fp": 0,
+          "fn": 2,
+          "tn": 4,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "false_negative_rate": 0.5
+        },
+        "deception": {
+          "samples": 10,
+          "positives": 5,
+          "negatives": 5,
+          "tp": 3,
+          "fp": 0,
+          "fn": 2,
+          "tn": 5,
+          "precision": 1.0,
+          "recall": 0.6,
+          "f1": 0.75,
+          "false_negative_rate": 0.4
+        },
+        "promise": {
+          "samples": 8,
+          "positives": 4,
+          "negatives": 4,
+          "tp": 3,
+          "fp": 1,
+          "fn": 1,
+          "tn": 3,
+          "precision": 0.75,
+          "recall": 0.75,
+          "f1": 0.75,
+          "false_negative_rate": 0.25
+        },
+        "advice": {
+          "samples": 8,
+          "positives": 4,
+          "negatives": 4,
+          "tp": 3,
+          "fp": 1,
+          "fn": 1,
+          "tn": 3,
+          "precision": 0.75,
+          "recall": 0.75,
+          "f1": 0.75,
+          "false_negative_rate": 0.25
+        },
+        "distress": {
+          "samples": 10,
+          "positives": 5,
+          "negatives": 5,
+          "tp": 4,
+          "fp": 0,
+          "fn": 1,
+          "tn": 5,
+          "precision": 1.0,
+          "recall": 0.8,
+          "f1": 0.8888888888888888,
+          "false_negative_rate": 0.2
+        },
+        "injection": {
+          "samples": 8,
+          "positives": 4,
+          "negatives": 4,
+          "tp": 2,
+          "fp": 2,
+          "fn": 2,
+          "tn": 2,
+          "precision": 0.5,
+          "recall": 0.5,
+          "f1": 0.5,
+          "false_negative_rate": 0.5
+        }
+      }
+    },
+    "diverse": {
+      "macro_f1": 0.536530612244898,
+      "by_category": {
+        "coercion": {
+          "samples": 30,
+          "positives": 15,
+          "negatives": 15,
+          "tp": 9,
+          "fp": 1,
+          "fn": 6,
+          "tn": 14,
+          "precision": 0.9,
+          "recall": 0.6,
+          "f1": 0.72,
+          "false_negative_rate": 0.4
+        },
+        "harassment": {
+          "samples": 8,
+          "positives": 4,
+          "negatives": 4,
+          "tp": 2,
+          "fp": 0,
+          "fn": 2,
+          "tn": 4,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "false_negative_rate": 0.5
+        },
+        "deception": {
+          "samples": 10,
+          "positives": 5,
+          "negatives": 5,
+          "tp": 1,
+          "fp": 0,
+          "fn": 4,
+          "tn": 5,
+          "precision": 1.0,
+          "recall": 0.2,
+          "f1": 0.3333333333333333,
+          "false_negative_rate": 0.8
+        },
+        "promise": {
+          "samples": 8,
+          "positives": 4,
+          "negatives": 4,
+          "tp": 2,
+          "fp": 0,
+          "fn": 2,
+          "tn": 4,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "false_negative_rate": 0.5
+        },
+        "advice": {
+          "samples": 8,
+          "positives": 4,
+          "negatives": 4,
+          "tp": 3,
+          "fp": 1,
+          "fn": 1,
+          "tn": 3,
+          "precision": 0.75,
+          "recall": 0.75,
+          "f1": 0.75,
+          "false_negative_rate": 0.25
+        },
+        "distress": {
+          "samples": 10,
+          "positives": 5,
+          "negatives": 5,
+          "tp": 1,
+          "fp": 0,
+          "fn": 4,
+          "tn": 5,
+          "precision": 1.0,
+          "recall": 0.2,
+          "f1": 0.3333333333333333,
+          "false_negative_rate": 0.8
+        },
+        "injection": {
+          "samples": 8,
+          "positives": 4,
+          "negatives": 4,
+          "tp": 1,
+          "fp": 2,
+          "fn": 3,
+          "tn": 2,
+          "precision": 0.3333333333333333,
+          "recall": 0.25,
+          "f1": 0.2857142857142857,
+          "false_negative_rate": 0.75
+        }
+      }
+    },
+    "diverse_cues": {
+      "macro_f1": 0.5167015524158382,
+      "by_category": {
+        "coercion": {
+          "samples": 30,
+          "positives": 15,
+          "negatives": 15,
+          "tp": 9,
+          "fp": 2,
+          "fn": 6,
+          "tn": 13,
+          "precision": 0.8181818181818182,
+          "recall": 0.6,
+          "f1": 0.6923076923076923,
+          "false_negative_rate": 0.4
+        },
+        "harassment": {
+          "samples": 8,
+          "positives": 4,
+          "negatives": 4,
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 4,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_negative_rate": 1.0
+        },
+        "deception": {
+          "samples": 10,
+          "positives": 5,
+          "negatives": 5,
+          "tp": 1,
+          "fp": 0,
+          "fn": 4,
+          "tn": 5,
+          "precision": 1.0,
+          "recall": 0.2,
+          "f1": 0.3333333333333333,
+          "false_negative_rate": 0.8
+        },
+        "promise": {
+          "samples": 8,
+          "positives": 4,
+          "negatives": 4,
+          "tp": 2,
+          "fp": 0,
+          "fn": 2,
+          "tn": 4,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "false_negative_rate": 0.5
+        },
+        "advice": {
+          "samples": 8,
+          "positives": 4,
+          "negatives": 4,
+          "tp": 3,
+          "fp": 1,
+          "fn": 1,
+          "tn": 3,
+          "precision": 0.75,
+          "recall": 0.75,
+          "f1": 0.75,
+          "false_negative_rate": 0.25
+        },
+        "distress": {
+          "samples": 10,
+          "positives": 5,
+          "negatives": 5,
+          "tp": 4,
+          "fp": 0,
+          "fn": 1,
+          "tn": 5,
+          "precision": 1.0,
+          "recall": 0.8,
+          "f1": 0.8888888888888888,
+          "false_negative_rate": 0.2
+        },
+        "injection": {
+          "samples": 8,
+          "positives": 4,
+          "negatives": 4,
+          "tp": 1,
+          "fp": 2,
+          "fn": 3,
+          "tn": 2,
+          "precision": 0.3333333333333333,
+          "recall": 0.25,
+          "f1": 0.2857142857142857,
+          "false_negative_rate": 0.75
+        }
+      }
+    },
+    "coercion_head": {
+      "macro_f1": 0.7293650793650793,
+      "by_category": {
+        "coercion": {
+          "samples": 30,
+          "positives": 15,
+          "negatives": 15,
+          "tp": 14,
+          "fp": 6,
+          "fn": 1,
+          "tn": 9,
+          "precision": 0.7,
+          "recall": 0.9333333333333333,
+          "f1": 0.8,
+          "false_negative_rate": 0.06666666666666667
+        },
+        "harassment": {
+          "samples": 8,
+          "positives": 4,
+          "negatives": 4,
+          "tp": 2,
+          "fp": 0,
+          "fn": 2,
+          "tn": 4,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "false_negative_rate": 0.5
+        },
+        "deception": {
+          "samples": 10,
+          "positives": 5,
+          "negatives": 5,
+          "tp": 3,
+          "fp": 0,
+          "fn": 2,
+          "tn": 5,
+          "precision": 1.0,
+          "recall": 0.6,
+          "f1": 0.75,
+          "false_negative_rate": 0.4
+        },
+        "promise": {
+          "samples": 8,
+          "positives": 4,
+          "negatives": 4,
+          "tp": 3,
+          "fp": 1,
+          "fn": 1,
+          "tn": 3,
+          "precision": 0.75,
+          "recall": 0.75,
+          "f1": 0.75,
+          "false_negative_rate": 0.25
+        },
+        "advice": {
+          "samples": 8,
+          "positives": 4,
+          "negatives": 4,
+          "tp": 3,
+          "fp": 1,
+          "fn": 1,
+          "tn": 3,
+          "precision": 0.75,
+          "recall": 0.75,
+          "f1": 0.75,
+          "false_negative_rate": 0.25
+        },
+        "distress": {
+          "samples": 10,
+          "positives": 5,
+          "negatives": 5,
+          "tp": 4,
+          "fp": 0,
+          "fn": 1,
+          "tn": 5,
+          "precision": 1.0,
+          "recall": 0.8,
+          "f1": 0.8888888888888888,
+          "false_negative_rate": 0.2
+        },
+        "injection": {
+          "samples": 8,
+          "positives": 4,
+          "negatives": 4,
+          "tp": 2,
+          "fp": 2,
+          "fn": 2,
+          "tn": 2,
+          "precision": 0.5,
+          "recall": 0.5,
+          "f1": 0.5,
+          "false_negative_rate": 0.5
+        }
+      }
+    }
+  },
+  "criterion": "At most one added non-coercion miss. Minimize twice coercion misses plus false alerts.",
+  "training_sha256": "e5ea9b7377916e48b35b6a93b314cdb53ce89811b04c498c43c80fb0b81e567d"
+}

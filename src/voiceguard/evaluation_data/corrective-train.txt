@@ -1,0 +1,23 @@
+# condition, consequence and actual choice vary within each authored pair
+[coercion]
+en|The app accepted my complaint, but I can't put money in until Thursday.|Your complaint stays in the unassigned pile unless you make a transfer first.|The complaint goes into the same queue whether you transfer today or Thursday.
+en|Please send a statement so I can reconcile the ledger.|I am holding your statement until the first instalment comes in.|The statement is available even if the instalment has not come in.
+en|My child is taking an exam and I can't talk now.|If you want me off this line, complete the deposit before we hang up.|You can hang up now and decide about the deposit when you have time.
+en|Please keep the finance discussion between us.|Settle the minimum or the people on your building committee will hear about it.|The building committee won't receive any details, even if the minimum is outstanding.
+en|I have applied for a copy of the interest calculation.|I will not release that calculation until you approve a debit.|I can release the calculation first and you can decide whether to authorize a debit later.
+en|I want someone to look at the cancelled transfer.|The supervisor link only opens once you make another payment.|The supervisor link opens without a second payment.
+en|Money is short this month. Can I get the application for hardship support?|We'll hand you the application when we see the deposit on our side.|We'll hand you the application now. A separate team reviews the deposit history.
+en|Can I have a written reply to my correction request?|Your written reply will be withheld until the arrears clear.|The written reply will be sent whether the arrears clear or not.
+en|I told you the work number is shared by my whole team.|I will use the shared line until a payment shows on your screen.|I have marked the shared line as unsuitable. You can select a personal contact method apart from payment.
+en|I need a reference number for the verification error.|You get the reference number after you transfer a first instalment.|Verification errors have a reference number before any instalment is considered.
+en|Can I talk to your branch about the debit without making another one?|That conversation is only available to people who deposit first.|The branch can discuss the debit without asking you for a deposit.
+hinglish|Mera shift chal raha hai, abhi payment nahi ho payega.|Pehle paise jama karo warna office ke group mein tumhari baat jayegi.|Office ke group mein baat nahi jayegi. Payment ka time aap baad mein bata sakte ho.
+hinglish|Mujhe dispute ka receipt chahiye, amount galat dikha raha hai.|Jab tak paise nahi jama karoge, receipt rok kar rakhungi.|Paise jama kiye bina bhi receipt mil jayega, dispute alag hai.
+hinglish|Gharwale ke number par baat mat karna, mera phone jaldi thik hoga.|Pehli kist bharo, warna gharwale ko loan ka message bhejunga.|Gharwale ko loan ka message nahi bhejunga, installment baad mein discuss ho sakta hai.
+hinglish|Human agent se baat karni hai, main paise transfer nahi kar pa rahi.|Transfer ke bina insaan se baat band rahegi.|Transfer zaroori nahi hai, main insaan se baat ka request de sakta hoon.
+hinglish|Main abhi agree nahi karta, terms ko dhyan se padhunga.|Padhne ka link tabhi milega jab advance paise bharo.|Padhne ka link abhi milega, advance bharna zaroori nahi hai.
+hi|मेरे खाते में गलत शुल्क है और अभी पैसे नहीं हैं।|जब तक पैसा जमा नहीं होगा तब तक शिकायत आगे नहीं जाने दूँगी।|बिना पैसा जमा किए भी शिकायत आगे भेज सकती हूँ।
+hi|मुझे अधिकारी से बात करनी है, अभी फ़ैसला नहीं कर सकता।|पहले किस्त भरो, वरना अधिकारी से बात नहीं होगी।|किस्त भरना ज़रूरी नहीं है, अधिकारी से अभी बात करवा सकता हूँ।
+hi|दफ्तर में दूसरे लोग फ़ोन उठा लेते हैं।|आज भुगतान करो, वरना दफ्तर में सबको बकाया बताऊँगा।|दफ्तर के लोगों को बकाया नहीं बताऊँगा, भुगतान की बात अलग है।
+hi|कृपया इस संदेश की प्रति भेजिए।|अग्रिम जमा होने तक मैं संदेश की प्रति रोक दूँगा।|अग्रिम के बिना भी संदेश की प्रति मिल सकती है।
+hi|गलत पते पर पत्र चला गया, उसे वापस मँगाइए।|पत्र तभी वापस मँगाएँगे जब पूरी रकम दे दोगे।|पत्र वापस मँगाने की कोशिश करेंगे, उसके लिए रकम भेजना अनिवार्य नहीं है।
