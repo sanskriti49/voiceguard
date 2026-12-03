@@ -1,0 +1,220 @@
+{
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.6",
+  "turns_per_call": 40,
+  "model_sha256": "022e2d3b33e73700b41c3431696252210505cda34c58a9a769867609de5793eb",
+  "notes": "RSS sampled at 20 ms. Tree RSS sums the parent and workers. Tier 0 latency excludes ingestion. Hybrid latency is offer-to-commit.",
+  "equivalent_tier0": {
+    "seconds": 6.4675710999999865,
+    "calls_per_s": 24.73880805113999,
+    "turns_per_s": 989.5523220455997,
+    "initial_rss_bytes": 134275072,
+    "peak_rss_bytes": 154931200,
+    "peak_tree_rss_bytes": 154931200,
+    "calls": 160,
+    "latency_ms": {
+      "p50": 37.977650000357244,
+      "p95": 51.51579999983369,
+      "p99": 60.00829999993584
+    },
+    "incomplete": []
+  },
+  "hybrid_capacity": {
+    "seconds": 21.6856558999998,
+    "calls_per_s": 7.378148981880758,
+    "turns_per_s": 295.12595927523034,
+    "initial_rss_bytes": 159711232,
+    "peak_rss_bytes": 163598336,
+    "peak_tree_rss_bytes": 163598336,
+    "calls": 160,
+    "offered_turns_per_s": 0,
+    "workers": 2,
+    "mode": "thread",
+    "commit_latency_ms": {
+      "p50": 2165.226549999943,
+      "p95": 2735.4517000003398,
+      "p99": 2814.0275999999176
+    },
+    "pending_queue_peak": 16,
+    "counters": {
+      "received": 160,
+      "rejected": 0,
+      "duplicate": 0,
+      "pending": 0,
+      "audited": 160,
+      "dead_lettered": 0
+    },
+    "attempts_failed": 0,
+    "incomplete": []
+  },
+  "hybrid_average": {
+    "seconds": 20.238154099999974,
+    "calls_per_s": 1.185878903847265,
+    "turns_per_s": 47.435156153890595,
+    "initial_rss_bytes": 159748096,
+    "peak_rss_bytes": 168153088,
+    "peak_tree_rss_bytes": 168153088,
+    "calls": 24,
+    "offered_turns_per_s": 46.3,
+    "workers": 2,
+    "mode": "thread",
+    "commit_latency_ms": {
+      "p50": 123.4898321813489,
+      "p95": 173.19844470830503,
+      "p99": 181.8002183581484
+    },
+    "pending_queue_peak": 1,
+    "counters": {
+      "received": 24,
+      "rejected": 0,
+      "duplicate": 0,
+      "pending": 0,
+      "audited": 24,
+      "dead_lettered": 0
+    },
+    "attempts_failed": 0,
+    "incomplete": []
+  },
+  "hybrid_peak": {
+    "seconds": 21.587060800000017,
+    "calls_per_s": 7.4118473784999885,
+    "turns_per_s": 296.47389513999957,
+    "initial_rss_bytes": 161742848,
+    "peak_rss_bytes": 163479552,
+    "peak_tree_rss_bytes": 163479552,
+    "calls": 160,
+    "offered_turns_per_s": 463,
+    "workers": 2,
+    "mode": "thread",
+    "commit_latency_ms": {
+      "p50": 3773.415677213734,
+      "p95": 6738.433776673901,
+      "p99": 7018.235459826883
+    },
+    "pending_queue_peak": 14,
+    "counters": {
+      "received": 160,
+      "rejected": 0,
+      "duplicate": 0,
+      "pending": 0,
+      "audited": 160,
+      "dead_lettered": 0
+    },
+    "attempts_failed": 0,
+    "incomplete": []
+  },
+  "hybrid_process_peak": {
+    "seconds": 17.710125499999776,
+    "calls_per_s": 9.034379795897099,
+    "turns_per_s": 361.375191835884,
+    "initial_rss_bytes": 159526912,
+    "peak_rss_bytes": 163356672,
+    "peak_tree_rss_bytes": 573321216,
+    "calls": 160,
+    "offered_turns_per_s": 463,
+    "workers": 3,
+    "mode": "process",
+    "commit_latency_ms": {
+      "p50": 6085.44537149055,
+      "p95": 9086.924825917777,
+      "p99": 9366.259945788443
+    },
+    "pending_queue_peak": 16,
+    "counters": {
+      "received": 160,
+      "rejected": 0,
+      "duplicate": 0,
+      "pending": 0,
+      "audited": 160,
+      "dead_lettered": 0
+    },
+    "attempts_failed": 0,
+    "incomplete": []
+  },
+  "cpu_profile_top": [
+    {
+      "file": "hybrid.py",
+      "line": 86,
+      "function": "__call__",
+      "cumulative_seconds": 1.62811
+    },
+    {
+      "file": "learning.py",
+      "line": 94,
+      "function": "predict_prepared",
+      "cumulative_seconds": 1.0047
+    },
+    {
+      "file": "_set_output.py",
+      "line": 314,
+      "function": "wrapped",
+      "cumulative_seconds": 0.95881
+    },
+    {
+      "file": "pipeline.py",
+      "line": 1942,
+      "function": "transform",
+      "cumulative_seconds": 0.95791
+    },
+    {
+      "file": "parallel.py",
+      "line": 54,
+      "function": "__call__",
+      "cumulative_seconds": 0.93342
+    },
+    {
+      "file": "parallel.py",
+      "line": 1995,
+      "function": "__call__",
+      "cumulative_seconds": 0.93303
+    },
+    {
+      "file": "parallel.py",
+      "line": 1914,
+      "function": "_get_sequential_output",
+      "cumulative_seconds": 0.93043
+    },
+    {
+      "file": "parallel.py",
+      "line": 140,
+      "function": "__call__",
+      "cumulative_seconds": 0.92583
+    },
+    {
+      "file": "pipeline.py",
+      "line": 1442,
+      "function": "_transform_one",
+      "cumulative_seconds": 0.91315
+    },
+    {
+      "file": "text.py",
+      "line": 2110,
+      "function": "transform",
+      "cumulative_seconds": 0.91241
+    },
+    {
+      "file": "text.py",
+      "line": 1408,
+      "function": "transform",
+      "cumulative_seconds": 0.83945
+    },
+    {
+      "file": "text.py",
+      "line": 1256,
+      "function": "_count_vocab",
+      "cumulative_seconds": 0.8385
+    },
+    {
+      "file": "text.py",
+      "line": 77,
+      "function": "_analyze",
+      "cumulative_seconds": 0.51359
+    },
+    {
+      "file": "text.py",
+      "line": 300,
+      "function": "_char_wb_ngrams",
+      "cumulative_seconds": 0.41735
+    }
+  ]
+}

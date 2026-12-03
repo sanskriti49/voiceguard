@@ -1,5 +1,6 @@
 import argparse
 import json
+import sqlite3
 import sys
 from importlib.resources import as_file, files
 from pathlib import Path
@@ -27,11 +28,28 @@ def main() -> int:
     audit_parser = commands.add_parser("audit", help="audit a JSON, JSONL or CSV file")
     audit_parser.add_argument("file", type=Path)
     audit_parser.add_argument("--policy", type=Path)
+    from .phase2_cli import add_options, durable, training
+
+    add_options(audit_parser)
+    train_parser = commands.add_parser("train", help="prepare and fit the offline model")
+    train_parser.add_argument("--output", type=Path, default=Path("reports/phase2"))
+    dlq = commands.add_parser("dlq", help="replay durable dead-lettered calls")
+    actions = dlq.add_subparsers(dest="dlq_action", required=True)
+    retry_parser = actions.add_parser("retry")
+    retry_parser.add_argument("file", type=Path, help="original immutable upstream file")
+    retry_parser.add_argument("--policy", type=Path)
+    add_options(retry_parser)
     policy_parser = commands.add_parser("policy", help="inspect the policy")
     policy_actions = policy_parser.add_subparsers(dest="action", required=True)
     validate = policy_actions.add_parser("validate")
     validate.add_argument("policy", nargs="?", type=Path)
     args = parser.parse_args()
+    if args.command == "train":
+        try:
+            return training(args.output)
+        except (OSError, ValueError, RuntimeError):
+            print("offline training failed", file=sys.stderr)
+            return 2
     try:
         policy = select_policy(args.policy)
     except PolicyError as exc:
@@ -48,6 +66,40 @@ def main() -> int:
             )
         )
         return 0
+    if (
+        args.command == "dlq"
+        or args.db
+        or args.model
+        or args.judge
+        or args.judge_high
+        or args.mode == "process"
+        or args.workers != 2
+        or args.queue != 8
+        or args.timeout != 5.0
+        or args.attempts != 3
+        or args.confidence_floor
+        or args.promote_contextual
+        or args.thresholds
+    ):
+        try:
+            return durable(args, policy, retry=args.command == "dlq")
+        except KeyboardInterrupt:
+            print("interrupted; replay original input to recover pending work", file=sys.stderr)
+            return 130
+        except (
+            OSError,
+            ValueError,
+            TypeError,
+            KeyError,
+            RuntimeError,
+            sqlite3.Error,
+            ExceptionGroup,
+        ):
+            print(
+                "durable audit failed; check configuration, coordinator and replay source",
+                file=sys.stderr,
+            )
+            return 2
     batch = load(args.file)
     results = []
     for item in batch.calls:

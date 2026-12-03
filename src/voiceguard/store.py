@@ -1,0 +1,248 @@
+"""A WAL ledger for immutable upstream snapshots and sanitized terminal artifacts."""
+
+import hashlib
+import hmac
+import json
+import secrets
+import sqlite3
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
+from dataclasses import dataclass
+from pathlib import Path
+
+from .ingest import CallInput, canonical
+from .models import DeadLetter, ToolCall, Turn
+from .safe_export import export_event
+from .verdict import HybridResult
+
+DDL = """
+CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value BLOB NOT NULL);
+CREATE TABLE IF NOT EXISTS jobs (
+    id TEXT PRIMARY KEY, call_key TEXT NOT NULL, state TEXT NOT NULL
+        CHECK(state IN ('pending','audited','dead')),
+    attempts INTEGER NOT NULL DEFAULT 0, result TEXT,
+    code TEXT
+);
+CREATE INDEX IF NOT EXISTS jobs_state ON jobs(state, id);
+CREATE TABLE IF NOT EXISTS receipts (
+    id INTEGER PRIMARY KEY, source TEXT NOT NULL, received INTEGER NOT NULL,
+    rejected INTEGER NOT NULL, duplicate INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS checkpoint (
+    source TEXT NOT NULL, job_id TEXT NOT NULL REFERENCES jobs(id),
+    PRIMARY KEY(source, job_id)
+);
+CREATE TABLE IF NOT EXISTS rejected (
+    source TEXT NOT NULL, record INTEGER NOT NULL, code TEXT NOT NULL, call_ref TEXT NOT NULL,
+    PRIMARY KEY(source, record, code, call_ref)
+);
+CREATE TABLE IF NOT EXISTS events (
+    id TEXT PRIMARY KEY, job_id TEXT NOT NULL REFERENCES jobs(id), ordinal INTEGER NOT NULL,
+    kind TEXT NOT NULL, payload TEXT NOT NULL, UNIQUE(job_id, ordinal)
+);
+CREATE TABLE IF NOT EXISTS findings (
+    id TEXT PRIMARY KEY, job_id TEXT NOT NULL REFERENCES jobs(id), payload TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS findings_job ON findings(job_id);
+"""
+
+
+@dataclass(frozen=True, slots=True)
+class Job:
+    id: str
+    call_key: str
+    item: CallInput
+
+
+@dataclass(frozen=True, slots=True)
+class Finished:
+    job: Job
+    result: HybridResult
+    code: str | None = None
+
+
+@contextmanager
+def coordinator(path: Path) -> Iterator[None]:
+    """One producer per DB. The OS drops this lock when its process dies."""
+    import sys
+
+    with path.with_suffix(path.suffix + ".lock").open("a+b") as stream:
+        stream.seek(0, 2)
+        if stream.tell() == 0:
+            stream.write(b"0")
+            stream.flush()
+        stream.seek(0)
+        if sys.platform == "win32":
+            import msvcrt
+
+            msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        yield
+
+
+class Store:
+    def __init__(self, path: Path):
+        self.conn = sqlite3.connect(path, timeout=10, isolation_level=None)
+        self.conn.execute("PRAGMA journal_mode=WAL")
+        self.conn.execute("PRAGMA synchronous=FULL")
+        self.conn.execute("PRAGMA foreign_keys=ON")
+        version = self.conn.execute("PRAGMA user_version").fetchone()[0]
+        if version not in (0, 1):
+            self.conn.close()
+            raise ValueError("unsupported database schema")
+        if version == 0:
+            self.conn.executescript("BEGIN IMMEDIATE;" + DDL + "PRAGMA user_version=1; COMMIT;")
+        self.conn.execute(
+            "INSERT OR IGNORE INTO settings VALUES ('identity', ?)", (secrets.token_bytes(32),)
+        )
+        self.key: bytes = self.conn.execute(
+            "SELECT value FROM settings WHERE key='identity'"
+        ).fetchone()[0]
+
+    def close(self) -> None:
+        self.conn.close()
+
+    @contextmanager
+    def tx(self) -> Iterator[None]:
+        self.conn.execute("BEGIN IMMEDIATE")
+        try:
+            yield
+            self.conn.commit()
+        except BaseException:
+            self.conn.rollback()
+            raise
+
+    def identify(self, value: object) -> str:
+        return hmac.new(self.key, canonical(value).encode(), hashlib.sha256).hexdigest()
+
+    def job(self, item: CallInput, version: str) -> Job:
+        return Job(
+            self.identify(
+                ["job", version, item.call.model_dump(mode="json"), item.ordered, item.issues]
+            ),
+            self.identify(["call", item.call.call_id]),
+            item,
+        )
+
+    def register(
+        self,
+        source: str,
+        jobs: Sequence[Job],
+        rejected: Sequence[DeadLetter],
+        *,
+        retry: bool = False,
+    ) -> tuple[list[Job], int, dict[str, HybridResult]]:
+        pending: list[Job] = []
+        existing: dict[str, HybridResult] = {}
+        duplicates = 0
+        with self.tx():
+            replay = self.conn.execute(
+                "SELECT 1 FROM receipts WHERE source=? LIMIT 1", (source,)
+            ).fetchone()
+            if retry and replay is None:
+                raise ValueError("replay source not registered for this configuration")
+            for job in jobs:
+                if not retry:
+                    inserted = self.conn.execute(
+                        "INSERT OR IGNORE INTO jobs(id,call_key,state) VALUES (?,?, 'pending')",
+                        (job.id, job.call_key),
+                    ).rowcount
+                    duplicates += int(inserted == 0)
+                else:
+                    duplicates += 1
+                if not retry:
+                    self.conn.execute(
+                        "INSERT OR IGNORE INTO checkpoint VALUES(?,?)", (source, job.id)
+                    )
+                row = self.conn.execute(
+                    "SELECT j.state, j.result FROM jobs j JOIN checkpoint c ON c.job_id=j.id "
+                    "WHERE c.source=? AND j.id=?",
+                    (source, job.id),
+                ).fetchone()
+                if row is None:
+                    raise ValueError("replay job mismatch")
+                state, raw = row
+                if state == "dead" and retry:
+                    self.conn.execute(
+                        "UPDATE jobs SET state='pending', attempts=0, code=NULL WHERE id=?",
+                        (job.id,),
+                    )
+                    state = "pending"
+                if state == "pending":
+                    pending.append(job)
+                else:
+                    existing[job.id] = HybridResult.model_validate_json(raw)
+            self.conn.executemany(
+                "INSERT OR IGNORE INTO rejected VALUES (?,?,?,?)",
+                [(source, r.record, r.code, r.call_ref or "") for r in rejected],
+            )
+            self.conn.execute(
+                "INSERT INTO receipts(source, received, rejected, duplicate) VALUES(?,?,?,?)",
+                (source, len(jobs) + len(rejected), len(rejected), duplicates),
+            )
+        return pending, duplicates, existing
+
+    def attempt(self, job: Job, maximum: int) -> int | None:
+        row = self.conn.execute(
+            "UPDATE jobs SET attempts=attempts+1 WHERE id=? AND state='pending' AND attempts<? "
+            "RETURNING attempts",
+            (job.id, maximum),
+        ).fetchone()
+        return int(row[0]) if row else None
+
+    def finish(self, batch: Sequence[Finished]) -> None:
+        with self.tx():
+            for done in batch:
+                job, result = done.job, done.result
+                updated = self.conn.execute(
+                    "UPDATE jobs SET state=?, result=?, code=? WHERE id=? AND state='pending'",
+                    (
+                        "dead" if done.code else "audited",
+                        result.model_dump_json(),
+                        done.code,
+                        job.id,
+                    ),
+                )
+                if not updated.rowcount:
+                    continue
+                self.conn.execute("DELETE FROM findings WHERE job_id=?", (job.id,))
+                self.conn.execute("DELETE FROM events WHERE job_id=?", (job.id,))
+                for ordinal, event in enumerate(job.item.call.events, 1):
+                    if isinstance(event, (Turn, ToolCall)):
+                        payload = json.dumps(export_event(event), ensure_ascii=True)
+                    else:
+                        payload = "{}"
+                    eid = self.identify(["event", job.id, event.event_id, ordinal])
+                    self.conn.execute(
+                        "INSERT INTO events VALUES(?,?,?,?,?)",
+                        (eid, job.id, ordinal, event.kind, payload),
+                    )
+                for finding in result.findings:
+                    identity = [
+                        finding.category,
+                        finding.rule_id,
+                        finding.evidence.model_dump(mode="json"),
+                    ]
+                    fid = self.identify(["finding", job.id, identity])
+                    self.conn.execute(
+                        "INSERT INTO findings VALUES(?,?,?)",
+                        (fid, job.id, finding.model_dump_json()),
+                    )
+
+    def counts(self) -> dict[str, int]:
+        received, rejected, duplicate = self.conn.execute(
+            "SELECT coalesce(sum(received),0), coalesce(sum(rejected),0), "
+            "coalesce(sum(duplicate),0) FROM receipts"
+        ).fetchone()
+        states = dict(self.conn.execute("SELECT state,count(*) FROM jobs GROUP BY state"))
+        return {
+            "received": received,
+            "rejected": rejected,
+            "duplicate": duplicate,
+            "pending": states.get("pending", 0),
+            "audited": states.get("audited", 0),
+            "dead_lettered": states.get("dead", 0),
+        }

@@ -1,0 +1,309 @@
+"""Offline deterministic TF-IDF models with held-out sigmoid calibration."""
+
+import json
+from dataclasses import asdict, dataclass
+from importlib.metadata import version
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from sklearn.feature_extraction.text import TfidfVectorizer  # type: ignore[import-untyped]
+from sklearn.linear_model import LogisticRegression  # type: ignore[import-untyped]
+from sklearn.pipeline import FeatureUnion  # type: ignore[import-untyped]
+
+from .corpus import CATEGORIES, Example, dataset_version, examples, validate_splits
+from .ingest import canonical, decode, digest
+from .normalize import normalize
+
+CONFIG = {
+    "format": 2,
+    "seed": 19,
+    "C": 2.0,
+    "max_iter": 250,
+    "word": [1, 2],
+    "char": [3, 5],
+    "ambiguity_width": 0.12,
+    "min_action_precision": 0.65,
+    "review_quantile": 0.8,
+}
+MODEL_LIMIT = 32 * 1024 * 1024
+VEC_SETTINGS = (
+    ("word", {"analyzer": "word", "ngram_range": (1, 2), "sublinear_tf": True}),
+    ("char", {"analyzer": "char_wb", "ngram_range": (3, 5), "sublinear_tf": True}),
+)
+
+
+def prepared_features(role: str, preceding: str, current: str) -> str:
+    turn = current[:4000]
+    return f"actor_{role} prior_turn {preceding[-1500:]} current_turn {turn} {turn}"
+
+
+def features(role: str, preceding: str, current: str) -> str:
+    prior = normalize(preceding).text if preceding else ""
+    return prepared_features(role, prior, normalize(current).text)
+
+
+def vectorizers(specs: list[dict[str, Any]] | None = None) -> Any:
+    parts = []
+    for i, (name, options) in enumerate(VEC_SETTINGS):
+        vocab = None if specs is None else specs[i]["vocab"]
+        vectorizer = TfidfVectorizer(vocabulary=vocab, **options)
+        if specs is not None:
+            vectorizer.idf_ = np.asarray(specs[i]["idf"], dtype=float)
+        parts.append((name, vectorizer))
+    return FeatureUnion(parts)
+
+
+@dataclass(frozen=True, slots=True)
+class Prediction:
+    category: str
+    probability: float
+    low: float
+    high: float
+
+
+class Model:
+    def __init__(self, artifact: dict[str, Any]):
+        self.artifact = artifact
+        self.version: str = digest(artifact)
+        self.transform = vectorizers(artifact["vectorizers"])
+        self.classes: dict[str, dict[str, Any]] = artifact["classifiers"]
+        self.coefs = np.asarray([self.classes[c]["coef"] for c in CATEGORIES], dtype=float)
+        self.intercepts = np.asarray(
+            [self.classes[c]["intercept"] for c in CATEGORIES], dtype=float
+        )
+        self.calibration = np.asarray([self.classes[c]["sigmoid"] for c in CATEGORIES], dtype=float)
+        if set(self.classes) != set(CATEGORIES) or not all(
+            np.isfinite(a).all() for a in (self.coefs, self.intercepts, self.calibration)
+        ):
+            raise ValueError("invalid model classes or weights")
+        if self.coefs.shape != (
+            len(CATEGORIES),
+            sum(len(v["vocab"]) for v in artifact["vectorizers"]),
+        ):
+            raise ValueError("invalid classifier dimensions")
+        if not all(0 < self.classes[c]["low"] < self.classes[c]["high"] <= 1 for c in CATEGORIES):
+            raise ValueError("invalid model thresholds")
+
+    def predict(self, rows: list[tuple[str, str, str]]) -> list[list[Prediction]]:
+        prepared = [
+            (role, normalize(prior).text, normalize(text).text) for role, prior, text in rows
+        ]
+        return self.predict_prepared(prepared)
+
+    def predict_prepared(self, rows: list[tuple[str, str, str]]) -> list[list[Prediction]]:
+        if not rows:
+            return []
+        matrix = self.transform.transform([prepared_features(*row) for row in rows])
+        score = np.asarray(matrix @ self.coefs.T + self.intercepts)
+        logits = np.clip(score * self.calibration[:, 0] + self.calibration[:, 1], -60, 60)
+        prob = 1 / (1 + np.exp(-logits))
+        return [
+            [
+                Prediction(category, float(prob[i, j]), cfg["low"], cfg["high"])
+                for j, category in enumerate(CATEGORIES)
+                if CATEGORIES[category][0] == role
+                for cfg in (self.classes[category],)
+            ]
+            for i, (role, _, _) in enumerate(rows)
+        ]
+
+    def save(self, path: Path) -> None:
+        path.write_text(
+            canonical({"sha256": self.version, "data": self.artifact}) + "\n", encoding="utf-8"
+        )
+
+    @classmethod
+    def load(cls, path: Path) -> "Model":
+        with path.open("rb") as stream:
+            raw = stream.read(MODEL_LIMIT + 1)
+        if len(raw) > MODEL_LIMIT:
+            raise ValueError("model size limit")
+        envelope = decode(raw.decode("utf-8"))
+        artifact = envelope["data"]
+        if (
+            digest(artifact) != envelope["sha256"]
+            or artifact["config"]["format"] != CONFIG["format"]
+        ):
+            raise ValueError("model checksum or format mismatch")
+        return cls(artifact)
+
+
+def metrics(target: list[bool], prob: list[float], threshold: float) -> dict[str, int | float]:
+    yes = [value >= threshold for value in prob]
+    tp = sum(a and b for a, b in zip(target, yes, strict=True))
+    fp = sum(not a and b for a, b in zip(target, yes, strict=True))
+    fn = sum(a and not b for a, b in zip(target, yes, strict=True))
+    precision = tp / max(1, tp + fp)
+    recall = tp / max(1, tp + fn)
+    buckets: list[list[int]] = [[] for _ in range(10)]
+    for i, p in enumerate(prob):
+        buckets[min(9, int(p * 10))].append(i)
+    ece = sum(abs(sum(prob[i] - target[i] for i in bucket)) for bucket in buckets) / max(
+        1, len(prob)
+    )
+    return {
+        "count": len(target),
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
+        "precision": precision,
+        "recall": recall,
+        "f1": 2 * tp / max(1, 2 * tp + fp + fn),
+        "ece": ece,
+    }
+
+
+def make_matrix(transform: Any, rows: list[Example]) -> Any:
+    return transform.transform([features(row.role, row.previous, row.text) for row in rows])
+
+
+def train(rows: list[Example]) -> Model:
+    validate_splits(rows)
+    training = [row for row in rows if row.split == "train"]
+    calib = [row for row in rows if row.split == "calibration"]
+    transform = vectorizers()
+    matrix = transform.fit_transform(
+        [features(row.role, row.previous, row.text) for row in training]
+    )
+    c_matrix = make_matrix(transform, calib)
+    classifiers = {}
+    for category in CATEGORIES:
+        base = LogisticRegression(
+            C=CONFIG["C"], max_iter=250, random_state=19, class_weight="balanced"
+        )
+        base.fit(matrix, [row.label == category for row in training])
+        c_indices = [i for i, row in enumerate(calib) if row.role == CATEGORIES[category][0]]
+        truth = [calib[i].label == category for i in c_indices]
+        scores = base.decision_function(c_matrix[c_indices, :]).reshape(-1, 1)
+        # Small, family-disjoint calibration samples favor a two-parameter sigmoid.
+        sigmoid = LogisticRegression(C=1.0, random_state=19).fit(scores, truth)
+        prob = sigmoid.predict_proba(scores)[:, 1].tolist()
+        scores_grid = sorted({round(float(value), 4) for value in prob if 0.01 < value < 0.995})
+        scored = [(value, metrics(truth, prob, value)) for value in scores_grid]
+        adequate = [pair for pair in scored if pair[1]["precision"] >= 0.65 and pair[1]["tp"]]
+        high = max(adequate, key=lambda pair: (pair[1]["f1"], pair[0]))[0] if adequate else 0.995
+        quantile = float(np.quantile(prob, 0.8))
+        low = round(max(0.01, min(high - 0.005, max(high - 0.12, quantile))), 4)
+        if not adequate:
+            low = round(max(0.01, min(0.99, quantile)), 4)
+        classifiers[category] = {
+            "coef": base.coef_[0].tolist(),
+            "intercept": float(base.intercept_[0]),
+            "sigmoid": [float(sigmoid.coef_[0][0]), float(sigmoid.intercept_[0])],
+            "high": high,
+            "low": low,
+        }
+    return Model(
+        {
+            "config": CONFIG,
+            "config_sha256": digest(CONFIG),
+            "dataset_sha256": dataset_version(rows),
+            "scikit_learn": version("scikit-learn"),
+            "vectorizers": [
+                {"vocab": {k: int(v) for k, v in vec.vocabulary_.items()}, "idf": vec.idf_.tolist()}
+                for _, vec in transform.transformer_list
+            ],
+            "classifiers": classifiers,
+        }
+    )
+
+
+def evaluate(model: Model, rows: list[Example]) -> dict[str, Any]:
+    report: dict[str, Any] = {}
+    for split in ("test", "adversarial"):
+        group = [row for row in rows if row.split == split]
+        output = model.predict([(row.role, row.previous, row.text) for row in group])
+        report[split] = {}
+        for category in CATEGORIES:
+            observed = [
+                (row.label == category, p.probability, p.high)
+                for row, predictions in zip(group, output, strict=True)
+                for p in predictions
+                if p.category == category
+            ]
+            report[split][category] = metrics(
+                [item[0] for item in observed],
+                [item[1] for item in observed],
+                model.classes[category]["high"],
+            )
+    report["adversarial_f1_delta"] = {
+        c: report["adversarial"][c]["f1"] - report["test"][c]["f1"] for c in CATEGORIES
+    }
+    return report
+
+
+def public_data(path: Path) -> list[dict[str, Any]]:
+    if not path.is_file():
+        return []
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+
+
+def external_evaluation(public: list[dict[str, Any]]) -> dict[str, Any]:
+    # Comment toxicity is an auxiliary real-text task, distinct from voice policy outcomes.
+    dataset = [row for row in public if row["source"] == "google/civil_comments"]
+    groups = {
+        label: sorted(
+            (row for row in dataset if row["label"] == label), key=lambda row: digest(row["text"])
+        )
+        for label in ("toxic", "non_toxic")
+    }
+    counts = {
+        key: sum(row["source"] == key for row in public)
+        for key in sorted({row["source"] for row in public})
+    }
+    if min(map(len, groups.values()), default=0) < 8:
+        return {"public_rows": counts, "measurement": "unavailable"}
+    test = [r for group in groups.values() for r in group[:4]]
+    train_rows = [r for group in groups.values() for r in group[4:]]
+    transform = vectorizers()
+    matrix = transform.fit_transform([r["text"] for r in train_rows])
+    clf = LogisticRegression(random_state=19).fit(
+        matrix, [r["label"] == "toxic" for r in train_rows]
+    )
+    predictions = clf.predict_proba(transform.transform([r["text"] for r in test]))[:, 1].tolist()
+    return {
+        "public_rows": counts,
+        "task": "binary Civil Comments toxicity on masked text",
+        "train": len(train_rows),
+        "test": len(test),
+        "metrics": metrics([r["label"] == "toxic" for r in test], predictions, 0.5),
+    }
+
+
+def prepare(directory: Path) -> dict[str, Any]:
+    directory.mkdir(parents=True, exist_ok=True)
+    synthetic = examples()
+    public = public_data(Path("data/public_samples.jsonl"))
+    benign = [
+        Example("train", "public-bitext", "customer", "", row["text"], None)
+        for row in public
+        if row["source"].startswith("bitext/")
+    ]
+    rows = synthetic + benign
+    (directory / "synthetic.jsonl").write_text(
+        "".join(canonical(asdict(row)) + "\n" for row in synthetic), encoding="utf-8"
+    )
+    model = train(rows)
+    model.save(directory / "model.json")
+    report = evaluate(model, rows)
+    card = {
+        "model_sha256": model.version,
+        "dataset_sha256": model.artifact["dataset_sha256"],
+        "config_sha256": model.artifact["config_sha256"],
+        "scikit_learn": model.artifact["scikit_learn"],
+        "data": "independently labeled synthetic groups and masked support negatives",
+        "calibration": "held-out sigmoid",
+        "intended_use": "preliminary contextual audit with human review",
+        "limits": "only four train families and two calibration families per category, domain shift unvalidated",
+        "split_counts": {
+            name: sum(row.split == name for row in rows)
+            for name in ("train", "calibration", "pilot", "test", "adversarial")
+        },
+        "thresholds": {c: {k: cfg[k] for k in ("low", "high")} for c, cfg in model.classes.items()},
+        "metrics": report,
+        "public_dataset_sha256": digest(public),
+        "real_text": external_evaluation(public),
+    }
+    (directory / "model_card.json").write_text(json.dumps(card, indent=2) + "\n", encoding="utf-8")
+    return card

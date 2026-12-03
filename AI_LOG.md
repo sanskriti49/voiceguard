@@ -19,3 +19,11 @@ Codex (GPT-6) assisted with implementation, test authoring, debugging and docume
 | --- | --- |
 | The five-repeat Phase 1 workload stopped on call 345 with `detector_failed:THREAT`. | The old wrapper hid the exception type. Explicit timeout diagnostics now distinguish regex deadlines, and the native per-operation deadline is 100 ms. The exact cause of that original opaque failure is still unconfirmed. |
 | A grouped card before final punctuation could evade detection. | The group boundary treated any period like a decimal separator. It now excludes a decimal suffix while allowing a final period. A regression checks the original span and redaction. |
+
+| A spawned worker could die after Tier 0 and before returning the contextual result. | The worker now publishes Tier 0 evidence over IPC before model inference. A hard process exit test checks that known critical evidence survives retries and DLQ persistence. |
+| An early calibration procedure used a fixed threshold grid and returned no positives in the pilot. | The final procedure uses only calibration scores, minimum precision and abstention. Additional development families were authored. Fresh held-out and adversarial families are used for final metrics. |
+| The initial integration promoted a deception false positive on the ordinary AI notice. | Contextual findings now route to human review by default. Operators can explicitly opt into promoting high-confidence contextual signals. |
+| The initial hybrid benchmark drained only 365.28 turns/s at the 463-turn/s offer. | The profile located duplicate normalization in contextual feature preparation. Inference now reuses Tier 0 normalization, and persistence avoids a second normalization pass. |
+| Negating critical precedence failed the dedicated aggregation test. A second mutation initially survived the finding-ID test. | The test previously submitted duplicate terminal writes together, concealing a skipped first write. It now checks the first commit before replay, and then verifies identical IDs after replay. The strengthened test caught the mutant. Both source mutations were restored. |
+
+The instrumented Tier 0 rerun completed three 500-call batches after the timeout change. The opaque original exception remains unconfirmed. The final throughput report retains the peak shortfall.

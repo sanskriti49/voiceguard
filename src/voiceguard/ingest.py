@@ -103,6 +103,7 @@ class CallInput:
 
 @dataclass
 class Batch:
+    source: str = "unavailable"
     calls: list[CallInput] = field(default_factory=list)
     dead_letters: list[DeadLetter] = field(default_factory=list)
 
@@ -215,8 +216,9 @@ def load(path: Path) -> Batch:
             contents = stream.read(MAX_BYTES + 1)
         if len(contents) > MAX_BYTES:
             raise ValueError("file limit")
-        raw = contents.decode("utf-8-sig")
         extension = path.suffix.lower()
+        batch.source = extension + ":" + hashlib.sha256(contents).hexdigest()
+        raw = contents.decode("utf-8-sig")
         if extension == ".jsonl":
             records: list[object] = []
             for line in io.StringIO(raw):

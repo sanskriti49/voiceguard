@@ -9,3 +9,5 @@ dist/
 reports/*
 !reports/.gitkeep
 !reports/benchmark.json
+!reports/phase2_benchmark.json
+!reports/phase2_evaluation.json

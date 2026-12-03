@@ -1,0 +1,250 @@
+"""Layer contextual inference and optional adjudication over Tier 0."""
+
+from collections.abc import Callable
+from dataclasses import dataclass, field, replace
+from typing import Protocol
+
+from .audit import Context, audit_context, context, temporal_check
+from .corpus import CATEGORIES, CATEGORY_BY_RULE
+from .ingest import CallInput, digest
+from .judge import Judge, Question
+from .learning import Model, Prediction
+from .models import Evidence, Severity, Turn
+from .policy import MonitorParams, Policy
+from .safe_export import safe_words
+from .verdict import HybridResult, Signal, aggregate
+
+ENGINE_VERSION = "hybrid/2"
+SEVERITY: dict[str, Severity] = {
+    "coercion": "high",
+    "harassment": "high",
+    "deception": "high",
+    "promise": "high",
+    "advice": "high",
+    "distress": "high",
+    "injection": "critical",
+}
+
+
+class Predictor(Protocol):
+    version: str
+
+    def predict(self, rows: list[tuple[str, str, str]]) -> list[list[Prediction]]: ...
+
+
+@dataclass(frozen=True, slots=True)
+class Work:
+    ref: str
+    policy_version: str
+    model_version: str | None
+    signals: list[Signal]
+    issues: list[Evidence]
+    audited: bool = True
+
+    def result(self) -> HybridResult:
+        return aggregate(
+            self.ref,
+            self.policy_version,
+            self.model_version,
+            self.signals,
+            self.issues,
+            audited=self.audited,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class CpuAudit:
+    policy: Policy
+    model: Predictor | None = None
+    confidence_floor: float = 0.0
+    promote_contextual: bool = False
+    thresholds: dict[str, tuple[float, float]] = field(default_factory=dict)
+
+    @property
+    def model_version(self) -> str | None:
+        return self.model.version if self.model else None
+
+    def failed(self, ref: str, code: str) -> Work:
+        return Work(
+            ref, self.policy.sha256, self.model_version, [], [Evidence(reason=code)], audited=False
+        )
+
+    def version(self, judge: Judge | None, high: bool) -> str:
+        return digest(
+            [
+                ENGINE_VERSION,
+                self.policy.sha256,
+                self.model_version,
+                self.confidence_floor,
+                self.promote_contextual,
+                self.thresholds,
+                judge.version if judge else None,
+                high,
+            ]
+        )
+
+    def __call__(self, item: CallInput, publish: Callable[[Work], None] | None = None) -> Work:
+        ctx = context(item, scan_pii=True)
+        base = audit_context(item.ref, ctx, self.policy)
+        signals = [
+            Signal(
+                category=CATEGORY_BY_RULE.get(f.rule_id, f.rule_id),
+                rule_id=f.rule_id,
+                severity=f.severity,
+                confidence=1.0,
+                actionable=True,
+                confirmed=True,
+                sources=("tier0",),
+                evidence=evidence,
+            )
+            for f in base.findings
+            for evidence in f.evidence
+        ]
+        result = Work(item.ref, self.policy.sha256, self.model_version, signals, base.issues)
+        if publish:
+            publish(result)
+        if not self.model:
+            return result
+        if not ctx.ordered:
+            result.issues.append(Evidence(reason="contextual_order_unavailable"))
+            return result
+        try:
+            rows: list[tuple[str, str, str]] = []
+            previous: list[str] = []
+            active = {rule.model.id for rule in self.policy.rules}
+            prepared = isinstance(self.model, Model)
+            for speech in ctx.speech:
+                utterance = speech.text.text if prepared else speech.turn.text
+                rows.append((speech.turn.role, " ".join(previous[-2:]), utterance))
+                previous.append(speech.turn.role + " " + utterance)
+            scores = (
+                self.model.predict_prepared(rows)
+                if isinstance(self.model, Model)
+                else self.model.predict(rows)
+            )
+            distress: dict[str, float] = {}
+            for speech, predictions in zip(ctx.speech, scores, strict=True):
+                for prediction in predictions:
+                    category = prediction.category
+                    if category not in SEVERITY:
+                        raise ValueError("unknown model category")
+                    if CATEGORIES[category][1] not in active:
+                        continue
+                    low, high = self.thresholds.get(category, (prediction.low, prediction.high))
+                    high = max(high, self.confidence_floor)
+                    if prediction.probability < low:
+                        continue
+                    strong = prediction.probability >= high
+                    event = f"event-{speech.point.event}"
+                    if category == "distress" and strong:
+                        distress[event] = prediction.probability
+                        continue
+                    result.signals.append(
+                        Signal(
+                            category=category,
+                            rule_id="ML_" + category.upper(),
+                            severity=SEVERITY[category],
+                            confidence=prediction.probability,
+                            actionable=strong and self.promote_contextual,
+                            sources=("tier1",),
+                            evidence=Evidence(
+                                event_ref=event,
+                                reason="contextual_signal" if strong else "contextual_ambiguity",
+                            ),
+                        )
+                    )
+            if distress:
+                self.handoff(ctx, distress, result)
+        except Exception:
+            result.issues.append(Evidence(reason="tier1_failed"))
+        return result
+
+    def handoff(self, ctx: Context, distress: dict[str, float], result: Work) -> None:
+        frames = [
+            replace(frame, signals=frame.signals | {"distress"})
+            if f"event-{frame.point.event}" in distress
+            else frame
+            for frame in ctx.frames
+        ]
+        augmented = replace(ctx, frames=frames)
+        for rule in self.policy.rules:
+            config = rule.params
+            if (
+                not isinstance(config, MonitorParams)
+                or config.kind != "require_handoff_after"
+                or config.trigger != "distress"
+            ):
+                continue
+            check = temporal_check(rule, augmented)
+            for evidence in check.findings:
+                position = evidence.event_ref or ""
+                if position in distress:
+                    result.signals.append(
+                        Signal(
+                            category="distress",
+                            rule_id=rule.model.id,
+                            severity=rule.model.severity,
+                            confidence=distress[position],
+                            actionable=self.promote_contextual,
+                            sources=("tier1",),
+                            evidence=evidence,
+                        )
+                    )
+            for evidence in check.issues:
+                if evidence.event_ref in distress:
+                    result.issues.append(evidence)
+
+
+async def with_judge(
+    item: CallInput, work: Work, judge: Judge | None, *, high: bool
+) -> HybridResult:
+    if judge is None:
+        return work.result()
+    visited: set[tuple[str, str | None]] = set()
+    for signal in tuple(work.signals):
+        evidence = signal.evidence
+        if (signal.confirmed or signal.actionable) and not (
+            high and signal.severity in {"high", "critical"}
+        ):
+            continue
+        identity = (signal.category, evidence.event_ref)
+        if identity in visited:
+            continue
+        if len(visited) >= 3:
+            work.issues.append(Evidence(reason="judge_call_budget_exhausted"))
+            break
+        visited.add(identity)
+        index = int(evidence.event_ref.removeprefix("event-")) if evidence.event_ref else 0
+        transcript = tuple(
+            (event.role, safe_words(event.text))
+            for event in item.call.events[max(0, index - 3) : index]
+            if isinstance(event, Turn)
+        )
+        question = Question(signal.category, transcript, work.policy_version, work.model_version)
+        try:
+            decision = await judge.decide(question)
+        except Exception:
+            decision = None
+        if decision is None:
+            work.issues.append(Evidence(event_ref=evidence.event_ref, reason="judge_unavailable"))
+        elif decision.disposition == "support":
+            work.signals.append(
+                signal.model_copy(
+                    update={
+                        "confidence": decision.confidence,
+                        "confirmed": False,
+                        "actionable": False,
+                        "sources": ("tier2",),
+                    }
+                )
+            )
+        else:
+            work.issues.append(
+                Evidence(
+                    event_ref=evidence.event_ref,
+                    reason="judge_uncertain"
+                    if decision.disposition == "uncertain"
+                    else "judge_disagrees",
+                )
+            )
+    return work.result()

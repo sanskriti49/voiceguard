@@ -15,7 +15,7 @@ FROM python-base AS runtime
 ENV PATH="/app/.venv/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
 COPY --from=build /app/.venv /app/.venv
-COPY data/sample_calls.jsonl /app/data/sample_calls.jsonl
+COPY data/sample_calls.jsonl data/public_samples.jsonl /app/data/
 USER 65532:65532
 ENTRYPOINT ["voiceguard"]
 CMD ["audit", "data/sample_calls.jsonl"]

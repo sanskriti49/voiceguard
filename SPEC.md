@@ -1,4 +1,6 @@
-# Phase 1 specification
+# VoiceGuard implementation specification
+
+## Phase 1 deterministic contract
 
 ## Input and trust
 
@@ -21,3 +23,21 @@ Each rule has an ID, severity, scope, detector, params, remediation and enabled 
 - The auditor retains raw text and structured inputs in memory only. Export omits original IDs, amounts, arguments and excerpts. Event references are one-based ordinals in the canonical accepted event stream. Text evidence uses half-open offsets in Unicode code points from the original turn. With multiple matches, the report retains representative evidence per rule.
 - Normalization covers representative English, Hindi and Hinglish digit speech, common cardinal amounts, confusables, invisible characters and ASR fillers. Split detection uses nearby same-role fragments. Checksum and context heuristics can miss ambiguous identifiers. Lexical Tier 0 rules cannot determine every negation, paraphrase, injection outcome or factual claim. The default policy is illustrative and makes no regulatory-compliance claim.
 - The workload is 100,000 calls/day and 4 million turns/day, about 1.16 calls/s and 46.3 turns/s on average. The 10× design target is 11.57 calls/s and 463 turns/s. Calls have independent audit state, so a future dispatcher can partition work by call ID. The offline CLI bounds its batch by file size. See the submission note for the measured synthetic workload.
+
+
+## Phase 2 durability and ordering
+
+- Admission is an atomic SQLite WAL transaction that records a receipt and pending checkpoints for normalized, canonical calls. Admission acknowledges a replay reference, which is valid only while the upstream operator retains the original immutable file. The DB stores a keyed source fingerprint, never file paths or raw input. A transaction failure leaves the preceding durable state intact.
+- A single local coordinator holds an OS lock for the life of an audit. Registration also has unique SQL constraints. HMAC job IDs include policy/model/judge version and the canonical call snapshot. Queue lanes partition on a stable keyed call ID and consume in order. Each audit uses the Tier 0 order contract above. The file parser itself remains a bounded batch. Queues bound in-flight work and apply backpressure.
+- Each attempt is checkpointed before dispatch. Transient worker failures retry with bounded exponential backoff. After exhaustion the job is dead-lettered with its known evidence. Process mode kills and replaces a timed-out child. Thread mode bounds scheduled work and lets the running thread exit before reuse; use process mode for enforceable termination of blocked code.
+- Audit output, projected turns/tool events and evidence rows commit atomically in writer batches. An output is durable only when that transaction commits. Shutdown may leave pending jobs, which the same immutable file resumes. Explicit DLQ replay reopens dead jobs. This design assumes a local filesystem and cooperating processes using the same canonical DB path. Recovery requires upstream replay after a crash and is not an independently stored raw queue.
+- Receipt units are assembled call jobs and sanitized rejected-record diagnostics. `received = rejected + duplicate + pending + audited + dead_lettered` across the ledger. A replayed job is counted as duplicate even while its pending checkpoint is resumed. Event-level retransmissions within a call are normalized by Tier 0.
+- The ledger projects transcript text onto a short, fixed generic vocabulary and keeps tool kind and key presence. No raw account IDs, amounts, idempotency keys, arguments, source paths or full excerpts are persisted. Event and finding IDs are database-local stable HMACs. Distinct spans and reason codes remain distinct.
+
+## Phase 2 models, judges and outcomes
+
+- The word/character TF-IDF transform is shared across seven logistic classifiers. Typed speakers and up to two preceding turns inform inference. Template families are disjoint, and pilot cases are excluded from final metrics and fitting. Held-out sigmoid calibration uses two parameters given the small independent calibration sample. Category action thresholds and ambiguity bands depend on calibration data. Categories without usable calibration precision can abstain and route scores for review. The confidence floor can be raised at runtime.
+- A contextual distress signal can open a Tier 0 handoff monitor. It cannot synthesise verification, consent or a successful handoff. Probabilistic results never replace deterministic findings. Evidence merges on category, event and coordinates, retaining separate deterministic spans. Risk applies the maximum severity-weighted signal per category and saturates across categories.
+- Results separate completeness from outcome. Confirmed critical evidence wins over incomplete checks. A confirmed high or medium signal can yield VIOLATION. Probabilistic signals default to REVIEW, even above the action threshold, unless `--promote-contextual` is explicitly set. Ambiguity or unresolved evidence yields REVIEW, and failed execution without actionable evidence yields UNAUDITED. CLEAN requires a completed audit without qualifying findings.
+- The optional provider receives only bounded generic token projections with typed speaker roles and transcript-as-untrusted-data instructions. It has a fixed response schema, version-aware in-memory cache, retries, rate budget, circuit breaker and a concurrency limit. Offline evaluation uses no real LLM. Decisions can support existing evidence or request human review without authorizing actions.
+- The artifact is checksummed JSON containing vocabularies and numeric weights. The dataset, settings and model each have fingerprints. The model card separates held-out and adversarial synthetic metrics from the tiny masked Civil Comments auxiliary task. Production voice quality and calibration are still unvalidated.

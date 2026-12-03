@@ -1,9 +1,9 @@
 [project]
 name = "voiceguard"
-version = "0.1.0"
+version = "0.2.0"
 description = "Offline deterministic safety audits for fintech voice agents"
 requires-python = ">=3.12,<3.13"
-dependencies = ["pydantic==2.14.4", "PyYAML==6.0.3", "regex==2026.12.2", "tzdata==2026.2"]
+dependencies = ["pydantic==2.14.4", "PyYAML==6.0.3", "regex==2026.12.2", "tzdata==2026.2", "httpx==0.28.1", "scikit-learn==1.8.0", "numpy==2.4.2"]
 
 [project.scripts]
 voiceguard = "voiceguard.cli:main"
@@ -23,10 +23,13 @@ dev = [
     "hypothesis==6.151.9",
     "mypy==1.19.1",
     "pytest==9.0.2",
+    "psutil==7.2.2",
     "ruff==0.15.7",
     "types-PyYAML==6.0.12.20250915",
     "types-regex==2026.11.30.20261201",
 ]
+
+datasets = ["pyarrow==23.0.1"]
 
 [tool.uv]
 build-constraint-dependencies = [

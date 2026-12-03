@@ -20,3 +20,8 @@ jobs:
       - run: make check
       - run: docker build -t voiceguard:ci .
       - run: docker run --rm --network none --read-only voiceguard:ci
+      - run: >-
+          docker run --rm --network none --read-only --tmpfs /tmp:mode=1777
+          --entrypoint /bin/sh voiceguard:ci -c
+          'voiceguard train --output /tmp/model &&
+          voiceguard audit data/sample_calls.jsonl --db /tmp/audit.db --model /tmp/model/model.json'

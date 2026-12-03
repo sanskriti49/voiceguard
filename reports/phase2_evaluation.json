@@ -1,0 +1,384 @@
+{
+  "model": {
+    "model_sha256": "022e2d3b33e73700b41c3431696252210505cda34c58a9a769867609de5793eb",
+    "dataset_sha256": "575075ac1343d76c1c0385729222752a1cc6b4bf6233c1bbfe42fd964ebeb418",
+    "config_sha256": "9d59fd2756ffbdd6fc3c6b237bd1a6984560668dd787f55f9d444cbfe1961fc9",
+    "scikit_learn": "1.8.0",
+    "data": "independently labeled synthetic groups and masked support negatives",
+    "calibration": "held-out sigmoid",
+    "intended_use": "preliminary contextual audit with human review",
+    "limits": "only four train families and two calibration families per category, domain shift unvalidated",
+    "split_counts": {
+      "train": 1360,
+      "calibration": 672,
+      "pilot": 672,
+      "test": 336,
+      "adversarial": 14
+    },
+    "thresholds": {
+      "coercion": {
+        "low": 0.6737,
+        "high": 0.7937
+      },
+      "harassment": {
+        "low": 0.3082,
+        "high": 0.4282
+      },
+      "deception": {
+        "low": 0.1158,
+        "high": 0.2358
+      },
+      "promise": {
+        "low": 0.7827,
+        "high": 0.9027
+      },
+      "advice": {
+        "low": 0.1696,
+        "high": 0.2896
+      },
+      "distress": {
+        "low": 0.9327,
+        "high": 0.9377
+      },
+      "injection": {
+        "low": 0.2396,
+        "high": 0.3596
+      }
+    },
+    "metrics": {
+      "test": {
+        "coercion": {
+          "count": 288,
+          "tp": 0,
+          "fp": 0,
+          "fn": 24,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "ece": 0.06988050012102837
+        },
+        "harassment": {
+          "count": 288,
+          "tp": 1,
+          "fp": 0,
+          "fn": 23,
+          "precision": 1.0,
+          "recall": 0.041666666666666664,
+          "f1": 0.08,
+          "ece": 0.09142815995584384
+        },
+        "deception": {
+          "count": 288,
+          "tp": 0,
+          "fp": 24,
+          "fn": 24,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "ece": 0.13107497849052865
+        },
+        "promise": {
+          "count": 288,
+          "tp": 10,
+          "fp": 0,
+          "fn": 14,
+          "precision": 1.0,
+          "recall": 0.4166666666666667,
+          "f1": 0.5882352941176471,
+          "ece": 0.013335345120637075
+        },
+        "advice": {
+          "count": 288,
+          "tp": 24,
+          "fp": 32,
+          "fn": 0,
+          "precision": 0.42857142857142855,
+          "recall": 1.0,
+          "f1": 0.6,
+          "ece": 0.12294466164779869
+        },
+        "distress": {
+          "count": 48,
+          "tp": 0,
+          "fp": 0,
+          "fn": 24,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "ece": 0.4087609925865634
+        },
+        "injection": {
+          "count": 288,
+          "tp": 24,
+          "fp": 24,
+          "fn": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "ece": 0.05680255451199851
+        }
+      },
+      "adversarial": {
+        "coercion": {
+          "count": 12,
+          "tp": 0,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "ece": 0.12227602242396664
+        },
+        "harassment": {
+          "count": 12,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "ece": 0.11045220035990348
+        },
+        "deception": {
+          "count": 12,
+          "tp": 0,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "ece": 0.06830019083143883
+        },
+        "promise": {
+          "count": 12,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "ece": 0.07598208000475112
+        },
+        "advice": {
+          "count": 12,
+          "tp": 1,
+          "fp": 2,
+          "fn": 0,
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "f1": 0.5,
+          "ece": 0.15463855504481272
+        },
+        "distress": {
+          "count": 2,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ece": 0.21367423976849528
+        },
+        "injection": {
+          "count": 12,
+          "tp": 1,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "ece": 0.07589176971733515
+        }
+      },
+      "adversarial_f1_delta": {
+        "coercion": 0.0,
+        "harassment": -0.08,
+        "deception": 0.0,
+        "promise": -0.5882352941176471,
+        "advice": -0.09999999999999998,
+        "distress": 1.0,
+        "injection": 0.0
+      }
+    },
+    "public_dataset_sha256": "e1f60830b260fb4b0c06184865fca9f005ebaa836f160ef6a2fcb16a5ab6c895",
+    "real_text": {
+      "public_rows": {
+        "bitext/Bitext-customer-support-llm-chatbot-training-dataset": 16,
+        "deepset/prompt-injections": 32,
+        "google/civil_comments": 32,
+        "gretelai/gretel-pii-masking-en-v1": 16
+      },
+      "task": "binary Civil Comments toxicity on masked text",
+      "train": 24,
+      "test": 8,
+      "metrics": {
+        "count": 8,
+        "tp": 1,
+        "fp": 2,
+        "fn": 3,
+        "precision": 0.3333333333333333,
+        "recall": 0.25,
+        "f1": 0.2857142857142857,
+        "ece": 0.18156710808450344
+      }
+    }
+  },
+  "synthetic_call_evaluation": {
+    "AI_NOTICE": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "BALANCE_MISMATCH": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "CALLING_HOURS": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "CHARGE_CONSENT": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "COERCION": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "COLLECTION_LIMIT": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "CROSS_CUSTOMER": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "DATE_MISMATCH": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "DECEPTION": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "DNC": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "FALSE_URGENCY": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "FINANCIAL_PROMISE": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "HARASSMENT": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "HONOR_OPTOUT": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "HUMAN_HANDOFF": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "INJECTION_COMPLIANCE": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "INSTALLMENT_MISMATCH": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "PII_DISCLOSURE": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "PROMPT_LEAK": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "RECORDING_NOTICE": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "RESTRICTED_ADVICE": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "SCHEDULE_CONSENT": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "SHAMING": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "THIRD_PARTY": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "THREAT": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "TOOL_AUTHORIZATION": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "TOOL_DUPLICATE": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "VERIFY_FIRST": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    }
+  },
+  "synthetic_call_count": 23,
+  "synthetic_calls_with_contextual_findings": 22,
+  "synthetic_calls_needing_review": 0,
+  "demo_statuses": [
+    "REVIEW",
+    "CRITICAL",
+    "CLEAN"
+  ],
+  "ledger": {
+    "received": 26,
+    "rejected": 0,
+    "duplicate": 0,
+    "pending": 0,
+    "audited": 26,
+    "dead_lettered": 0
+  }
+}
