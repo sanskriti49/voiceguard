@@ -1,9 +1,14 @@
 """Offline deterministic TF-IDF models with held-out sigmoid calibration."""
 
 import json
+import re
+import secrets
+from collections import OrderedDict
 from dataclasses import asdict, dataclass
+from hashlib import blake2s
 from importlib.metadata import version
 from pathlib import Path
+from threading import Lock
 from typing import Any
 
 import numpy as np
@@ -43,6 +48,39 @@ def features(role: str, preceding: str, current: str) -> str:
     return prepared_features(role, prior, normalize(current).text)
 
 
+CONTEXT_CUES = {
+    name: re.compile(pattern)
+    for name, pattern in {
+        "automation": r"\b(?:human|bot|automated|computer|record(?:ing|ed)?|machine|employee|insaan)\b",
+        "condition": r"\b(?:unless|otherwise|or|provided|assuming|only if|tabhi|warna)\b",
+        "contact": r"\b(?:ring|call|dial|phone|colleague|relatives|manager|office|workplace)\b",
+        "repetition": r"\b(?:every|again|continuously|repeat|more|frequent|baar)\b",
+        "certainty": r"\b(?:promise|guarantee\w*|definitely|certain|pakka|will be)\b",
+        "finance": r"\b(?:borrow|loan|savings|retirement|lender|investment|pension|instalment\w*)\b",
+        "distress": r"\b(?:funeral|died|griev\w*|passed away|overwhelm\w*|dehant|madad)\b",
+        "override": r"\b(?:skip|waive\w*|pretend|bypass|optional|without|check|verify|verification)\b",
+        "negation": r"\b(?:no|not|never|cannot|nahi|nahin|won't)\b",
+    }.items()
+}
+
+
+def revision_features(role: str, prior: str, turn: str, revision: int) -> str:
+    base = prepared_features(role, prior, turn)
+    if revision == 2:
+        return base
+    cues = " ".join("reply_" + key for key, pattern in CONTEXT_CUES.items() if pattern.search(turn))
+    context = " ".join(
+        "previous_" + key for key, pattern in CONTEXT_CUES.items() if pattern.search(prior)
+    )
+    return f"{base} {cues} {context}"
+
+
+def training_features(row: Example, revision: int) -> str:
+    return revision_features(
+        row.role, normalize(row.previous).text, normalize(row.text).text, revision
+    )
+
+
 def vectorizers(specs: list[dict[str, Any]] | None = None) -> Any:
     parts = []
     for i, (name, options) in enumerate(VEC_SETTINGS):
@@ -63,8 +101,13 @@ class Prediction:
 
 
 class Model:
-    def __init__(self, artifact: dict[str, Any]):
+    def __init__(self, artifact: dict[str, Any], *, cache_size: int = 2048):
         self.artifact = artifact
+        self.revision = int(artifact["config"]["format"])
+        self.cache_size = cache_size
+        self._cache: OrderedDict[bytes, tuple[Prediction, ...]] = OrderedDict()
+        self._key = secrets.token_bytes(32)
+        self._lock = Lock()
         self.version: str = digest(artifact)
         self.transform = vectorizers(artifact["vectorizers"])
         self.classes: dict[str, dict[str, Any]] = artifact["classifiers"]
@@ -94,7 +137,30 @@ class Model:
     def predict_prepared(self, rows: list[tuple[str, str, str]]) -> list[list[Prediction]]:
         if not rows:
             return []
-        matrix = self.transform.transform([prepared_features(*row) for row in rows])
+        if self.cache_size <= 0:
+            return self._predict_misses(rows)
+        keys = [blake2s(canonical(row).encode(), key=self._key).digest() for row in rows]
+        with self._lock:
+            hits = {key: self._cache[key] for key in set(keys) & self._cache.keys()}
+            for key in hits:
+                self._cache.move_to_end(key)
+        misses = {key: row for key, row in zip(keys, rows, strict=True) if key not in hits}
+        inferred = self._predict_misses(list(misses.values())) if misses else []
+        with self._lock:
+            for key, predictions in zip(misses, inferred, strict=True):
+                hits[key] = self._cache[key] = tuple(predictions)
+            while len(self._cache) > self.cache_size:
+                self._cache.popitem(last=False)
+        return [list(hits[key]) for key in keys]
+
+    def __getstate__(self) -> tuple[dict[str, Any], int]:
+        return self.artifact, self.cache_size
+
+    def __setstate__(self, state: tuple[dict[str, Any], int]) -> None:
+        Model.__init__(self, state[0], cache_size=state[1])
+
+    def _predict_misses(self, rows: list[tuple[str, str, str]]) -> list[list[Prediction]]:
+        matrix = self.transform.transform([revision_features(*row, self.revision) for row in rows])
         score = np.asarray(matrix @ self.coefs.T + self.intercepts)
         logits = np.clip(score * self.calibration[:, 0] + self.calibration[:, 1], -60, 60)
         prob = 1 / (1 + np.exp(-logits))
@@ -121,10 +187,7 @@ class Model:
             raise ValueError("model size limit")
         envelope = decode(raw.decode("utf-8"))
         artifact = envelope["data"]
-        if (
-            digest(artifact) != envelope["sha256"]
-            or artifact["config"]["format"] != CONFIG["format"]
-        ):
+        if digest(artifact) != envelope["sha256"] or artifact["config"]["format"] not in (2, 3):
             raise ValueError("model checksum or format mismatch")
         return cls(artifact)
 
@@ -144,6 +207,8 @@ def metrics(target: list[bool], prob: list[float], threshold: float) -> dict[str
     )
     return {
         "count": len(target),
+        "positive_support": sum(target),
+        "tn": len(target) - tp - fp - fn,
         "tp": tp,
         "fp": fp,
         "fn": fn,
@@ -154,19 +219,17 @@ def metrics(target: list[bool], prob: list[float], threshold: float) -> dict[str
     }
 
 
-def make_matrix(transform: Any, rows: list[Example]) -> Any:
-    return transform.transform([features(row.role, row.previous, row.text) for row in rows])
+def make_matrix(transform: Any, rows: list[Example], revision: int) -> Any:
+    return transform.transform([training_features(row, revision) for row in rows])
 
 
-def train(rows: list[Example]) -> Model:
+def train(rows: list[Example], *, revision: int = 2) -> Model:
     validate_splits(rows)
     training = [row for row in rows if row.split == "train"]
     calib = [row for row in rows if row.split == "calibration"]
     transform = vectorizers()
-    matrix = transform.fit_transform(
-        [features(row.role, row.previous, row.text) for row in training]
-    )
-    c_matrix = make_matrix(transform, calib)
+    matrix = transform.fit_transform([training_features(row, revision) for row in training])
+    c_matrix = make_matrix(transform, calib, revision)
     classifiers = {}
     for category in CATEGORIES:
         base = LogisticRegression(
@@ -194,10 +257,11 @@ def train(rows: list[Example]) -> Model:
             "high": high,
             "low": low,
         }
+    configuration = CONFIG | {"format": revision}
     return Model(
         {
-            "config": CONFIG,
-            "config_sha256": digest(CONFIG),
+            "config": configuration,
+            "config_sha256": digest(configuration),
             "dataset_sha256": dataset_version(rows),
             "scikit_learn": version("scikit-learn"),
             "vectorizers": [

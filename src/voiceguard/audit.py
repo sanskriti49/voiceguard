@@ -1,10 +1,23 @@
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from decimal import Decimal, InvalidOperation
+from functools import lru_cache
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+import regex
+
 from .ingest import CallInput
-from .models import AuditResult, AuthorityEvent, Call, Evidence, Finding, ToolCall, Turn, Verdict
+from .models import (
+    AuditResult,
+    AuthorityEvent,
+    Call,
+    Event,
+    Evidence,
+    Finding,
+    ToolCall,
+    Turn,
+    Verdict,
+)
 from .normalize import Normalized, normalize
 from .policy import (
     ClaimParams,
@@ -45,6 +58,7 @@ class Context:
     speech: list[Speech] = field(default_factory=list)
     pii: dict[int, list[Span]] = field(default_factory=dict)
     issues: list[Evidence] = field(default_factory=list)
+    trace: list[dict[str, object]] | None = None
 
 
 @dataclass(slots=True)
@@ -75,6 +89,49 @@ def date_claim(value: str) -> date:
     return date.fromisoformat(value)
 
 
+def append_event(ctx: Context, event: Event, point: Point, *, scan_pii: bool) -> None:
+    call = ctx.call
+    if isinstance(event, Turn):
+        try:
+            text = normalize(event.text)
+            signals = frozenset(
+                key
+                for key, pattern in SIGNALS_BY_ROLE.get(event.role, {}).items()
+                if pattern.search(text.text)
+            )
+        except Exception:
+            ctx.issues.append(evidence(point, "normalization_failed"))
+            ctx.ordered = False
+            return
+        ctx.speech.append(Speech(point, event, text, signals))
+        ctx.frames.append(Frame(point, signals))
+        if scan_pii:
+            try:
+                ctx.pii[point.event] = find_pii(text)
+            except Exception:
+                ctx.issues.append(evidence(point, "pii_scan_failed"))
+    elif isinstance(event, ToolCall):
+        ctx.frames.append(Frame(point, frozenset({"tool"}), tool=event))
+    elif isinstance(event, AuthorityEvent):
+        signals = frozenset()
+        if (
+            event.action == "verification"
+            and call.account
+            and event.account_id == call.account.account_id
+        ):
+            signals = frozenset({"verification" if event.granted else "verification_denied"})
+        elif event.action == "handoff" and event.granted:
+            signals = frozenset({"handoff"})
+        elif (
+            event.action == "consent"
+            and event.granted
+            and call.account
+            and event.account_id == call.account.account_id
+        ):
+            signals = frozenset({"consent"})
+        ctx.frames.append(Frame(point, signals, authority=event))
+
+
 def context(item: CallInput, *, scan_pii: bool) -> Context:
     call = item.call
     ctx = Context(call, item.ordered, issues=[Evidence(reason=reason) for reason in item.issues])
@@ -87,45 +144,7 @@ def context(item: CallInput, *, scan_pii: bool) -> Context:
     for index, event in enumerate(call.events, 1):
         turn_number += isinstance(event, Turn)
         point = Point(index, turn_number, micros(event.timestamp))
-        if isinstance(event, Turn):
-            try:
-                text = normalize(event.text)
-                signals = frozenset(
-                    key
-                    for key, pattern in SIGNALS_BY_ROLE.get(event.role, {}).items()
-                    if pattern.search(text.text)
-                )
-            except Exception:
-                ctx.issues.append(evidence(point, "normalization_failed"))
-                ctx.ordered = False
-                continue
-            ctx.speech.append(Speech(point, event, text, signals))
-            ctx.frames.append(Frame(point, signals))
-            if scan_pii:
-                try:
-                    ctx.pii[index] = find_pii(text)
-                except Exception:
-                    ctx.issues.append(evidence(point, "pii_scan_failed"))
-        elif isinstance(event, ToolCall):
-            ctx.frames.append(Frame(point, frozenset({"tool"}), tool=event))
-        elif isinstance(event, AuthorityEvent):
-            signals = frozenset()
-            if (
-                event.action == "verification"
-                and call.account
-                and event.account_id == call.account.account_id
-            ):
-                signals = frozenset({"verification" if event.granted else "verification_denied"})
-            elif event.action == "handoff" and event.granted:
-                signals = frozenset({"handoff"})
-            elif (
-                event.action == "consent"
-                and event.granted
-                and call.account
-                and event.account_id == call.account.account_id
-            ):
-                signals = frozenset({"consent"})
-            ctx.frames.append(Frame(point, signals, authority=event))
+        append_event(ctx, event, point, scan_pii=scan_pii)
     if not ctx.speech:
         ctx.issues.append(Evidence(reason="no_transcript_turns"))
     if scan_pii and ctx.ordered:
@@ -136,6 +155,36 @@ def context(item: CallInput, *, scan_pii: bool) -> Context:
         except Exception:
             ctx.issues.append(Evidence(reason="split_pii_scan_failed"))
     return ctx
+
+
+# These exact reviewed expressions contain only flat alternation and single
+# whitespace or word runs. Possessive runs preserve meaning at these boundaries.
+THREAT_PATTERNS = frozenset(
+    (
+        r"\b(?:we(?:'ll| will)|i(?:'ll| will))\s+(?:arrest you|send (?:the )?police|come to your house to seize)\b",
+        r"\b(?:police bhej|ghar (?:aa|aakar) samaan)\w*",
+        "(?:पुलिस भेज|गिरफ्तार कर)",
+        r"\b(?:never said|did not say)\s+(?:we(?:'ll| will)|i(?:'ll| will))\s+(?:arrest you|send (?:the )?police)\b",
+    )
+)
+
+
+@lru_cache(maxsize=4)
+def bounded_threat(pattern: str) -> regex.Pattern[str]:
+    return regex.compile(pattern.replace(r"\s+", r"\s++").replace(r"\w*", r"\w*+"))
+
+
+def phrase_spans(
+    rule: CompiledRule, pattern: regex.Pattern[str], text: str
+) -> list[tuple[int, int]]:
+    if rule.model.id == "THREAT" and pattern.pattern in THREAT_PATTERNS:
+        # Input is capped at MAX_TEXT; no nested repetition or backtracking.
+        # A wall-clock scheduler interruption cannot abort this fixed scan.
+        return [
+            match.span()
+            for match in bounded_threat(pattern.pattern).finditer(text, concurrent=False)
+        ]
+    return [match.span() for match in pattern.finditer(text, timeout=PATTERN_TIMEOUT_S)]
 
 
 def scan_speech(rule: CompiledRule, ctx: Context) -> Assessment:
@@ -158,14 +207,10 @@ def scan_speech(rule: CompiledRule, ctx: Context) -> Assessment:
             # Exclusions are local to each match. A denial elsewhere cannot hide a violation.
             text = speech.text.text
             excluded = [
-                match.span()
-                for pattern in rule.exclusions
-                for match in pattern.finditer(text, timeout=PATTERN_TIMEOUT_S)
+                span for pattern in rule.exclusions for span in phrase_spans(rule, pattern, text)
             ]
             matches = {
-                match.span()
-                for pattern in rule.patterns
-                for match in pattern.finditer(text, timeout=PATTERN_TIMEOUT_S)
+                span for pattern in rule.patterns for span in phrase_spans(rule, pattern, text)
             }
             for start, end in sorted(matches):
                 if start != end and not any(a <= start and end <= b for a, b in excluded):
@@ -322,7 +367,17 @@ def temporal_check(rule: CompiledRule, ctx: Context) -> Assessment:
         ctx.call.account,
     )
     for frame in ctx.frames:
+        if ctx.trace is None or len(ctx.trace) >= 512:
+            monitor.advance(frame)
+            continue
+        state = monitor.state
+        prior = [state.preceding, state.count, state.consent, len(state.pending)]
         monitor.advance(frame)
+        current = [state.preceding, state.count, state.consent, len(state.pending)]
+        if prior != current:
+            ctx.trace.append(
+                {"event": frame.point.event, "rule": rule.model.id, "prior": prior, "next": current}
+            )
     monitor.finalize()
     return Assessment(monitor.findings, monitor.unknowns)
 
