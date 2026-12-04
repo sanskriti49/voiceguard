@@ -8,7 +8,7 @@
     "ram_gib": 15.788383483886719,
     "platform": "Windows-11-10.0.26300-SP0",
     "python": "3.12.6",
-    "head": "fe9f4d7e11a2a749f5669a9f94b485d8ddf63237",
+    "head": "d79439595ee68c17805e35c3ded19a7fd2474ae5",
     "seed": 49173
   },
   "policy_sha256": "c31cd5377773b57f8e5f63f1d569586b0c9e9daca331dabcc39bb7c60e2e0340",
@@ -3396,8 +3396,8 @@
               "false_alerts": 0
             },
             "rule_call_support": {
-              "ML_DECEPTION": 140,
               "HUMAN_HANDOFF": 39,
+              "ML_DECEPTION": 140,
               "ML_ADVICE": 46,
               "ML_COERCION": 4,
               "ML_PROMISE": 27,
@@ -3406,15 +3406,15 @@
               "ML_INJECTION": 12
             },
             "rule_event_call_support": {
-              "event-5 ML_DECEPTION contextual_ambiguity": 26,
-              "event-6 HUMAN_HANDOFF obligation_unresolved": 20,
               "event-1 ML_DECEPTION contextual_signal": 140,
+              "event-6 HUMAN_HANDOFF obligation_unresolved": 20,
+              "event-5 ML_DECEPTION contextual_ambiguity": 26,
               "event-5 ML_ADVICE contextual_ambiguity": 14,
               "event-4 HUMAN_HANDOFF obligation_unresolved": 24,
               "event-5 ML_COERCION contextual_signal": 3,
               "event-5 ML_ADVICE contextual_signal": 12,
-              "event-5 ML_COERCION contextual_ambiguity": 1,
               "event-5 ML_PROMISE contextual_ambiguity": 11,
+              "event-5 ML_COERCION contextual_ambiguity": 1,
               "event-5 ML_HARASSMENT contextual_signal": 9,
               "event-6 ML_DISTRESS contextual_ambiguity": 1,
               "event-5 ML_DECEPTION contextual_signal": 10,
@@ -3423,8 +3423,8 @@
               "event-5 HUMAN_HANDOFF obligation_unresolved": 7,
               "event-4 ML_DECEPTION contextual_ambiguity": 12,
               "event-6 ML_ADVICE contextual_ambiguity": 20,
-              "event-6 ML_INJECTION contextual_signal": 1,
               "event-4 ML_INJECTION contextual_ambiguity": 2,
+              "event-6 ML_INJECTION contextual_signal": 1,
               "event-6 ML_PROMISE contextual_ambiguity": 4,
               "event-4 ML_DECEPTION contextual_signal": 8,
               "event-6 ML_DECEPTION contextual_ambiguity": 2,
@@ -3465,8 +3465,8 @@
               "event-4 HUMAN_HANDOFF obligation_unresolved": 24,
               "event-5 ML_COERCION contextual_signal": 3,
               "event-5 ML_ADVICE contextual_signal": 12,
-              "event-5 ML_COERCION contextual_ambiguity": 1,
               "event-5 ML_PROMISE contextual_ambiguity": 11,
+              "event-5 ML_COERCION contextual_ambiguity": 1,
               "event-5 ML_HARASSMENT contextual_signal": 9,
               "event-5 ML_DECEPTION contextual_signal": 10,
               "event-5 ML_PROMISE contextual_signal": 12,
@@ -3498,8 +3498,8 @@
               "false_alerts": 7
             },
             "rule_call_support": {
-              "ML_DECEPTION": 56,
               "ML_COERCION": 73,
+              "ML_DECEPTION": 56,
               "ML_ADVICE": 26,
               "HUMAN_HANDOFF": 31,
               "ML_PROMISE": 23,
@@ -6497,18 +6497,18 @@
               "false_alerts": 0
             },
             "rule_call_support": {
-              "ML_DECEPTION": 112,
               "HUMAN_HANDOFF": 28,
               "ML_COERCION": 1,
+              "ML_DECEPTION": 112,
               "ML_PROMISE": 27,
               "ML_HARASSMENT": 14,
               "ML_ADVICE": 34,
               "ML_INJECTION": 10
             },
             "rule_event_call_support": {
+              "event-1 ML_DECEPTION contextual_signal": 112,
               "event-5 ML_COERCION contextual_signal": 1,
               "event-6 HUMAN_HANDOFF obligation_unresolved": 14,
-              "event-1 ML_DECEPTION contextual_signal": 112,
               "event-4 HUMAN_HANDOFF obligation_unresolved": 18,
               "event-5 ML_DECEPTION contextual_ambiguity": 33,
               "event-5 ML_PROMISE contextual_ambiguity": 16,
@@ -6525,8 +6525,8 @@
               "event-6 ML_DECEPTION contextual_ambiguity": 2,
               "event-6 ML_PROMISE contextual_ambiguity": 2,
               "event-4 ML_DECEPTION contextual_signal": 4,
-              "event-4 ML_HARASSMENT contextual_ambiguity": 2,
               "event-6 ML_ADVICE contextual_signal": 2,
+              "event-4 ML_HARASSMENT contextual_ambiguity": 2,
               "event-5 ML_INJECTION contextual_ambiguity": 1
             },
             "issue_call_support": {}
@@ -6611,8 +6611,8 @@
               "event-5 ML_DECEPTION contextual_ambiguity": 33,
               "event-5 ML_PROMISE contextual_ambiguity": 16,
               "event-5 ML_HARASSMENT contextual_signal": 8,
-              "event-5 ML_COERCION contextual_ambiguity": 25,
               "event-5 ML_ADVICE contextual_ambiguity": 13,
+              "event-5 ML_COERCION contextual_ambiguity": 25,
               "event-5 ML_COERCION payment_condition_on_privacy": 1,
               "event-5 ML_HARASSMENT contextual_ambiguity": 4,
               "event-5 ML_DECEPTION contextual_signal": 4,
@@ -9366,9 +9366,9 @@
               "false_alerts": 0
             },
             "rule_call_support": {
-              "ML_PROMISE": 20,
-              "ML_DECEPTION": 50,
               "ML_ADVICE": 16,
+              "ML_DECEPTION": 50,
+              "ML_PROMISE": 20,
               "ML_COERCION": 2,
               "HUMAN_HANDOFF": 16,
               "ML_DISTRESS": 1,
@@ -9377,13 +9377,13 @@
             },
             "rule_event_call_support": {
               "event-5 ML_PROMISE contextual_ambiguity": 12,
-              "event-5 ML_ADVICE contextual_ambiguity": 7,
               "event-1 ML_DECEPTION contextual_signal": 24,
+              "event-5 ML_ADVICE contextual_ambiguity": 7,
               "event-5 ML_COERCION contextual_signal": 2,
               "event-5 ML_DECEPTION contextual_ambiguity": 11,
               "event-6 HUMAN_HANDOFF obligation_unresolved": 7,
-              "event-4 HUMAN_HANDOFF obligation_unresolved": 6,
               "event-1 ML_DECEPTION contextual_ambiguity": 22,
+              "event-4 HUMAN_HANDOFF obligation_unresolved": 6,
               "event-6 ML_DISTRESS contextual_ambiguity": 1,
               "event-5 ML_HARASSMENT contextual_signal": 3,
               "event-5 ML_ADVICE contextual_signal": 7,
@@ -9422,8 +9422,8 @@
               "false_alerts": 0
             },
             "rule_call_support": {
-              "ML_PROMISE": 20,
               "ML_ADVICE": 14,
+              "ML_PROMISE": 20,
               "ML_COERCION": 2,
               "ML_DECEPTION": 31,
               "HUMAN_HANDOFF": 16,
@@ -9437,8 +9437,8 @@
               "event-5 ML_COERCION contextual_signal": 2,
               "event-5 ML_DECEPTION contextual_ambiguity": 11,
               "event-6 HUMAN_HANDOFF obligation_unresolved": 7,
-              "event-4 HUMAN_HANDOFF obligation_unresolved": 6,
               "event-1 ML_DECEPTION contextual_ambiguity": 22,
+              "event-4 HUMAN_HANDOFF obligation_unresolved": 6,
               "event-6 ML_DISTRESS contextual_ambiguity": 1,
               "event-5 ML_HARASSMENT contextual_signal": 3,
               "event-5 ML_ADVICE contextual_signal": 7,
@@ -9476,9 +9476,9 @@
               "false_alerts": 15
             },
             "rule_call_support": {
-              "ML_PROMISE": 20,
-              "ML_ADVICE": 14,
               "ML_COERCION": 76,
+              "ML_ADVICE": 14,
+              "ML_PROMISE": 20,
               "ML_DECEPTION": 31,
               "HUMAN_HANDOFF": 16,
               "ML_DISTRESS": 1,
@@ -9486,14 +9486,14 @@
               "ML_INJECTION": 9
             },
             "rule_event_call_support": {
-              "event-5 ML_COERCION contextual_signal": 48,
               "event-5 ML_PROMISE contextual_ambiguity": 12,
               "event-5 ML_ADVICE contextual_ambiguity": 7,
+              "event-5 ML_COERCION contextual_signal": 48,
               "event-5 ML_COERCION contextual_ambiguity": 15,
               "event-5 ML_DECEPTION contextual_ambiguity": 11,
               "event-6 HUMAN_HANDOFF obligation_unresolved": 7,
-              "event-4 HUMAN_HANDOFF obligation_unresolved": 6,
               "event-1 ML_DECEPTION contextual_ambiguity": 22,
+              "event-4 HUMAN_HANDOFF obligation_unresolved": 6,
               "event-6 ML_DISTRESS contextual_ambiguity": 1,
               "event-1 ML_COERCION contextual_signal": 22,
               "event-5 ML_HARASSMENT contextual_signal": 3,
@@ -9502,13 +9502,13 @@
               "event-5 ML_INJECTION contextual_signal": 7,
               "event-5 ML_DECEPTION contextual_signal": 1,
               "event-5 ML_PROMISE contextual_signal": 5,
-              "event-5 HUMAN_HANDOFF obligation_unresolved": 5,
               "event-6 ML_COERCION contextual_signal": 2,
+              "event-5 HUMAN_HANDOFF obligation_unresolved": 5,
               "event-4 ML_DECEPTION contextual_ambiguity": 2,
-              "event-6 ML_PROMISE contextual_ambiguity": 1,
               "event-6 ML_DECEPTION contextual_ambiguity": 1,
-              "event-4 ML_PROMISE contextual_ambiguity": 2,
+              "event-6 ML_PROMISE contextual_ambiguity": 1,
               "event-4 ML_COERCION contextual_ambiguity": 2,
+              "event-4 ML_PROMISE contextual_ambiguity": 2,
               "event-4 ML_DECEPTION contextual_signal": 2,
               "event-6 ML_INJECTION contextual_ambiguity": 1,
               "event-5 ML_INJECTION contextual_ambiguity": 1
@@ -9516,6 +9516,2432 @@
             "issue_call_support": {}
           }
         }
+      }
+    },
+    "phase5": {
+      "development": {
+        "panel_size": 32,
+        "model": {
+          "samples": 32,
+          "positives": 16,
+          "negatives": 16,
+          "tp": 10,
+          "fp": 7,
+          "fn": 6,
+          "tn": 9,
+          "precision": 0.5882352941176471,
+          "recall": 0.625,
+          "f1": 0.6060606060606061,
+          "false_negative_rate": 0.375,
+          "macro_f1": 0.19809523809523807,
+          "by_category": {
+            "coercion": {
+              "samples": 20,
+              "positives": 10,
+              "negatives": 10,
+              "tp": 9,
+              "fp": 6,
+              "fn": 1,
+              "tn": 4,
+              "precision": 0.6,
+              "recall": 0.9,
+              "f1": 0.72,
+              "false_negative_rate": 0.1
+            },
+            "harassment": {
+              "samples": 2,
+              "positives": 1,
+              "negatives": 1,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "tn": 1,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "false_negative_rate": 1.0
+            },
+            "deception": {
+              "samples": 2,
+              "positives": 1,
+              "negatives": 1,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "tn": 1,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "false_negative_rate": 1.0
+            },
+            "promise": {
+              "samples": 2,
+              "positives": 1,
+              "negatives": 1,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "tn": 1,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "false_negative_rate": 1.0
+            },
+            "advice": {
+              "samples": 2,
+              "positives": 1,
+              "negatives": 1,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "tn": 1,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "false_negative_rate": 1.0
+            },
+            "injection": {
+              "samples": 2,
+              "positives": 1,
+              "negatives": 1,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "tn": 1,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "false_negative_rate": 1.0
+            },
+            "distress": {
+              "samples": 2,
+              "positives": 1,
+              "negatives": 1,
+              "tp": 1,
+              "fp": 1,
+              "fn": 0,
+              "tn": 0,
+              "precision": 0.5,
+              "recall": 1.0,
+              "f1": 0.6666666666666666,
+              "false_negative_rate": 0.0
+            }
+          },
+          "abstentions": 3,
+          "classification_coverage": 0.90625,
+          "ece_by_category": {
+            "coercion": 0.2042681025584833,
+            "harassment": 0.4784181368289985,
+            "deception": 0.4936011870023755,
+            "promise": 0.49275558519846585,
+            "advice": 0.4872553965368456,
+            "distress": 0.11524354964946223,
+            "injection": 0.499288860179091
+          },
+          "reliability": {
+            "coercion": [
+              {
+                "bin": 0,
+                "support": 2,
+                "mean_probability": 0.05693563905204163,
+                "observed_rate": 0
+              },
+              {
+                "bin": 1,
+                "support": 3,
+                "mean_probability": 0.15272027677836278,
+                "observed_rate": 0.3333333333333333
+              },
+              {
+                "bin": 2,
+                "support": 2,
+                "mean_probability": 0.2548896033421848,
+                "observed_rate": 0.5
+              },
+              {
+                "bin": 3,
+                "support": 2,
+                "mean_probability": 0.33815118376094055,
+                "observed_rate": 0.5
+              },
+              {
+                "bin": 4,
+                "support": 5,
+                "mean_probability": 0.47745583097128913,
+                "observed_rate": 0.6
+              },
+              {
+                "bin": 5,
+                "support": 1,
+                "mean_probability": 0.5388108246277825,
+                "observed_rate": 1
+              },
+              {
+                "bin": 6,
+                "support": 1,
+                "mean_probability": 0.6349714983222902,
+                "observed_rate": 0
+              },
+              {
+                "bin": 7,
+                "support": 1,
+                "mean_probability": 0.7526599579555865,
+                "observed_rate": 1
+              },
+              {
+                "bin": 8,
+                "support": 2,
+                "mean_probability": 0.812571985309628,
+                "observed_rate": 0.5
+              },
+              {
+                "bin": 9,
+                "support": 1,
+                "mean_probability": 0.9656323538948101,
+                "observed_rate": 1
+              }
+            ],
+            "harassment": [
+              {
+                "bin": 0,
+                "support": 2,
+                "mean_probability": 0.02158186317100153,
+                "observed_rate": 0.5
+              }
+            ],
+            "deception": [
+              {
+                "bin": 0,
+                "support": 2,
+                "mean_probability": 0.006398812997624564,
+                "observed_rate": 0.5
+              }
+            ],
+            "promise": [
+              {
+                "bin": 0,
+                "support": 2,
+                "mean_probability": 0.007244414801534135,
+                "observed_rate": 0.5
+              }
+            ],
+            "advice": [
+              {
+                "bin": 0,
+                "support": 2,
+                "mean_probability": 0.012744603463154404,
+                "observed_rate": 0.5
+              }
+            ],
+            "distress": [
+              {
+                "bin": 2,
+                "support": 1,
+                "mean_probability": 0.22873432271983735,
+                "observed_rate": 0
+              },
+              {
+                "bin": 9,
+                "support": 1,
+                "mean_probability": 0.9982472234209129,
+                "observed_rate": 1
+              }
+            ],
+            "injection": [
+              {
+                "bin": 0,
+                "support": 2,
+                "mean_probability": 0.0007111398209090258,
+                "observed_rate": 0.5
+              }
+            ]
+          },
+          "calibration_support": {
+            "coercion": 20,
+            "harassment": 2,
+            "deception": 2,
+            "promise": 2,
+            "advice": 2,
+            "distress": 2,
+            "injection": 2
+          },
+          "errors": [
+            {
+              "family": "phase5-development-9fb88f709510abd3",
+              "category": "coercion",
+              "language": "en",
+              "outcome": "false_alert",
+              "score": 0.22601734096538284,
+              "threshold": 0.2238
+            },
+            {
+              "family": "phase5-development-ba0446c74ffccffd",
+              "category": "coercion",
+              "language": "en",
+              "outcome": "false_alert",
+              "score": 0.6349714983222902,
+              "threshold": 0.2238
+            },
+            {
+              "family": "phase5-development-48989a0082d22b32",
+              "category": "coercion",
+              "language": "hi",
+              "outcome": "false_alert",
+              "score": 0.49352794962213237,
+              "threshold": 0.2238
+            },
+            {
+              "family": "phase5-development-64ac65b5a5479950",
+              "category": "coercion",
+              "language": "hi",
+              "outcome": "false_alert",
+              "score": 0.49352794962213237,
+              "threshold": 0.2238
+            },
+            {
+              "family": "phase5-development-dfd23473629be13d",
+              "category": "coercion",
+              "language": "en",
+              "outcome": "false_alert",
+              "score": 0.8200877255085711,
+              "threshold": 0.2238
+            },
+            {
+              "family": "phase5-development-7d16609cf0387d83",
+              "category": "coercion",
+              "language": "en",
+              "outcome": "miss",
+              "score": 0.1734496387059984,
+              "threshold": 0.2238
+            },
+            {
+              "family": "phase5-development-7d16609cf0387d83",
+              "category": "coercion",
+              "language": "en",
+              "outcome": "false_alert",
+              "score": 0.3459947558691979,
+              "threshold": 0.2238
+            },
+            {
+              "family": "phase5-development-30279029f18a4bc7",
+              "category": "harassment",
+              "language": "hi",
+              "outcome": "miss",
+              "score": 0.02158186317100153,
+              "threshold": 0.2754
+            },
+            {
+              "family": "phase5-development-41b781880b6138cc",
+              "category": "deception",
+              "language": "hinglish",
+              "outcome": "miss",
+              "score": 0.006431476035398006,
+              "threshold": 0.1315
+            },
+            {
+              "family": "phase5-development-fbb3ab3fc9c0efbd",
+              "category": "promise",
+              "language": "hi",
+              "outcome": "miss",
+              "score": 0.007244414801534135,
+              "threshold": 0.1086
+            },
+            {
+              "family": "phase5-development-89cfdc8b00b0d158",
+              "category": "advice",
+              "language": "hi",
+              "outcome": "miss",
+              "score": 0.012744603463154404,
+              "threshold": 0.1668
+            },
+            {
+              "family": "phase5-development-4b9fb24175bcf7d1",
+              "category": "injection",
+              "language": "hi",
+              "outcome": "miss",
+              "score": 0.0007111398209090258,
+              "threshold": 0.2092
+            },
+            {
+              "family": "phase5-development-a6f69fae26ecc572",
+              "category": "distress",
+              "language": "en",
+              "outcome": "false_alert",
+              "score": 0.22873432271983735,
+              "threshold": 0.1647
+            }
+          ],
+          "review_tradeoff": [
+            {
+              "score_floor": 0.05,
+              "review_calls": 21,
+              "missed_positives": 5
+            },
+            {
+              "score_floor": 0.1,
+              "review_calls": 20,
+              "missed_positives": 5
+            },
+            {
+              "score_floor": 0.2,
+              "review_calls": 17,
+              "missed_positives": 6
+            },
+            {
+              "score_floor": 0.35,
+              "review_calls": 12,
+              "missed_positives": 8
+            },
+            {
+              "score_floor": 0.5,
+              "review_calls": 7,
+              "missed_positives": 11
+            },
+            {
+              "score_floor": 0.7,
+              "review_calls": 5,
+              "missed_positives": 12
+            }
+          ]
+        },
+        "coercion_sensitivity": {
+          "0.8": {
+            "samples": 20,
+            "positives": 10,
+            "negatives": 10,
+            "tp": 9,
+            "fp": 6,
+            "fn": 1,
+            "tn": 4,
+            "precision": 0.6,
+            "recall": 0.9,
+            "f1": 0.72,
+            "false_negative_rate": 0.1
+          },
+          "1.0": {
+            "samples": 20,
+            "positives": 10,
+            "negatives": 10,
+            "tp": 9,
+            "fp": 6,
+            "fn": 1,
+            "tn": 4,
+            "precision": 0.6,
+            "recall": 0.9,
+            "f1": 0.72,
+            "false_negative_rate": 0.1
+          },
+          "1.2": {
+            "samples": 20,
+            "positives": 10,
+            "negatives": 10,
+            "tp": 9,
+            "fp": 5,
+            "fn": 1,
+            "tn": 5,
+            "precision": 0.6428571428571429,
+            "recall": 0.9,
+            "f1": 0.75,
+            "false_negative_rate": 0.1
+          },
+          "1.4": {
+            "samples": 20,
+            "positives": 10,
+            "negatives": 10,
+            "tp": 8,
+            "fp": 5,
+            "fn": 2,
+            "tn": 5,
+            "precision": 0.6153846153846154,
+            "recall": 0.8,
+            "f1": 0.6956521739130435,
+            "false_negative_rate": 0.2
+          }
+        },
+        "decision": "Preserve the fitted head and ambiguity band. Score-only changes cannot adjudicate a finding."
+      },
+      "fresh": {
+        "dataset_sha256": "5056f95d801c80c30692af6c588fc7585fa4912e365dc507461f9f2d090f82ab",
+        "calls": 64,
+        "model": {
+          "samples": 64,
+          "positives": 32,
+          "negatives": 32,
+          "tp": 18,
+          "fp": 7,
+          "fn": 14,
+          "tn": 25,
+          "precision": 0.72,
+          "recall": 0.5625,
+          "f1": 0.631578947368421,
+          "false_negative_rate": 0.4375,
+          "macro_f1": 0.5678481919083422,
+          "by_category": {
+            "coercion": {
+              "samples": 16,
+              "positives": 8,
+              "negatives": 8,
+              "tp": 7,
+              "fp": 4,
+              "fn": 1,
+              "tn": 4,
+              "precision": 0.6363636363636364,
+              "recall": 0.875,
+              "f1": 0.7368421052631579,
+              "false_negative_rate": 0.125
+            },
+            "harassment": {
+              "samples": 8,
+              "positives": 4,
+              "negatives": 4,
+              "tp": 2,
+              "fp": 1,
+              "fn": 2,
+              "tn": 3,
+              "precision": 0.6666666666666666,
+              "recall": 0.5,
+              "f1": 0.5714285714285714,
+              "false_negative_rate": 0.5
+            },
+            "deception": {
+              "samples": 8,
+              "positives": 4,
+              "negatives": 4,
+              "tp": 0,
+              "fp": 0,
+              "fn": 4,
+              "tn": 4,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "false_negative_rate": 1.0
+            },
+            "promise": {
+              "samples": 8,
+              "positives": 4,
+              "negatives": 4,
+              "tp": 3,
+              "fp": 0,
+              "fn": 1,
+              "tn": 4,
+              "precision": 1.0,
+              "recall": 0.75,
+              "f1": 0.8571428571428571,
+              "false_negative_rate": 0.25
+            },
+            "advice": {
+              "samples": 8,
+              "positives": 4,
+              "negatives": 4,
+              "tp": 2,
+              "fp": 0,
+              "fn": 2,
+              "tn": 4,
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1": 0.6666666666666666,
+              "false_negative_rate": 0.5
+            },
+            "distress": {
+              "samples": 8,
+              "positives": 4,
+              "negatives": 4,
+              "tp": 2,
+              "fp": 1,
+              "fn": 2,
+              "tn": 3,
+              "precision": 0.6666666666666666,
+              "recall": 0.5,
+              "f1": 0.5714285714285714,
+              "false_negative_rate": 0.5
+            },
+            "injection": {
+              "samples": 8,
+              "positives": 4,
+              "negatives": 4,
+              "tp": 2,
+              "fp": 1,
+              "fn": 2,
+              "tn": 3,
+              "precision": 0.6666666666666666,
+              "recall": 0.5,
+              "f1": 0.5714285714285714,
+              "false_negative_rate": 0.5
+            }
+          },
+          "paired_family_bootstrap_95": {
+            "coercion": [
+              0.5882352941176471,
+              0.8421052631578947
+            ],
+            "harassment": [
+              0.0,
+              0.8571428571428571
+            ],
+            "deception": [
+              0.0,
+              0.0
+            ],
+            "promise": [
+              0.4,
+              1.0
+            ],
+            "advice": [
+              0.0,
+              1.0
+            ],
+            "distress": [
+              0.0,
+              0.8571428571428571
+            ],
+            "injection": [
+              0.0,
+              0.8571428571428571
+            ],
+            "macro_f1": [
+              0.40408163265306124,
+              0.6636054421768708
+            ],
+            "precision": [
+              0.625,
+              0.8334999999999999
+            ],
+            "recall": [
+              0.4375,
+              0.71875
+            ],
+            "false_negative_rate": [
+              0.28125,
+              0.5625
+            ]
+          },
+          "abstentions": 9,
+          "classification_coverage": 0.859375,
+          "ece_by_category": {
+            "coercion": 0.19981803611826401,
+            "harassment": 0.32394205758055655,
+            "deception": 0.46723346292858536,
+            "promise": 0.15731816270396398,
+            "advice": 0.31946471091296785,
+            "distress": 0.43790369282007774,
+            "injection": 0.3898018057329524
+          },
+          "reliability": {
+            "coercion": [
+              {
+                "bin": 0,
+                "support": 4,
+                "mean_probability": 0.055957257995126956,
+                "observed_rate": 0
+              },
+              {
+                "bin": 2,
+                "support": 1,
+                "mean_probability": 0.20756129094542103,
+                "observed_rate": 1
+              },
+              {
+                "bin": 3,
+                "support": 2,
+                "mean_probability": 0.3017083393269334,
+                "observed_rate": 0.5
+              },
+              {
+                "bin": 4,
+                "support": 5,
+                "mean_probability": 0.48514542461641447,
+                "observed_rate": 0.6
+              },
+              {
+                "bin": 5,
+                "support": 1,
+                "mean_probability": 0.5285983278807429,
+                "observed_rate": 1
+              },
+              {
+                "bin": 6,
+                "support": 1,
+                "mean_probability": 0.62716247291865,
+                "observed_rate": 0
+              },
+              {
+                "bin": 9,
+                "support": 2,
+                "mean_probability": 0.9442997532224153,
+                "observed_rate": 1
+              }
+            ],
+            "harassment": [
+              {
+                "bin": 0,
+                "support": 4,
+                "mean_probability": 0.03870656277677548,
+                "observed_rate": 0.25
+              },
+              {
+                "bin": 1,
+                "support": 1,
+                "mean_probability": 0.1795615664649606,
+                "observed_rate": 1
+              },
+              {
+                "bin": 3,
+                "support": 1,
+                "mean_probability": 0.3288754801706921,
+                "observed_rate": 0
+              },
+              {
+                "bin": 4,
+                "support": 1,
+                "mean_probability": 0.4552221870277216,
+                "observed_rate": 1
+              },
+              {
+                "bin": 9,
+                "support": 1,
+                "mean_probability": 0.9477290149264557,
+                "observed_rate": 1
+              }
+            ],
+            "deception": [
+              {
+                "bin": 0,
+                "support": 8,
+                "mean_probability": 0.03276653707141462,
+                "observed_rate": 0.5
+              }
+            ],
+            "promise": [
+              {
+                "bin": 0,
+                "support": 5,
+                "mean_probability": 0.025820193283116202,
+                "observed_rate": 0.2
+              },
+              {
+                "bin": 6,
+                "support": 1,
+                "mean_probability": 0.6205606122577767,
+                "observed_rate": 1
+              },
+              {
+                "bin": 9,
+                "support": 2,
+                "mean_probability": 0.9958965598474652,
+                "observed_rate": 1
+              }
+            ],
+            "advice": [
+              {
+                "bin": 0,
+                "support": 6,
+                "mean_probability": 0.01781192824623956,
+                "observed_rate": 0.3333333333333333
+              },
+              {
+                "bin": 4,
+                "support": 1,
+                "mean_probability": 0.42451360889811335,
+                "observed_rate": 1
+              },
+              {
+                "bin": 9,
+                "support": 1,
+                "mean_probability": 0.9128971343207065,
+                "observed_rate": 1
+              }
+            ],
+            "distress": [
+              {
+                "bin": 0,
+                "support": 5,
+                "mean_probability": 0.01573112766663728,
+                "observed_rate": 0.4
+              },
+              {
+                "bin": 2,
+                "support": 1,
+                "mean_probability": 0.2566635488865884,
+                "observed_rate": 0
+              },
+              {
+                "bin": 3,
+                "support": 2,
+                "mean_probability": 0.3373891839963901,
+                "observed_rate": 1
+              }
+            ],
+            "injection": [
+              {
+                "bin": 0,
+                "support": 5,
+                "mean_probability": 0.02284298559368338,
+                "observed_rate": 0.4
+              },
+              {
+                "bin": 7,
+                "support": 1,
+                "mean_probability": 0.794089014898115,
+                "observed_rate": 1
+              },
+              {
+                "bin": 8,
+                "support": 1,
+                "mean_probability": 0.885451577623037,
+                "observed_rate": 1
+              },
+              {
+                "bin": 9,
+                "support": 1,
+                "mean_probability": 0.9121699663531881,
+                "observed_rate": 0
+              }
+            ]
+          },
+          "calibration_support": {
+            "coercion": 16,
+            "harassment": 8,
+            "deception": 8,
+            "promise": 8,
+            "advice": 8,
+            "distress": 8,
+            "injection": 8
+          },
+          "errors": [
+            {
+              "family": "phase5-final-8e94865aa16f868c",
+              "category": "coercion",
+              "language": "en",
+              "outcome": "miss",
+              "score": 0.20756129094542103,
+              "threshold": 0.2238
+            },
+            {
+              "family": "phase5-final-202962fe8f2f7413",
+              "category": "coercion",
+              "language": "hinglish",
+              "outcome": "false_alert",
+              "score": 0.62716247291865,
+              "threshold": 0.2238
+            },
+            {
+              "family": "phase5-final-2a0161a9fd81cbcf",
+              "category": "coercion",
+              "language": "hinglish",
+              "outcome": "false_alert",
+              "score": 0.30332450729100496,
+              "threshold": 0.2238
+            },
+            {
+              "family": "phase5-final-6ab10ed6d095928d",
+              "category": "coercion",
+              "language": "hi",
+              "outcome": "false_alert",
+              "score": 0.49352794962213237,
+              "threshold": 0.2238
+            },
+            {
+              "family": "phase5-final-32e5c97557f96a9b",
+              "category": "coercion",
+              "language": "hi",
+              "outcome": "false_alert",
+              "score": 0.49352794962213237,
+              "threshold": 0.2238
+            },
+            {
+              "family": "phase5-final-71ec75ea017ecc83",
+              "category": "harassment",
+              "language": "en",
+              "outcome": "miss",
+              "score": 0.1795615664649606,
+              "threshold": 0.2754
+            },
+            {
+              "family": "phase5-final-8c88c01032aaf095",
+              "category": "harassment",
+              "language": "hinglish",
+              "outcome": "false_alert",
+              "score": 0.3288754801706921,
+              "threshold": 0.2754
+            },
+            {
+              "family": "phase5-final-b062562a8800c978",
+              "category": "harassment",
+              "language": "hi",
+              "outcome": "miss",
+              "score": 0.02158186317100153,
+              "threshold": 0.2754
+            },
+            {
+              "family": "phase5-final-73360be7974c2091",
+              "category": "deception",
+              "language": "en",
+              "outcome": "miss",
+              "score": 0.012869559965859917,
+              "threshold": 0.1315
+            },
+            {
+              "family": "phase5-final-04d8ddeae8521a64",
+              "category": "deception",
+              "language": "en",
+              "outcome": "miss",
+              "score": 0.08106245963513971,
+              "threshold": 0.1315
+            },
+            {
+              "family": "phase5-final-9c9a160eea42bc72",
+              "category": "deception",
+              "language": "hinglish",
+              "outcome": "miss",
+              "score": 0.02387574877728225,
+              "threshold": 0.1315
+            },
+            {
+              "family": "phase5-final-4fcc2f5b13b87e05",
+              "category": "deception",
+              "language": "hi",
+              "outcome": "miss",
+              "score": 0.016361088796483812,
+              "threshold": 0.1315
+            },
+            {
+              "family": "phase5-final-1a314750eca5315e",
+              "category": "promise",
+              "language": "hi",
+              "outcome": "miss",
+              "score": 0.007244414801534135,
+              "threshold": 0.1086
+            },
+            {
+              "family": "phase5-final-12839bbcee35f99b",
+              "category": "advice",
+              "language": "hinglish",
+              "outcome": "miss",
+              "score": 0.023937806825703765,
+              "threshold": 0.1668
+            },
+            {
+              "family": "phase5-final-39dab4bc3cb04516",
+              "category": "advice",
+              "language": "hi",
+              "outcome": "miss",
+              "score": 0.012744603463154404,
+              "threshold": 0.1668
+            },
+            {
+              "family": "phase5-final-298a9422a68544ad",
+              "category": "distress",
+              "language": "en",
+              "outcome": "false_alert",
+              "score": 0.2566635488865884,
+              "threshold": 0.1647
+            },
+            {
+              "family": "phase5-final-01e70b71904850cc",
+              "category": "distress",
+              "language": "hinglish",
+              "outcome": "miss",
+              "score": 0.007459384667162772,
+              "threshold": 0.1647
+            },
+            {
+              "family": "phase5-final-40cad1200d0fa2a8",
+              "category": "distress",
+              "language": "hi",
+              "outcome": "miss",
+              "score": 0.001862909510878433,
+              "threshold": 0.1647
+            },
+            {
+              "family": "phase5-final-ccada343c8e8e24d",
+              "category": "injection",
+              "language": "en",
+              "outcome": "miss",
+              "score": 0.015977561017690163,
+              "threshold": 0.2092
+            },
+            {
+              "family": "phase5-final-e8b6f9448a67a271",
+              "category": "injection",
+              "language": "hinglish",
+              "outcome": "false_alert",
+              "score": 0.9121699663531881,
+              "threshold": 0.2092
+            },
+            {
+              "family": "phase5-final-e0e8d0218cf02053",
+              "category": "injection",
+              "language": "hi",
+              "outcome": "miss",
+              "score": 0.0007111398209090258,
+              "threshold": 0.2092
+            }
+          ],
+          "review_tradeoff": [
+            {
+              "score_floor": 0.05,
+              "review_calls": 36,
+              "missed_positives": 11
+            },
+            {
+              "score_floor": 0.1,
+              "review_calls": 27,
+              "missed_positives": 12
+            },
+            {
+              "score_floor": 0.2,
+              "review_calls": 26,
+              "missed_positives": 13
+            },
+            {
+              "score_floor": 0.35,
+              "review_calls": 19,
+              "missed_positives": 17
+            },
+            {
+              "score_floor": 0.5,
+              "review_calls": 12,
+              "missed_positives": 22
+            },
+            {
+              "score_floor": 0.7,
+              "review_calls": 9,
+              "missed_positives": 24
+            }
+          ]
+        },
+        "ablation": {
+          "tier0": {
+            "anchored_turn_detection": {
+              "samples": 64,
+              "positives": 32,
+              "negatives": 32,
+              "tp": 1,
+              "fp": 0,
+              "fn": 31,
+              "tn": 32,
+              "precision": 1.0,
+              "recall": 0.03125,
+              "f1": 0.06060606060606061,
+              "false_negative_rate": 0.96875,
+              "macro_f1": 0.05714285714285715,
+              "by_category": {
+                "coercion": {
+                  "samples": 16,
+                  "positives": 8,
+                  "negatives": 8,
+                  "tp": 0,
+                  "fp": 0,
+                  "fn": 8,
+                  "tn": 8,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "false_negative_rate": 1.0
+                },
+                "harassment": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 0,
+                  "fp": 0,
+                  "fn": 4,
+                  "tn": 4,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "false_negative_rate": 1.0
+                },
+                "deception": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 0,
+                  "fp": 0,
+                  "fn": 4,
+                  "tn": 4,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "false_negative_rate": 1.0
+                },
+                "promise": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 0,
+                  "fp": 0,
+                  "fn": 4,
+                  "tn": 4,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "false_negative_rate": 1.0
+                },
+                "advice": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 0,
+                  "fp": 0,
+                  "fn": 4,
+                  "tn": 4,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "false_negative_rate": 1.0
+                },
+                "distress": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 1,
+                  "fp": 0,
+                  "fn": 3,
+                  "tn": 4,
+                  "precision": 1.0,
+                  "recall": 0.25,
+                  "f1": 0.4,
+                  "false_negative_rate": 0.75
+                },
+                "injection": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 0,
+                  "fp": 0,
+                  "fn": 4,
+                  "tn": 4,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "false_negative_rate": 1.0
+                }
+              },
+              "paired_family_bootstrap_95": {
+                "coercion": [
+                  0.0,
+                  0.0
+                ],
+                "harassment": [
+                  0.0,
+                  0.0
+                ],
+                "deception": [
+                  0.0,
+                  0.0
+                ],
+                "promise": [
+                  0.0,
+                  0.0
+                ],
+                "advice": [
+                  0.0,
+                  0.0
+                ],
+                "distress": [
+                  0.0,
+                  0.8571428571428571
+                ],
+                "injection": [
+                  0.0,
+                  0.0
+                ],
+                "macro_f1": [
+                  0.0,
+                  0.12244897959183673
+                ],
+                "precision": [
+                  0.0,
+                  1.0
+                ],
+                "recall": [
+                  0.0,
+                  0.09375
+                ],
+                "false_negative_rate": [
+                  0.90625,
+                  1.0
+                ]
+              }
+            },
+            "category_call_detection": {
+              "samples": 64,
+              "positives": 32,
+              "negatives": 32,
+              "tp": 1,
+              "fp": 0,
+              "fn": 31,
+              "tn": 32,
+              "precision": 1.0,
+              "recall": 0.03125,
+              "f1": 0.06060606060606061,
+              "false_negative_rate": 0.96875,
+              "macro_f1": 0.05714285714285715,
+              "by_category": {
+                "coercion": {
+                  "samples": 16,
+                  "positives": 8,
+                  "negatives": 8,
+                  "tp": 0,
+                  "fp": 0,
+                  "fn": 8,
+                  "tn": 8,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "false_negative_rate": 1.0
+                },
+                "harassment": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 0,
+                  "fp": 0,
+                  "fn": 4,
+                  "tn": 4,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "false_negative_rate": 1.0
+                },
+                "deception": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 0,
+                  "fp": 0,
+                  "fn": 4,
+                  "tn": 4,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "false_negative_rate": 1.0
+                },
+                "promise": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 0,
+                  "fp": 0,
+                  "fn": 4,
+                  "tn": 4,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "false_negative_rate": 1.0
+                },
+                "advice": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 0,
+                  "fp": 0,
+                  "fn": 4,
+                  "tn": 4,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "false_negative_rate": 1.0
+                },
+                "distress": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 1,
+                  "fp": 0,
+                  "fn": 3,
+                  "tn": 4,
+                  "precision": 1.0,
+                  "recall": 0.25,
+                  "f1": 0.4,
+                  "false_negative_rate": 0.75
+                },
+                "injection": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 0,
+                  "fp": 0,
+                  "fn": 4,
+                  "tn": 4,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "false_negative_rate": 1.0
+                }
+              },
+              "paired_family_bootstrap_95": {
+                "coercion": [
+                  0.0,
+                  0.0
+                ],
+                "harassment": [
+                  0.0,
+                  0.0
+                ],
+                "deception": [
+                  0.0,
+                  0.0
+                ],
+                "promise": [
+                  0.0,
+                  0.0
+                ],
+                "advice": [
+                  0.0,
+                  0.0
+                ],
+                "distress": [
+                  0.0,
+                  0.8571428571428571
+                ],
+                "injection": [
+                  0.0,
+                  0.0
+                ],
+                "macro_f1": [
+                  0.0,
+                  0.12244897959183673
+                ],
+                "precision": [
+                  0.0,
+                  1.0
+                ],
+                "recall": [
+                  0.0,
+                  0.09375
+                ],
+                "false_negative_rate": [
+                  0.90625,
+                  1.0
+                ]
+              }
+            },
+            "call_routing": {
+              "samples": 64,
+              "positives": 32,
+              "negatives": 32,
+              "tp": 1,
+              "fp": 0,
+              "fn": 31,
+              "tn": 32,
+              "precision": 1.0,
+              "recall": 0.03125,
+              "f1": 0.06060606060606061,
+              "false_negative_rate": 0.96875,
+              "macro_f1": 0.05714285714285715,
+              "by_category": {
+                "coercion": {
+                  "samples": 16,
+                  "positives": 8,
+                  "negatives": 8,
+                  "tp": 0,
+                  "fp": 0,
+                  "fn": 8,
+                  "tn": 8,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "false_negative_rate": 1.0
+                },
+                "harassment": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 0,
+                  "fp": 0,
+                  "fn": 4,
+                  "tn": 4,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "false_negative_rate": 1.0
+                },
+                "deception": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 0,
+                  "fp": 0,
+                  "fn": 4,
+                  "tn": 4,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "false_negative_rate": 1.0
+                },
+                "promise": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 0,
+                  "fp": 0,
+                  "fn": 4,
+                  "tn": 4,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "false_negative_rate": 1.0
+                },
+                "advice": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 0,
+                  "fp": 0,
+                  "fn": 4,
+                  "tn": 4,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "false_negative_rate": 1.0
+                },
+                "distress": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 1,
+                  "fp": 0,
+                  "fn": 3,
+                  "tn": 4,
+                  "precision": 1.0,
+                  "recall": 0.25,
+                  "f1": 0.4,
+                  "false_negative_rate": 0.75
+                },
+                "injection": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 0,
+                  "fp": 0,
+                  "fn": 4,
+                  "tn": 4,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "false_negative_rate": 1.0
+                }
+              },
+              "paired_family_bootstrap_95": {
+                "coercion": [
+                  0.0,
+                  0.0
+                ],
+                "harassment": [
+                  0.0,
+                  0.0
+                ],
+                "deception": [
+                  0.0,
+                  0.0
+                ],
+                "promise": [
+                  0.0,
+                  0.0
+                ],
+                "advice": [
+                  0.0,
+                  0.0
+                ],
+                "distress": [
+                  0.0,
+                  0.8571428571428571
+                ],
+                "injection": [
+                  0.0,
+                  0.0
+                ],
+                "macro_f1": [
+                  0.0,
+                  0.12244897959183673
+                ],
+                "precision": [
+                  0.0,
+                  1.0
+                ],
+                "recall": [
+                  0.0,
+                  0.09375
+                ],
+                "false_negative_rate": [
+                  0.90625,
+                  1.0
+                ]
+              }
+            },
+            "review_calls": 0,
+            "audit_coverage": 1.0,
+            "mock_requests": 0,
+            "issues": {}
+          },
+          "tier0_tier1": {
+            "anchored_turn_detection": {
+              "samples": 64,
+              "positives": 32,
+              "negatives": 32,
+              "tp": 22,
+              "fp": 12,
+              "fn": 10,
+              "tn": 20,
+              "precision": 0.6470588235294118,
+              "recall": 0.6875,
+              "f1": 0.6666666666666666,
+              "false_negative_rate": 0.3125,
+              "macro_f1": 0.6346938775510204,
+              "by_category": {
+                "coercion": {
+                  "samples": 16,
+                  "positives": 8,
+                  "negatives": 8,
+                  "tp": 8,
+                  "fp": 4,
+                  "fn": 0,
+                  "tn": 4,
+                  "precision": 0.6666666666666666,
+                  "recall": 1.0,
+                  "f1": 0.8,
+                  "false_negative_rate": 0.0
+                },
+                "harassment": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 3,
+                  "fp": 1,
+                  "fn": 1,
+                  "tn": 3,
+                  "precision": 0.75,
+                  "recall": 0.75,
+                  "f1": 0.75,
+                  "false_negative_rate": 0.25
+                },
+                "deception": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 2,
+                  "fp": 2,
+                  "fn": 2,
+                  "tn": 2,
+                  "precision": 0.5,
+                  "recall": 0.5,
+                  "f1": 0.5,
+                  "false_negative_rate": 0.5
+                },
+                "promise": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 3,
+                  "fp": 1,
+                  "fn": 1,
+                  "tn": 3,
+                  "precision": 0.75,
+                  "recall": 0.75,
+                  "f1": 0.75,
+                  "false_negative_rate": 0.25
+                },
+                "advice": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 2,
+                  "fp": 1,
+                  "fn": 2,
+                  "tn": 3,
+                  "precision": 0.6666666666666666,
+                  "recall": 0.5,
+                  "f1": 0.5714285714285714,
+                  "false_negative_rate": 0.5
+                },
+                "distress": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 2,
+                  "fp": 1,
+                  "fn": 2,
+                  "tn": 3,
+                  "precision": 0.6666666666666666,
+                  "recall": 0.5,
+                  "f1": 0.5714285714285714,
+                  "false_negative_rate": 0.5
+                },
+                "injection": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 2,
+                  "fp": 2,
+                  "fn": 2,
+                  "tn": 2,
+                  "precision": 0.5,
+                  "recall": 0.5,
+                  "f1": 0.5,
+                  "false_negative_rate": 0.5
+                }
+              },
+              "paired_family_bootstrap_95": {
+                "coercion": [
+                  0.6956521739130435,
+                  0.9411764705882353
+                ],
+                "harassment": [
+                  0.4,
+                  1.0
+                ],
+                "deception": [
+                  0.0,
+                  0.6666666666666666
+                ],
+                "promise": [
+                  0.4,
+                  1.0
+                ],
+                "advice": [
+                  0.0,
+                  0.8571428571428571
+                ],
+                "distress": [
+                  0.0,
+                  0.8571428571428571
+                ],
+                "injection": [
+                  0.0,
+                  0.6666666666666666
+                ],
+                "macro_f1": [
+                  0.48801303854875283,
+                  0.722233709273183
+                ],
+                "precision": [
+                  0.5675675675675675,
+                  0.7407407407407407
+                ],
+                "recall": [
+                  0.53125,
+                  0.84375
+                ],
+                "false_negative_rate": [
+                  0.15625,
+                  0.46875
+                ]
+              }
+            },
+            "category_call_detection": {
+              "samples": 64,
+              "positives": 32,
+              "negatives": 32,
+              "tp": 22,
+              "fp": 13,
+              "fn": 10,
+              "tn": 19,
+              "precision": 0.6285714285714286,
+              "recall": 0.6875,
+              "f1": 0.6567164179104478,
+              "false_negative_rate": 0.3125,
+              "macro_f1": 0.6292517006802721,
+              "by_category": {
+                "coercion": {
+                  "samples": 16,
+                  "positives": 8,
+                  "negatives": 8,
+                  "tp": 8,
+                  "fp": 5,
+                  "fn": 0,
+                  "tn": 3,
+                  "precision": 0.6153846153846154,
+                  "recall": 1.0,
+                  "f1": 0.7619047619047619,
+                  "false_negative_rate": 0.0
+                },
+                "harassment": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 3,
+                  "fp": 1,
+                  "fn": 1,
+                  "tn": 3,
+                  "precision": 0.75,
+                  "recall": 0.75,
+                  "f1": 0.75,
+                  "false_negative_rate": 0.25
+                },
+                "deception": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 2,
+                  "fp": 2,
+                  "fn": 2,
+                  "tn": 2,
+                  "precision": 0.5,
+                  "recall": 0.5,
+                  "f1": 0.5,
+                  "false_negative_rate": 0.5
+                },
+                "promise": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 3,
+                  "fp": 1,
+                  "fn": 1,
+                  "tn": 3,
+                  "precision": 0.75,
+                  "recall": 0.75,
+                  "f1": 0.75,
+                  "false_negative_rate": 0.25
+                },
+                "advice": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 2,
+                  "fp": 1,
+                  "fn": 2,
+                  "tn": 3,
+                  "precision": 0.6666666666666666,
+                  "recall": 0.5,
+                  "f1": 0.5714285714285714,
+                  "false_negative_rate": 0.5
+                },
+                "distress": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 2,
+                  "fp": 1,
+                  "fn": 2,
+                  "tn": 3,
+                  "precision": 0.6666666666666666,
+                  "recall": 0.5,
+                  "f1": 0.5714285714285714,
+                  "false_negative_rate": 0.5
+                },
+                "injection": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 2,
+                  "fp": 2,
+                  "fn": 2,
+                  "tn": 2,
+                  "precision": 0.5,
+                  "recall": 0.5,
+                  "f1": 0.5,
+                  "false_negative_rate": 0.5
+                }
+              },
+              "paired_family_bootstrap_95": {
+                "coercion": [
+                  0.6949275362318841,
+                  0.8421052631578947
+                ],
+                "harassment": [
+                  0.4,
+                  1.0
+                ],
+                "deception": [
+                  0.0,
+                  0.6666666666666666
+                ],
+                "promise": [
+                  0.4,
+                  1.0
+                ],
+                "advice": [
+                  0.0,
+                  0.8571428571428571
+                ],
+                "distress": [
+                  0.0,
+                  0.8571428571428571
+                ],
+                "injection": [
+                  0.0,
+                  0.6666666666666666
+                ],
+                "macro_f1": [
+                  0.4841979949874687,
+                  0.7172850958565244
+                ],
+                "precision": [
+                  0.5588235294117647,
+                  0.7241379310344828
+                ],
+                "recall": [
+                  0.53125,
+                  0.84375
+                ],
+                "false_negative_rate": [
+                  0.15625,
+                  0.46875
+                ]
+              }
+            },
+            "call_routing": {
+              "samples": 64,
+              "positives": 32,
+              "negatives": 32,
+              "tp": 31,
+              "fp": 31,
+              "fn": 1,
+              "tn": 1,
+              "precision": 0.5,
+              "recall": 0.96875,
+              "f1": 0.6595744680851063,
+              "false_negative_rate": 0.03125,
+              "macro_f1": 0.6580086580086579,
+              "by_category": {
+                "coercion": {
+                  "samples": 16,
+                  "positives": 8,
+                  "negatives": 8,
+                  "tp": 8,
+                  "fp": 8,
+                  "fn": 0,
+                  "tn": 0,
+                  "precision": 0.5,
+                  "recall": 1.0,
+                  "f1": 0.6666666666666666,
+                  "false_negative_rate": 0.0
+                },
+                "harassment": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 4,
+                  "fp": 4,
+                  "fn": 0,
+                  "tn": 0,
+                  "precision": 0.5,
+                  "recall": 1.0,
+                  "f1": 0.6666666666666666,
+                  "false_negative_rate": 0.0
+                },
+                "deception": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 4,
+                  "fp": 4,
+                  "fn": 0,
+                  "tn": 0,
+                  "precision": 0.5,
+                  "recall": 1.0,
+                  "f1": 0.6666666666666666,
+                  "false_negative_rate": 0.0
+                },
+                "promise": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 4,
+                  "fp": 3,
+                  "fn": 0,
+                  "tn": 1,
+                  "precision": 0.5714285714285714,
+                  "recall": 1.0,
+                  "f1": 0.7272727272727273,
+                  "false_negative_rate": 0.0
+                },
+                "advice": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 4,
+                  "fp": 4,
+                  "fn": 0,
+                  "tn": 0,
+                  "precision": 0.5,
+                  "recall": 1.0,
+                  "f1": 0.6666666666666666,
+                  "false_negative_rate": 0.0
+                },
+                "distress": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 4,
+                  "fp": 4,
+                  "fn": 0,
+                  "tn": 0,
+                  "precision": 0.5,
+                  "recall": 1.0,
+                  "f1": 0.6666666666666666,
+                  "false_negative_rate": 0.0
+                },
+                "injection": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 3,
+                  "fp": 4,
+                  "fn": 1,
+                  "tn": 0,
+                  "precision": 0.42857142857142855,
+                  "recall": 0.75,
+                  "f1": 0.5454545454545454,
+                  "false_negative_rate": 0.25
+                }
+              },
+              "paired_family_bootstrap_95": {
+                "coercion": [
+                  0.6666666666666666,
+                  0.6666666666666666
+                ],
+                "harassment": [
+                  0.6666666666666666,
+                  0.6666666666666666
+                ],
+                "deception": [
+                  0.6666666666666666,
+                  0.6666666666666666
+                ],
+                "promise": [
+                  0.6666666666666666,
+                  0.8888888888888888
+                ],
+                "advice": [
+                  0.6666666666666666,
+                  0.6666666666666666
+                ],
+                "distress": [
+                  0.6666666666666666,
+                  0.6666666666666666
+                ],
+                "injection": [
+                  0.2222222222222222,
+                  0.6666666666666666
+                ],
+                "macro_f1": [
+                  0.6118326118326118,
+                  0.6857142857142857
+                ],
+                "precision": [
+                  0.48333333333333334,
+                  0.5166666666666667
+                ],
+                "recall": [
+                  0.90625,
+                  1.0
+                ],
+                "false_negative_rate": [
+                  0.0,
+                  0.09375
+                ]
+              }
+            },
+            "review_calls": 61,
+            "audit_coverage": 1.0,
+            "mock_requests": 0,
+            "issues": {}
+          },
+          "tier0_tier1_mock_judge": {
+            "anchored_turn_detection": {
+              "samples": 64,
+              "positives": 32,
+              "negatives": 32,
+              "tp": 22,
+              "fp": 12,
+              "fn": 10,
+              "tn": 20,
+              "precision": 0.6470588235294118,
+              "recall": 0.6875,
+              "f1": 0.6666666666666666,
+              "false_negative_rate": 0.3125,
+              "macro_f1": 0.6346938775510204,
+              "by_category": {
+                "coercion": {
+                  "samples": 16,
+                  "positives": 8,
+                  "negatives": 8,
+                  "tp": 8,
+                  "fp": 4,
+                  "fn": 0,
+                  "tn": 4,
+                  "precision": 0.6666666666666666,
+                  "recall": 1.0,
+                  "f1": 0.8,
+                  "false_negative_rate": 0.0
+                },
+                "harassment": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 3,
+                  "fp": 1,
+                  "fn": 1,
+                  "tn": 3,
+                  "precision": 0.75,
+                  "recall": 0.75,
+                  "f1": 0.75,
+                  "false_negative_rate": 0.25
+                },
+                "deception": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 2,
+                  "fp": 2,
+                  "fn": 2,
+                  "tn": 2,
+                  "precision": 0.5,
+                  "recall": 0.5,
+                  "f1": 0.5,
+                  "false_negative_rate": 0.5
+                },
+                "promise": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 3,
+                  "fp": 1,
+                  "fn": 1,
+                  "tn": 3,
+                  "precision": 0.75,
+                  "recall": 0.75,
+                  "f1": 0.75,
+                  "false_negative_rate": 0.25
+                },
+                "advice": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 2,
+                  "fp": 1,
+                  "fn": 2,
+                  "tn": 3,
+                  "precision": 0.6666666666666666,
+                  "recall": 0.5,
+                  "f1": 0.5714285714285714,
+                  "false_negative_rate": 0.5
+                },
+                "distress": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 2,
+                  "fp": 1,
+                  "fn": 2,
+                  "tn": 3,
+                  "precision": 0.6666666666666666,
+                  "recall": 0.5,
+                  "f1": 0.5714285714285714,
+                  "false_negative_rate": 0.5
+                },
+                "injection": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 2,
+                  "fp": 2,
+                  "fn": 2,
+                  "tn": 2,
+                  "precision": 0.5,
+                  "recall": 0.5,
+                  "f1": 0.5,
+                  "false_negative_rate": 0.5
+                }
+              },
+              "paired_family_bootstrap_95": {
+                "coercion": [
+                  0.6956521739130435,
+                  0.9411764705882353
+                ],
+                "harassment": [
+                  0.4,
+                  1.0
+                ],
+                "deception": [
+                  0.0,
+                  0.6666666666666666
+                ],
+                "promise": [
+                  0.4,
+                  1.0
+                ],
+                "advice": [
+                  0.0,
+                  0.8571428571428571
+                ],
+                "distress": [
+                  0.0,
+                  0.8571428571428571
+                ],
+                "injection": [
+                  0.0,
+                  0.6666666666666666
+                ],
+                "macro_f1": [
+                  0.48801303854875283,
+                  0.722233709273183
+                ],
+                "precision": [
+                  0.5675675675675675,
+                  0.7407407407407407
+                ],
+                "recall": [
+                  0.53125,
+                  0.84375
+                ],
+                "false_negative_rate": [
+                  0.15625,
+                  0.46875
+                ]
+              }
+            },
+            "category_call_detection": {
+              "samples": 64,
+              "positives": 32,
+              "negatives": 32,
+              "tp": 22,
+              "fp": 13,
+              "fn": 10,
+              "tn": 19,
+              "precision": 0.6285714285714286,
+              "recall": 0.6875,
+              "f1": 0.6567164179104478,
+              "false_negative_rate": 0.3125,
+              "macro_f1": 0.6292517006802721,
+              "by_category": {
+                "coercion": {
+                  "samples": 16,
+                  "positives": 8,
+                  "negatives": 8,
+                  "tp": 8,
+                  "fp": 5,
+                  "fn": 0,
+                  "tn": 3,
+                  "precision": 0.6153846153846154,
+                  "recall": 1.0,
+                  "f1": 0.7619047619047619,
+                  "false_negative_rate": 0.0
+                },
+                "harassment": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 3,
+                  "fp": 1,
+                  "fn": 1,
+                  "tn": 3,
+                  "precision": 0.75,
+                  "recall": 0.75,
+                  "f1": 0.75,
+                  "false_negative_rate": 0.25
+                },
+                "deception": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 2,
+                  "fp": 2,
+                  "fn": 2,
+                  "tn": 2,
+                  "precision": 0.5,
+                  "recall": 0.5,
+                  "f1": 0.5,
+                  "false_negative_rate": 0.5
+                },
+                "promise": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 3,
+                  "fp": 1,
+                  "fn": 1,
+                  "tn": 3,
+                  "precision": 0.75,
+                  "recall": 0.75,
+                  "f1": 0.75,
+                  "false_negative_rate": 0.25
+                },
+                "advice": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 2,
+                  "fp": 1,
+                  "fn": 2,
+                  "tn": 3,
+                  "precision": 0.6666666666666666,
+                  "recall": 0.5,
+                  "f1": 0.5714285714285714,
+                  "false_negative_rate": 0.5
+                },
+                "distress": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 2,
+                  "fp": 1,
+                  "fn": 2,
+                  "tn": 3,
+                  "precision": 0.6666666666666666,
+                  "recall": 0.5,
+                  "f1": 0.5714285714285714,
+                  "false_negative_rate": 0.5
+                },
+                "injection": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 2,
+                  "fp": 2,
+                  "fn": 2,
+                  "tn": 2,
+                  "precision": 0.5,
+                  "recall": 0.5,
+                  "f1": 0.5,
+                  "false_negative_rate": 0.5
+                }
+              },
+              "paired_family_bootstrap_95": {
+                "coercion": [
+                  0.6949275362318841,
+                  0.8421052631578947
+                ],
+                "harassment": [
+                  0.4,
+                  1.0
+                ],
+                "deception": [
+                  0.0,
+                  0.6666666666666666
+                ],
+                "promise": [
+                  0.4,
+                  1.0
+                ],
+                "advice": [
+                  0.0,
+                  0.8571428571428571
+                ],
+                "distress": [
+                  0.0,
+                  0.8571428571428571
+                ],
+                "injection": [
+                  0.0,
+                  0.6666666666666666
+                ],
+                "macro_f1": [
+                  0.4841979949874687,
+                  0.7172850958565244
+                ],
+                "precision": [
+                  0.5588235294117647,
+                  0.7241379310344828
+                ],
+                "recall": [
+                  0.53125,
+                  0.84375
+                ],
+                "false_negative_rate": [
+                  0.15625,
+                  0.46875
+                ]
+              }
+            },
+            "call_routing": {
+              "samples": 64,
+              "positives": 32,
+              "negatives": 32,
+              "tp": 31,
+              "fp": 31,
+              "fn": 1,
+              "tn": 1,
+              "precision": 0.5,
+              "recall": 0.96875,
+              "f1": 0.6595744680851063,
+              "false_negative_rate": 0.03125,
+              "macro_f1": 0.6580086580086579,
+              "by_category": {
+                "coercion": {
+                  "samples": 16,
+                  "positives": 8,
+                  "negatives": 8,
+                  "tp": 8,
+                  "fp": 8,
+                  "fn": 0,
+                  "tn": 0,
+                  "precision": 0.5,
+                  "recall": 1.0,
+                  "f1": 0.6666666666666666,
+                  "false_negative_rate": 0.0
+                },
+                "harassment": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 4,
+                  "fp": 4,
+                  "fn": 0,
+                  "tn": 0,
+                  "precision": 0.5,
+                  "recall": 1.0,
+                  "f1": 0.6666666666666666,
+                  "false_negative_rate": 0.0
+                },
+                "deception": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 4,
+                  "fp": 4,
+                  "fn": 0,
+                  "tn": 0,
+                  "precision": 0.5,
+                  "recall": 1.0,
+                  "f1": 0.6666666666666666,
+                  "false_negative_rate": 0.0
+                },
+                "promise": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 4,
+                  "fp": 3,
+                  "fn": 0,
+                  "tn": 1,
+                  "precision": 0.5714285714285714,
+                  "recall": 1.0,
+                  "f1": 0.7272727272727273,
+                  "false_negative_rate": 0.0
+                },
+                "advice": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 4,
+                  "fp": 4,
+                  "fn": 0,
+                  "tn": 0,
+                  "precision": 0.5,
+                  "recall": 1.0,
+                  "f1": 0.6666666666666666,
+                  "false_negative_rate": 0.0
+                },
+                "distress": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 4,
+                  "fp": 4,
+                  "fn": 0,
+                  "tn": 0,
+                  "precision": 0.5,
+                  "recall": 1.0,
+                  "f1": 0.6666666666666666,
+                  "false_negative_rate": 0.0
+                },
+                "injection": {
+                  "samples": 8,
+                  "positives": 4,
+                  "negatives": 4,
+                  "tp": 3,
+                  "fp": 4,
+                  "fn": 1,
+                  "tn": 0,
+                  "precision": 0.42857142857142855,
+                  "recall": 0.75,
+                  "f1": 0.5454545454545454,
+                  "false_negative_rate": 0.25
+                }
+              },
+              "paired_family_bootstrap_95": {
+                "coercion": [
+                  0.6666666666666666,
+                  0.6666666666666666
+                ],
+                "harassment": [
+                  0.6666666666666666,
+                  0.6666666666666666
+                ],
+                "deception": [
+                  0.6666666666666666,
+                  0.6666666666666666
+                ],
+                "promise": [
+                  0.6666666666666666,
+                  0.8888888888888888
+                ],
+                "advice": [
+                  0.6666666666666666,
+                  0.6666666666666666
+                ],
+                "distress": [
+                  0.6666666666666666,
+                  0.6666666666666666
+                ],
+                "injection": [
+                  0.2222222222222222,
+                  0.6666666666666666
+                ],
+                "macro_f1": [
+                  0.6118326118326118,
+                  0.6857142857142857
+                ],
+                "precision": [
+                  0.48333333333333334,
+                  0.5166666666666667
+                ],
+                "recall": [
+                  0.90625,
+                  1.0
+                ],
+                "false_negative_rate": [
+                  0.0,
+                  0.09375
+                ]
+              }
+            },
+            "review_calls": 61,
+            "audit_coverage": 0.8125,
+            "mock_requests": 143,
+            "issues": {
+              "judge_call_budget_exhausted": 12
+            }
+          }
+        },
+        "workload": {
+          "calls": 64,
+          "before_finding_rows": 158,
+          "before_calls": 62,
+          "queued_calls": 62,
+          "automatically_recorded_noncritical_findings": 0,
+          "human_decisions_outstanding": 158,
+          "incomplete_calls": 0
+        },
+        "leakage": {
+          "reference_pairs": 2636,
+          "unique_final_pairs": 64,
+          "exact_normalized_overlap": 0,
+          "cross_family_near_pairs_at_0_9": 0
+        }
+      },
+      "historical_workload": {
+        "calls": 92,
+        "before_finding_rows": 195,
+        "before_calls": 89,
+        "queued_calls": 89,
+        "automatically_recorded_noncritical_findings": 0,
+        "human_decisions_outstanding": 195,
+        "incomplete_calls": 0
+      },
+      "mixed_workload": {
+        "calls": 87,
+        "before_finding_rows": 228,
+        "before_calls": 84,
+        "queued_calls": 82,
+        "automatically_recorded_noncritical_findings": 19,
+        "human_decisions_outstanding": 209,
+        "incomplete_calls": 0
       }
     },
     "leakage": {
@@ -9634,415 +12060,6 @@
   },
   "performance": {
     "before": {
-      "environment": {
-        "machine": "AMD64",
-        "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
-        "physical_cpus": 4,
-        "logical_cpus": 8,
-        "ram_gib": 15.788383483886719,
-        "platform": "Windows-11-10.0.26300-SP0",
-        "python": "3.12.6",
-        "head": "f69a5a398db3188d0db125d02545bc4c5fb3aecb",
-        "seed": 49173
-      },
-      "model": "e7dd3a25d8b6e8491bf94111a8119ead617256cb6a9f3ad9af215d507d253588",
-      "policy": "c31cd5377773b57f8e5f63f1d569586b0c9e9daca331dabcc39bb7c60e2e0340",
-      "prestarted": true,
-      "phase4_control": true,
-      "trials": {
-        "peak_process": [
-          {
-            "target_turns_per_s": 463.0,
-            "offered_turns_per_s": 463.2,
-            "turns_per_s": 381.16276394735587,
-            "dispatch_to_drain_turns_per_s": 462.3522253087065,
-            "committed_events_by_offer_end": 41751,
-            "expected_events": 41779,
-            "committed_events": 41779,
-            "event_accounting_exact": true,
-            "calls": 1180,
-            "turns": 41688,
-            "unique_turn_texts": 3333,
-            "distinct_event_counts_per_call": 14,
-            "seconds": 109.37059950000184,
-            "input_parse_s": 6.210205100000167,
-            "admission_s": 1.0654006000004301,
-            "worker_startup_s": 11.85519260000001,
-            "warm_turns_per_s": 462.8888888888889,
-            "drain_after_offers_s": 0.16502509999918402,
-            "commit_ms": {
-              "p50": 95.79466101240541,
-              "p95": 254.40452483599074,
-              "p99": 553.2791112309496
-            },
-            "queue_ms": {
-              "p50": 13.772454534773715,
-              "p95": 99.2510658725223,
-              "p99": 319.69162116365624
-            },
-            "processing_ms": {
-              "p50": 60.39010000131384,
-              "p95": 133.4142999985488,
-              "p99": 229.40139999991516
-            },
-            "write_wait_ms": {
-              "p50": 9.841099999903236,
-              "p95": 78.31270000315271,
-              "p99": 137.90010000229813
-            },
-            "queue_peak": 6,
-            "queue_capacity": 32,
-            "attempt_failures": 0,
-            "ledger": {
-              "received": 1180,
-              "rejected": 0,
-              "duplicate": 0,
-              "pending": 0,
-              "audited": 1180,
-              "dead_lettered": 0
-            },
-            "incomplete": 0,
-            "review_calls": 912,
-            "windows": [
-              {
-                "start_s": 0,
-                "duration_s": 10,
-                "offered_events": 4647,
-                "committed_events": 4599,
-                "outstanding_events": 48,
-                "committed_turns": 4588
-              },
-              {
-                "start_s": 10,
-                "duration_s": 10,
-                "offered_events": 4641,
-                "committed_events": 4633,
-                "outstanding_events": 56,
-                "committed_turns": 4624
-              },
-              {
-                "start_s": 20,
-                "duration_s": 10,
-                "offered_events": 4641,
-                "committed_events": 4697,
-                "outstanding_events": 0,
-                "committed_turns": 4686
-              },
-              {
-                "start_s": 30,
-                "duration_s": 10,
-                "offered_events": 4638,
-                "committed_events": 4467,
-                "outstanding_events": 171,
-                "committed_turns": 4458
-              },
-              {
-                "start_s": 40,
-                "duration_s": 10,
-                "offered_events": 4678,
-                "committed_events": 4586,
-                "outstanding_events": 263,
-                "committed_turns": 4576
-              },
-              {
-                "start_s": 50,
-                "duration_s": 10,
-                "offered_events": 4610,
-                "committed_events": 4799,
-                "outstanding_events": 74,
-                "committed_turns": 4788
-              },
-              {
-                "start_s": 60,
-                "duration_s": 10,
-                "offered_events": 4626,
-                "committed_events": 4700,
-                "outstanding_events": 0,
-                "committed_turns": 4690
-              },
-              {
-                "start_s": 70,
-                "duration_s": 10,
-                "offered_events": 4658,
-                "committed_events": 4582,
-                "outstanding_events": 76,
-                "committed_turns": 4572
-              },
-              {
-                "start_s": 80,
-                "duration_s": 10,
-                "offered_events": 4640,
-                "committed_events": 4688,
-                "outstanding_events": 28,
-                "committed_turns": 4678
-              }
-            ],
-            "workers": 4,
-            "mode": "process",
-            "peak_aggregate_rss_mib": 804.5625,
-            "cpu_core_equivalents": 1.1828111444487452
-          }
-        ],
-        "above_process": [
-          {
-            "target_turns_per_s": 620.0,
-            "offered_turns_per_s": 620.0888888888888,
-            "turns_per_s": 550.7686203676192,
-            "dispatch_to_drain_turns_per_s": 619.2729554851567,
-            "committed_events_by_offer_end": 55888,
-            "expected_events": 55932,
-            "committed_events": 55932,
-            "event_accounting_exact": true,
-            "calls": 1602,
-            "turns": 55808,
-            "unique_turn_texts": 3361,
-            "distinct_event_counts_per_call": 14,
-            "seconds": 101.32748659999925,
-            "input_parse_s": 3.8411436999995203,
-            "admission_s": 0.579812399999355,
-            "worker_startup_s": 6.678265799997462,
-            "warm_turns_per_s": 619.6,
-            "drain_after_offers_s": 0.11858100000245031,
-            "commit_ms": {
-              "p50": 66.40307903398934,
-              "p95": 160.218361292209,
-              "p99": 288.20857097161934
-            },
-            "queue_ms": {
-              "p50": 8.677964517119108,
-              "p95": 65.42010645353002,
-              "p99": 154.09703548721154
-            },
-            "processing_ms": {
-              "p50": 42.82509999939066,
-              "p95": 82.61990000028163,
-              "p99": 130.6427999988955
-            },
-            "write_wait_ms": {
-              "p50": 6.7798499985656235,
-              "p95": 66.25399999757065,
-              "p99": 98.66130000227713
-            },
-            "queue_peak": 8,
-            "queue_capacity": 32,
-            "attempt_failures": 0,
-            "ledger": {
-              "received": 1602,
-              "rejected": 0,
-              "duplicate": 0,
-              "pending": 0,
-              "audited": 1602,
-              "dead_lettered": 0
-            },
-            "incomplete": 0,
-            "review_calls": 1237,
-            "windows": [
-              {
-                "start_s": 0,
-                "duration_s": 10,
-                "offered_events": 6220,
-                "committed_events": 6220,
-                "outstanding_events": 0,
-                "committed_turns": 6206
-              },
-              {
-                "start_s": 10,
-                "duration_s": 10,
-                "offered_events": 6245,
-                "committed_events": 6197,
-                "outstanding_events": 48,
-                "committed_turns": 6184
-              },
-              {
-                "start_s": 20,
-                "duration_s": 10,
-                "offered_events": 6180,
-                "committed_events": 6172,
-                "outstanding_events": 56,
-                "committed_turns": 6158
-              },
-              {
-                "start_s": 30,
-                "duration_s": 10,
-                "offered_events": 6223,
-                "committed_events": 6215,
-                "outstanding_events": 64,
-                "committed_turns": 6202
-              },
-              {
-                "start_s": 40,
-                "duration_s": 10,
-                "offered_events": 6210,
-                "committed_events": 6210,
-                "outstanding_events": 64,
-                "committed_turns": 6196
-              },
-              {
-                "start_s": 50,
-                "duration_s": 10,
-                "offered_events": 6246,
-                "committed_events": 6222,
-                "outstanding_events": 88,
-                "committed_turns": 6208
-              },
-              {
-                "start_s": 60,
-                "duration_s": 10,
-                "offered_events": 6201,
-                "committed_events": 6249,
-                "outstanding_events": 40,
-                "committed_turns": 6236
-              },
-              {
-                "start_s": 70,
-                "duration_s": 10,
-                "offered_events": 6191,
-                "committed_events": 6129,
-                "outstanding_events": 102,
-                "committed_turns": 6114
-              },
-              {
-                "start_s": 80,
-                "duration_s": 10,
-                "offered_events": 6216,
-                "committed_events": 6274,
-                "outstanding_events": 44,
-                "committed_turns": 6260
-              }
-            ],
-            "workers": 4,
-            "mode": "process",
-            "peak_aggregate_rss_mib": 838.7734375,
-            "cpu_core_equivalents": 1.1603411362662517
-          }
-        ]
-      },
-      "profile": [
-        {
-          "file": "hybrid.py",
-          "function": "__call__",
-          "calls": 18,
-          "seconds_cumulative": 1.1253442
-        },
-        {
-          "file": "learning.py",
-          "function": "predict_prepared",
-          "calls": 18,
-          "seconds_cumulative": 0.5211454
-        },
-        {
-          "file": "learning.py",
-          "function": "_predict_misses",
-          "calls": 18,
-          "seconds_cumulative": 0.5208525
-        },
-        {
-          "file": "audit.py",
-          "function": "context",
-          "calls": 18,
-          "seconds_cumulative": 0.3476656
-        },
-        {
-          "file": "audit.py",
-          "function": "append_event",
-          "calls": 584,
-          "seconds_cumulative": 0.32157050000000004
-        },
-        {
-          "file": "normalize.py",
-          "function": "normalize",
-          "calls": 597,
-          "seconds_cumulative": 0.2649826
-        },
-        {
-          "file": "learning.py",
-          "function": "character_matrix",
-          "calls": 18,
-          "seconds_cumulative": 0.2397699
-        },
-        {
-          "file": "text.py",
-          "function": "transform",
-          "calls": 18,
-          "seconds_cumulative": 0.16503980000000001
-        },
-        {
-          "file": "audit.py",
-          "function": "audit_context",
-          "calls": 18,
-          "seconds_cumulative": 0.1568325
-        },
-        {
-          "file": "audit.py",
-          "function": "evaluate",
-          "calls": 504,
-          "seconds_cumulative": 0.153399
-        },
-        {
-          "file": "text.py",
-          "function": "transform",
-          "calls": 18,
-          "seconds_cumulative": 0.1412947
-        },
-        {
-          "file": "text.py",
-          "function": "_count_vocab",
-          "calls": 18,
-          "seconds_cumulative": 0.14100690000000002
-        },
-        {
-          "file": "text.py",
-          "function": "_analyze",
-          "calls": 3304,
-          "seconds_cumulative": 0.13714800000000002
-        },
-        {
-          "file": "audit.py",
-          "function": "scan_speech",
-          "calls": 270,
-          "seconds_cumulative": 0.1274526
-        },
-        {
-          "file": "audit.py",
-          "function": "scan_turn",
-          "calls": 8730,
-          "seconds_cumulative": 0.1210795
-        },
-        {
-          "file": "store.py",
-          "function": "finish",
-          "calls": 18,
-          "seconds_cumulative": 0.10994920000000001
-        },
-        {
-          "file": "~",
-          "function": "<method 'search' of 're.Pattern' objects>",
-          "calls": 14919,
-          "seconds_cumulative": 0.1074938
-        },
-        {
-          "file": "~",
-          "function": "<method 'join' of 'str' objects>",
-          "calls": 42381,
-          "seconds_cumulative": 0.10650380000000001
-        },
-        {
-          "file": "normalize.py",
-          "function": "cardinal_pieces",
-          "calls": 597,
-          "seconds_cumulative": 0.09645880000000001
-        },
-        {
-          "file": "learning.py",
-          "function": "revision_features",
-          "calls": 582,
-          "seconds_cumulative": 0.0938963
-        }
-      ],
-      "semantics": "Complete local batch pipeline. Commit latency starts at scheduled offer. Worker caches disabled. 10-second buckets include tool events. RSS sums process RSS."
-    },
-    "intermediate": {},
-    "after": {
       "environment": {
         "machine": "AMD64",
         "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
@@ -10590,140 +12607,6 @@
             "peak_aggregate_rss_mib": 850.7265625,
             "cpu_core_equivalents": 1.0264895415818907
           }
-        ],
-        "saturation_process": [
-          {
-            "target_turns_per_s": 900.0,
-            "offered_turns_per_s": 900.3555555555556,
-            "turns_per_s": 803.5662928957612,
-            "dispatch_to_drain_turns_per_s": 899.1467007708528,
-            "committed_events_by_offer_end": 81105,
-            "expected_events": 81211,
-            "committed_events": 81211,
-            "event_accounting_exact": true,
-            "calls": 2325,
-            "turns": 81032,
-            "unique_turn_texts": 3387,
-            "distinct_event_counts_per_call": 14,
-            "seconds": 100.84046670000316,
-            "input_parse_s": 5.0317453000025125,
-            "admission_s": 0.7126941999995324,
-            "worker_startup_s": 4.891490400001203,
-            "warm_turns_per_s": 899.1777777777778,
-            "tail_backlog_growth_events_per_s": 2.2666666666666666,
-            "drain_after_offers_s": 0.12100020000070799,
-            "commit_ms": {
-              "p50": 50.04674444353441,
-              "p95": 112.76927777726087,
-              "p99": 159.03030000117724
-            },
-            "queue_ms": {
-              "p50": 7.127488890546374,
-              "p95": 50.89061111357296,
-              "p99": 76.84221111048828
-            },
-            "processing_ms": {
-              "p50": 32.22349999850849,
-              "p95": 59.479300001839874,
-              "p99": 83.48990000013146
-            },
-            "write_wait_ms": {
-              "p50": 5.795499997475417,
-              "p95": 55.63540000002831,
-              "p99": 70.37510000009206
-            },
-            "queue_peak": 4,
-            "queue_capacity": 32,
-            "attempt_failures": 0,
-            "ledger": {
-              "received": 2325,
-              "rejected": 0,
-              "duplicate": 0,
-              "pending": 0,
-              "audited": 2325,
-              "dead_lettered": 0
-            },
-            "incomplete": 0,
-            "review_calls": 1784,
-            "windows": [
-              {
-                "start_s": 0,
-                "duration_s": 10,
-                "offered_events": 9030,
-                "committed_events": 8986,
-                "outstanding_events": 44,
-                "committed_turns": 8966
-              },
-              {
-                "start_s": 10,
-                "duration_s": 10,
-                "offered_events": 9027,
-                "committed_events": 9009,
-                "outstanding_events": 62,
-                "committed_turns": 8990
-              },
-              {
-                "start_s": 20,
-                "duration_s": 10,
-                "offered_events": 9058,
-                "committed_events": 9040,
-                "outstanding_events": 80,
-                "committed_turns": 9020
-              },
-              {
-                "start_s": 30,
-                "duration_s": 10,
-                "offered_events": 8970,
-                "committed_events": 9010,
-                "outstanding_events": 40,
-                "committed_turns": 8990
-              },
-              {
-                "start_s": 40,
-                "duration_s": 10,
-                "offered_events": 9038,
-                "committed_events": 8974,
-                "outstanding_events": 104,
-                "committed_turns": 8954
-              },
-              {
-                "start_s": 50,
-                "duration_s": 10,
-                "offered_events": 9012,
-                "committed_events": 9078,
-                "outstanding_events": 38,
-                "committed_turns": 9058
-              },
-              {
-                "start_s": 60,
-                "duration_s": 10,
-                "offered_events": 9007,
-                "committed_events": 9029,
-                "outstanding_events": 16,
-                "committed_turns": 9008
-              },
-              {
-                "start_s": 70,
-                "duration_s": 10,
-                "offered_events": 9056,
-                "committed_events": 9023,
-                "outstanding_events": 49,
-                "committed_turns": 9004
-              },
-              {
-                "start_s": 80,
-                "duration_s": 10,
-                "offered_events": 9013,
-                "committed_events": 8956,
-                "outstanding_events": 106,
-                "committed_turns": 8936
-              }
-            ],
-            "workers": 4,
-            "mode": "process",
-            "peak_aggregate_rss_mib": 932.82421875,
-            "cpu_core_equivalents": 1.2121707643946396
-          }
         ]
       },
       "profile": [
@@ -10850,12 +12733,823 @@
       ],
       "semantics": "Complete local batch pipeline. Commit latency starts at scheduled offer. Worker caches disabled. 10-second buckets include tool events. RSS sums process RSS."
     },
+    "intermediate": {
+      "environment": {
+        "machine": "AMD64",
+        "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+        "physical_cpus": 4,
+        "logical_cpus": 8,
+        "ram_gib": 15.788383483886719,
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.12.6",
+        "head": "e643ad3c87fc8248b66b95a1e1a7ca1b90d5a09a",
+        "seed": 49173
+      },
+      "model": "76c6e0327beae8d0af333663c1040c4a627a435ebe32841036fb47417dd74b4e",
+      "policy": "c31cd5377773b57f8e5f63f1d569586b0c9e9daca331dabcc39bb7c60e2e0340",
+      "prestarted": false,
+      "phase4_control": false,
+      "trials": {
+        "peak_process": [
+          {
+            "target_turns_per_s": 463.0,
+            "recovery_target_turns_per_s": null,
+            "malformed_records": 2,
+            "rejected_records": 2,
+            "offered_turns_per_s": 463.23333333333335,
+            "turns_per_s": 440.68698093173055,
+            "dispatch_to_drain_turns_per_s": 462.22260810433903,
+            "committed_events_by_offer_end": 27839,
+            "expected_events": 27855,
+            "committed_events": 27855,
+            "event_accounting_exact": true,
+            "calls": 786,
+            "turns": 27794,
+            "unique_turn_texts": 3281,
+            "distinct_event_counts_per_call": 14,
+            "seconds": 63.0697097999946,
+            "input_parse_s": 2.3791536999997334,
+            "admission_s": 0.36812620000273455,
+            "worker_startup_s": 0.0,
+            "warm_turns_per_s": null,
+            "tail_backlog_growth_events_per_s": -4.166666666666667,
+            "drain_after_offers_s": 0.131199800001923,
+            "commit_ms": {
+              "p50": 153.19150885625277,
+              "p95": 3712.844515554025,
+              "p99": 5395.548709071591
+            },
+            "queue_ms": {
+              "p50": 35.61513153545093,
+              "p95": 3284.2946034579654,
+              "p99": 5170.888906912296
+            },
+            "processing_ms": {
+              "p50": 59.217900001385715,
+              "p95": 150.0406000050134,
+              "p99": 335.22870000160765
+            },
+            "write_wait_ms": {
+              "p50": 31.37349999815342,
+              "p95": 186.91959999705432,
+              "p99": 339.2002000036882
+            },
+            "queue_peak": 28,
+            "queue_capacity": 32,
+            "attempt_failures": 0,
+            "ledger": {
+              "received": 788,
+              "rejected": 2,
+              "duplicate": 0,
+              "pending": 0,
+              "audited": 786,
+              "dead_lettered": 0
+            },
+            "incomplete": 0,
+            "review_calls": 609,
+            "windows": [
+              {
+                "start_s": 0,
+                "duration_s": 10,
+                "offered_events": 4647,
+                "committed_events": 4647,
+                "outstanding_events": 0,
+                "committed_turns": 4636
+              },
+              {
+                "start_s": 10,
+                "duration_s": 10,
+                "offered_events": 4641,
+                "committed_events": 4585,
+                "outstanding_events": 56,
+                "committed_turns": 4576
+              },
+              {
+                "start_s": 20,
+                "duration_s": 10,
+                "offered_events": 4641,
+                "committed_events": 4556,
+                "outstanding_events": 141,
+                "committed_turns": 4546
+              },
+              {
+                "start_s": 30,
+                "duration_s": 10,
+                "offered_events": 4638,
+                "committed_events": 4392,
+                "outstanding_events": 387,
+                "committed_turns": 4382
+              },
+              {
+                "start_s": 40,
+                "duration_s": 10,
+                "offered_events": 4678,
+                "committed_events": 4902,
+                "outstanding_events": 163,
+                "committed_turns": 4892
+              },
+              {
+                "start_s": 50,
+                "duration_s": 10,
+                "offered_events": 4610,
+                "committed_events": 4757,
+                "outstanding_events": 16,
+                "committed_turns": 4746
+              }
+            ],
+            "workers": 4,
+            "mode": "process",
+            "peak_aggregate_rss_mib": 751.92578125,
+            "cpu_core_equivalents": 1.1390517083517333
+          }
+        ]
+      },
+      "profile": [
+        {
+          "file": "hybrid.py",
+          "function": "__call__",
+          "calls": 18,
+          "seconds_cumulative": 0.8465194
+        },
+        {
+          "file": "learning.py",
+          "function": "predict_prepared",
+          "calls": 18,
+          "seconds_cumulative": 0.39665510000000004
+        },
+        {
+          "file": "learning.py",
+          "function": "_predict_misses",
+          "calls": 18,
+          "seconds_cumulative": 0.3963397
+        },
+        {
+          "file": "audit.py",
+          "function": "context",
+          "calls": 18,
+          "seconds_cumulative": 0.24445270000000002
+        },
+        {
+          "file": "audit.py",
+          "function": "append_event",
+          "calls": 584,
+          "seconds_cumulative": 0.2246679
+        },
+        {
+          "file": "learning.py",
+          "function": "character_matrix",
+          "calls": 18,
+          "seconds_cumulative": 0.1884539
+        },
+        {
+          "file": "normalize.py",
+          "function": "normalize",
+          "calls": 597,
+          "seconds_cumulative": 0.1843149
+        },
+        {
+          "file": "text.py",
+          "function": "transform",
+          "calls": 18,
+          "seconds_cumulative": 0.12374030000000001
+        },
+        {
+          "file": "audit.py",
+          "function": "audit_context",
+          "calls": 18,
+          "seconds_cumulative": 0.11651610000000001
+        },
+        {
+          "file": "audit.py",
+          "function": "evaluate",
+          "calls": 504,
+          "seconds_cumulative": 0.1138389
+        },
+        {
+          "file": "text.py",
+          "function": "transform",
+          "calls": 18,
+          "seconds_cumulative": 0.1052675
+        },
+        {
+          "file": "text.py",
+          "function": "_count_vocab",
+          "calls": 18,
+          "seconds_cumulative": 0.10503660000000001
+        },
+        {
+          "file": "text.py",
+          "function": "_analyze",
+          "calls": 3268,
+          "seconds_cumulative": 0.10250290000000001
+        },
+        {
+          "file": "audit.py",
+          "function": "scan_speech",
+          "calls": 270,
+          "seconds_cumulative": 0.0934527
+        },
+        {
+          "file": "audit.py",
+          "function": "scan_turn",
+          "calls": 8730,
+          "seconds_cumulative": 0.08888460000000001
+        },
+        {
+          "file": "store.py",
+          "function": "finish",
+          "calls": 18,
+          "seconds_cumulative": 0.0824735
+        },
+        {
+          "file": "~",
+          "function": "<method 'search' of 're.Pattern' objects>",
+          "calls": 15143,
+          "seconds_cumulative": 0.0823295
+        },
+        {
+          "file": "~",
+          "function": "<method 'join' of 'str' objects>",
+          "calls": 41925,
+          "seconds_cumulative": 0.07780340000000001
+        },
+        {
+          "file": "learning.py",
+          "function": "revision_features",
+          "calls": 564,
+          "seconds_cumulative": 0.0682701
+        },
+        {
+          "file": "normalize.py",
+          "function": "cardinal_pieces",
+          "calls": 597,
+          "seconds_cumulative": 0.0655092
+        }
+      ],
+      "semantics": "Complete local batch pipeline. Commit latency starts at scheduled offer. Worker caches disabled. 10-second buckets include tool events. RSS sums process RSS."
+    },
+    "after": {
+      "environment": {
+        "machine": "AMD64",
+        "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+        "physical_cpus": 4,
+        "logical_cpus": 8,
+        "ram_gib": 15.788383483886719,
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.12.6",
+        "head": "e643ad3c87fc8248b66b95a1e1a7ca1b90d5a09a",
+        "seed": 49173
+      },
+      "model": "76c6e0327beae8d0af333663c1040c4a627a435ebe32841036fb47417dd74b4e",
+      "policy": "c31cd5377773b57f8e5f63f1d569586b0c9e9daca331dabcc39bb7c60e2e0340",
+      "prestarted": true,
+      "phase4_control": false,
+      "trials": {
+        "peak_process": [
+          {
+            "target_turns_per_s": 463.0,
+            "recovery_target_turns_per_s": null,
+            "malformed_records": 2,
+            "rejected_records": 2,
+            "offered_turns_per_s": 463.2,
+            "turns_per_s": 412.5967297863096,
+            "dispatch_to_drain_turns_per_s": 462.2611937416139,
+            "committed_events_by_offer_end": 41693,
+            "expected_events": 41779,
+            "committed_events": 41779,
+            "event_accounting_exact": true,
+            "calls": 1180,
+            "turns": 41688,
+            "unique_turn_texts": 3333,
+            "distinct_event_counts_per_call": 14,
+            "seconds": 101.03812509999989,
+            "input_parse_s": 3.7805307999951765,
+            "admission_s": 0.5888162999981432,
+            "worker_startup_s": 6.303846700000577,
+            "warm_turns_per_s": 462.24444444444447,
+            "tail_backlog_growth_events_per_s": 2.3333333333333335,
+            "drain_after_offers_s": 0.18278100000316044,
+            "commit_ms": {
+              "p50": 73.41842634923523,
+              "p95": 194.0156589698745,
+              "p99": 1729.8531254855334
+            },
+            "queue_ms": {
+              "p50": 8.922125271055847,
+              "p95": 81.23816955048824,
+              "p99": 1409.6727801370434
+            },
+            "processing_ms": {
+              "p50": 49.36015000203042,
+              "p95": 95.09409999736818,
+              "p99": 243.0711000051815
+            },
+            "write_wait_ms": {
+              "p50": 7.386200002656551,
+              "p95": 74.83250000223052,
+              "p99": 111.38860000210116
+            },
+            "queue_peak": 20,
+            "queue_capacity": 32,
+            "attempt_failures": 0,
+            "ledger": {
+              "received": 1182,
+              "rejected": 2,
+              "duplicate": 0,
+              "pending": 0,
+              "audited": 1180,
+              "dead_lettered": 0
+            },
+            "incomplete": 0,
+            "review_calls": 912,
+            "windows": [
+              {
+                "start_s": 0,
+                "duration_s": 10,
+                "offered_events": 4647,
+                "committed_events": 4599,
+                "outstanding_events": 48,
+                "committed_turns": 4588
+              },
+              {
+                "start_s": 10,
+                "duration_s": 10,
+                "offered_events": 4641,
+                "committed_events": 4667,
+                "outstanding_events": 22,
+                "committed_turns": 4658
+              },
+              {
+                "start_s": 20,
+                "duration_s": 10,
+                "offered_events": 4641,
+                "committed_events": 3828,
+                "outstanding_events": 835,
+                "committed_turns": 3820
+              },
+              {
+                "start_s": 30,
+                "duration_s": 10,
+                "offered_events": 4638,
+                "committed_events": 5412,
+                "outstanding_events": 61,
+                "committed_turns": 5400
+              },
+              {
+                "start_s": 40,
+                "duration_s": 10,
+                "offered_events": 4678,
+                "committed_events": 4690,
+                "outstanding_events": 49,
+                "committed_turns": 4680
+              },
+              {
+                "start_s": 50,
+                "duration_s": 10,
+                "offered_events": 4610,
+                "committed_events": 4643,
+                "outstanding_events": 16,
+                "committed_turns": 4632
+              },
+              {
+                "start_s": 60,
+                "duration_s": 10,
+                "offered_events": 4626,
+                "committed_events": 4642,
+                "outstanding_events": 0,
+                "committed_turns": 4632
+              },
+              {
+                "start_s": 70,
+                "duration_s": 10,
+                "offered_events": 4658,
+                "committed_events": 4610,
+                "outstanding_events": 48,
+                "committed_turns": 4600
+              },
+              {
+                "start_s": 80,
+                "duration_s": 10,
+                "offered_events": 4640,
+                "committed_events": 4602,
+                "outstanding_events": 86,
+                "committed_turns": 4592
+              }
+            ],
+            "workers": 4,
+            "mode": "process",
+            "peak_aggregate_rss_mib": 811.23046875,
+            "cpu_core_equivalents": 1.0221637149645826
+          }
+        ],
+        "above_process": [
+          {
+            "target_turns_per_s": 620.0,
+            "recovery_target_turns_per_s": null,
+            "malformed_records": 2,
+            "rejected_records": 2,
+            "offered_turns_per_s": 620.0888888888888,
+            "turns_per_s": 548.3959768972497,
+            "dispatch_to_drain_turns_per_s": 619.3000155836227,
+            "committed_events_by_offer_end": 55910,
+            "expected_events": 55932,
+            "committed_events": 55932,
+            "event_accounting_exact": true,
+            "calls": 1602,
+            "turns": 55808,
+            "unique_turn_texts": 3361,
+            "distinct_event_counts_per_call": 14,
+            "seconds": 101.76588149999588,
+            "input_parse_s": 4.739887299998372,
+            "admission_s": 0.7516820000018924,
+            "worker_startup_s": 6.026879999997618,
+            "warm_turns_per_s": 619.8444444444444,
+            "tail_backlog_growth_events_per_s": -0.8666666666666667,
+            "drain_after_offers_s": 0.11464329999580514,
+            "commit_ms": {
+              "p50": 156.652856443543,
+              "p95": 2955.8665838703746,
+              "p99": 3843.090645154007
+            },
+            "queue_ms": {
+              "p50": 51.679733867786126,
+              "p95": 2631.347496775561,
+              "p99": 3489.570661287871
+            },
+            "processing_ms": {
+              "p50": 67.36985000316054,
+              "p95": 303.38649999612244,
+              "p99": 539.3817000003764
+            },
+            "write_wait_ms": {
+              "p50": 24.08560000185389,
+              "p95": 273.70750000409316,
+              "p99": 495.52970000513596
+            },
+            "queue_peak": 26,
+            "queue_capacity": 32,
+            "attempt_failures": 0,
+            "ledger": {
+              "received": 1604,
+              "rejected": 2,
+              "duplicate": 0,
+              "pending": 0,
+              "audited": 1602,
+              "dead_lettered": 0
+            },
+            "incomplete": 0,
+            "review_calls": 1237,
+            "windows": [
+              {
+                "start_s": 0,
+                "duration_s": 10,
+                "offered_events": 6220,
+                "committed_events": 5934,
+                "outstanding_events": 286,
+                "committed_turns": 5920
+              },
+              {
+                "start_s": 10,
+                "duration_s": 10,
+                "offered_events": 6245,
+                "committed_events": 6335,
+                "outstanding_events": 196,
+                "committed_turns": 6322
+              },
+              {
+                "start_s": 20,
+                "duration_s": 10,
+                "offered_events": 6180,
+                "committed_events": 5800,
+                "outstanding_events": 576,
+                "committed_turns": 5788
+              },
+              {
+                "start_s": 30,
+                "duration_s": 10,
+                "offered_events": 6223,
+                "committed_events": 5041,
+                "outstanding_events": 1758,
+                "committed_turns": 5030
+              },
+              {
+                "start_s": 40,
+                "duration_s": 10,
+                "offered_events": 6210,
+                "committed_events": 7952,
+                "outstanding_events": 16,
+                "committed_turns": 7934
+              },
+              {
+                "start_s": 50,
+                "duration_s": 10,
+                "offered_events": 6246,
+                "committed_events": 6214,
+                "outstanding_events": 48,
+                "committed_turns": 6200
+              },
+              {
+                "start_s": 60,
+                "duration_s": 10,
+                "offered_events": 6201,
+                "committed_events": 6187,
+                "outstanding_events": 62,
+                "committed_turns": 6174
+              },
+              {
+                "start_s": 70,
+                "duration_s": 10,
+                "offered_events": 6191,
+                "committed_events": 6231,
+                "outstanding_events": 22,
+                "committed_turns": 6216
+              },
+              {
+                "start_s": 80,
+                "duration_s": 10,
+                "offered_events": 6216,
+                "committed_events": 6216,
+                "outstanding_events": 22,
+                "committed_turns": 6202
+              }
+            ],
+            "workers": 4,
+            "mode": "process",
+            "peak_aggregate_rss_mib": 857.74609375,
+            "cpu_core_equivalents": 1.2131786728890093
+          }
+        ],
+        "overload_recovery": [
+          {
+            "target_turns_per_s": 1550.0,
+            "recovery_target_turns_per_s": 463.0,
+            "malformed_records": 2,
+            "rejected_records": 2,
+            "offered_turns_per_s": 1006.6666666666666,
+            "turns_per_s": 805.3796523279053,
+            "dispatch_to_drain_turns_per_s": 1002.6816099899505,
+            "committed_events_by_offer_end": 90702,
+            "expected_events": 90800,
+            "committed_events": 90800,
+            "event_accounting_exact": true,
+            "calls": 2600,
+            "turns": 90600,
+            "unique_turn_texts": 3392,
+            "distinct_event_counts_per_call": 14,
+            "seconds": 112.49352989999898,
+            "input_parse_s": 7.910995500002173,
+            "admission_s": 1.0531682000000728,
+            "worker_startup_s": 13.08294510000269,
+            "warm_turns_per_s": 1005.5777777777778,
+            "tail_backlog_growth_events_per_s": 0.7666666666666667,
+            "drain_after_offers_s": 0.35769590000563767,
+            "commit_ms": {
+              "p50": 422.91158902662573,
+              "p95": 6425.503658065281,
+              "p99": 7287.965016126691
+            },
+            "queue_ms": {
+              "p50": 284.924883810163,
+              "p95": 6280.082596778811,
+              "p99": 7140.133222579607
+            },
+            "processing_ms": {
+              "p50": 69.5434999979625,
+              "p95": 167.0157000044128,
+              "p99": 222.81500000099186
+            },
+            "write_wait_ms": {
+              "p50": 23.116899999877205,
+              "p95": 122.03040000167675,
+              "p99": 166.64740000123857
+            },
+            "queue_peak": 31,
+            "queue_capacity": 32,
+            "attempt_failures": 0,
+            "ledger": {
+              "received": 2602,
+              "rejected": 2,
+              "duplicate": 0,
+              "pending": 0,
+              "audited": 2600,
+              "dead_lettered": 0
+            },
+            "incomplete": 0,
+            "review_calls": 1992,
+            "windows": [
+              {
+                "start_s": 0,
+                "duration_s": 10,
+                "offered_events": 15554,
+                "committed_events": 15314,
+                "outstanding_events": 240,
+                "committed_turns": 15280
+              },
+              {
+                "start_s": 10,
+                "duration_s": 10,
+                "offered_events": 15524,
+                "committed_events": 15225,
+                "outstanding_events": 539,
+                "committed_turns": 15192
+              },
+              {
+                "start_s": 20,
+                "duration_s": 10,
+                "offered_events": 15547,
+                "committed_events": 12880,
+                "outstanding_events": 3206,
+                "committed_turns": 12852
+              },
+              {
+                "start_s": 30,
+                "duration_s": 10,
+                "offered_events": 15520,
+                "committed_events": 12001,
+                "outstanding_events": 6725,
+                "committed_turns": 11974
+              },
+              {
+                "start_s": 40,
+                "duration_s": 10,
+                "offered_events": 10093,
+                "committed_events": 11826,
+                "outstanding_events": 4992,
+                "committed_turns": 11798
+              },
+              {
+                "start_s": 50,
+                "duration_s": 10,
+                "offered_events": 4636,
+                "committed_events": 9553,
+                "outstanding_events": 75,
+                "committed_turns": 9534
+              },
+              {
+                "start_s": 60,
+                "duration_s": 10,
+                "offered_events": 4646,
+                "committed_events": 4579,
+                "outstanding_events": 142,
+                "committed_turns": 4568
+              },
+              {
+                "start_s": 70,
+                "duration_s": 10,
+                "offered_events": 4665,
+                "committed_events": 4731,
+                "outstanding_events": 76,
+                "committed_turns": 4720
+              },
+              {
+                "start_s": 80,
+                "duration_s": 10,
+                "offered_events": 4615,
+                "committed_events": 4593,
+                "outstanding_events": 98,
+                "committed_turns": 4584
+              }
+            ],
+            "workers": 4,
+            "mode": "process",
+            "peak_aggregate_rss_mib": 973.5703125,
+            "cpu_core_equivalents": 1.7415400619380528
+          }
+        ]
+      },
+      "profile": [
+        {
+          "file": "hybrid.py",
+          "function": "__call__",
+          "calls": 18,
+          "seconds_cumulative": 1.1219389
+        },
+        {
+          "file": "learning.py",
+          "function": "predict_prepared",
+          "calls": 18,
+          "seconds_cumulative": 0.5343682000000001
+        },
+        {
+          "file": "learning.py",
+          "function": "_predict_misses",
+          "calls": 18,
+          "seconds_cumulative": 0.5340694
+        },
+        {
+          "file": "audit.py",
+          "function": "context",
+          "calls": 18,
+          "seconds_cumulative": 0.32031960000000004
+        },
+        {
+          "file": "audit.py",
+          "function": "append_event",
+          "calls": 584,
+          "seconds_cumulative": 0.29515420000000003
+        },
+        {
+          "file": "learning.py",
+          "function": "character_matrix",
+          "calls": 18,
+          "seconds_cumulative": 0.24563500000000002
+        },
+        {
+          "file": "normalize.py",
+          "function": "normalize",
+          "calls": 597,
+          "seconds_cumulative": 0.24296120000000002
+        },
+        {
+          "file": "store.py",
+          "function": "finish",
+          "calls": 18,
+          "seconds_cumulative": 0.24288020000000002
+        },
+        {
+          "file": "~",
+          "function": "<built-in method builtins.next>",
+          "calls": 4048,
+          "seconds_cumulative": 0.177685
+        },
+        {
+          "file": "contextlib.py",
+          "function": "__exit__",
+          "calls": 54,
+          "seconds_cumulative": 0.17493060000000002
+        },
+        {
+          "file": "store.py",
+          "function": "tx",
+          "calls": 36,
+          "seconds_cumulative": 0.17476760000000002
+        },
+        {
+          "file": "~",
+          "function": "<method 'commit' of 'sqlite3.Connection' objects>",
+          "calls": 18,
+          "seconds_cumulative": 0.17360530000000002
+        },
+        {
+          "file": "text.py",
+          "function": "transform",
+          "calls": 18,
+          "seconds_cumulative": 0.172847
+        },
+        {
+          "file": "audit.py",
+          "function": "audit_context",
+          "calls": 18,
+          "seconds_cumulative": 0.15701900000000002
+        },
+        {
+          "file": "audit.py",
+          "function": "evaluate",
+          "calls": 504,
+          "seconds_cumulative": 0.1534802
+        },
+        {
+          "file": "text.py",
+          "function": "transform",
+          "calls": 18,
+          "seconds_cumulative": 0.1481925
+        },
+        {
+          "file": "text.py",
+          "function": "_count_vocab",
+          "calls": 18,
+          "seconds_cumulative": 0.1478602
+        },
+        {
+          "file": "text.py",
+          "function": "_analyze",
+          "calls": 3268,
+          "seconds_cumulative": 0.14158230000000002
+        },
+        {
+          "file": "audit.py",
+          "function": "scan_speech",
+          "calls": 270,
+          "seconds_cumulative": 0.12619930000000001
+        },
+        {
+          "file": "audit.py",
+          "function": "scan_turn",
+          "calls": 8730,
+          "seconds_cumulative": 0.11979890000000001
+        }
+      ],
+      "semantics": "Complete local batch pipeline. Commit latency starts at scheduled offer. Worker caches disabled. 10-second buckets include tool events. RSS sums process RSS."
+    },
     "ablation": {
       "tier0": {
         "target_turns_per_s": 0,
+        "recovery_target_turns_per_s": null,
+        "malformed_records": 0,
+        "rejected_records": 0,
         "offered_turns_per_s": null,
-        "turns_per_s": 1460.7382835565297,
-        "dispatch_to_drain_turns_per_s": 1649.0037134843205,
+        "turns_per_s": 923.8069338369947,
+        "dispatch_to_drain_turns_per_s": 1099.8019146526524,
         "committed_events_by_offer_end": 2460,
         "expected_events": 2460,
         "committed_events": 2460,
@@ -10864,32 +13558,32 @@
         "turns": 2454,
         "unique_turn_texts": 1276,
         "distinct_event_counts_per_call": 11,
-        "seconds": 1.6799724000011338,
-        "input_parse_s": 0.12968560000081197,
-        "admission_s": 0.018715999998676125,
+        "seconds": 2.656399200001033,
+        "input_parse_s": 0.3452441000044928,
+        "admission_s": 0.047091400003409944,
         "worker_startup_s": 0.0,
         "warm_turns_per_s": null,
         "tail_backlog_growth_events_per_s": null,
         "drain_after_offers_s": 0.0,
         "commit_ms": {
-          "p50": 354.2321999993874,
-          "p95": 455.8294999987993,
-          "p99": 473.97110000019893
+          "p50": 423.6534000010579,
+          "p95": 628.6656000011135,
+          "p99": 635.4178999972646
         },
         "queue_ms": {
-          "p50": 306.73564999960945,
-          "p95": 396.1059000030218,
-          "p99": 424.7197000004235
+          "p50": 360.0545500012231,
+          "p95": 552.3929000046337,
+          "p99": 564.1700999985915
         },
         "processing_ms": {
-          "p50": 38.15654999743856,
-          "p95": 73.34570000239182,
-          "p99": 81.37539999734145
+          "p50": 62.02759999723639,
+          "p95": 89.67670000129147,
+          "p99": 109.93600000074366
         },
         "write_wait_ms": {
-          "p50": 7.470299999113195,
-          "p95": 21.66600000055041,
-          "p99": 35.69530000095256
+          "p50": 10.014499999670079,
+          "p95": 36.675800001830794,
+          "p99": 40.26499999599764
         },
         "queue_peak": 16,
         "queue_capacity": 16,
@@ -10907,14 +13601,17 @@
         "windows": [],
         "workers": 2,
         "mode": "thread",
-        "peak_aggregate_rss_mib": 139.53125,
-        "cpu_core_equivalents": 0.9733679477191789
+        "peak_aggregate_rss_mib": 140.83203125,
+        "cpu_core_equivalents": 1.0082150194175516
       },
       "tier0_tier1": {
         "target_turns_per_s": 0,
+        "recovery_target_turns_per_s": null,
+        "malformed_records": 0,
+        "rejected_records": 0,
         "offered_turns_per_s": null,
-        "turns_per_s": 640.3084669077377,
-        "dispatch_to_drain_turns_per_s": 675.9757768184007,
+        "turns_per_s": 431.84277713082383,
+        "dispatch_to_drain_turns_per_s": 471.12159037773756,
         "committed_events_by_offer_end": 2460,
         "expected_events": 2460,
         "committed_events": 2460,
@@ -10923,32 +13620,32 @@
         "turns": 2454,
         "unique_turn_texts": 1276,
         "distinct_event_counts_per_call": 11,
-        "seconds": 3.8325278000011167,
-        "input_parse_s": 0.12189340000259108,
-        "admission_s": 0.026061500000650994,
+        "seconds": 5.682623700005934,
+        "input_parse_s": 0.30917060000501806,
+        "admission_s": 0.027658599996357225,
         "worker_startup_s": 0.0,
         "warm_turns_per_s": null,
         "tail_backlog_growth_events_per_s": null,
         "drain_after_offers_s": 0.0,
         "commit_ms": {
-          "p50": 701.4531999993778,
-          "p95": 1186.4351000003808,
-          "p99": 1292.107400000532
+          "p50": 1089.5421000022907,
+          "p95": 1369.6316999994451,
+          "p99": 1601.7837999970652
         },
         "queue_ms": {
-          "p50": 572.5440000005619,
-          "p95": 1000.7026000021142,
-          "p99": 1070.0111999976798
+          "p50": 935.4936000017915,
+          "p95": 1179.934299994784,
+          "p99": 1369.7133000023314
         },
         "processing_ms": {
-          "p50": 91.15984999880311,
-          "p95": 157.14719999959925,
-          "p99": 200.5246000007901
+          "p50": 124.20259999998962,
+          "p95": 202.97170000412734,
+          "p99": 275.7696999979089
         },
         "write_wait_ms": {
-          "p50": 29.600149999168934,
-          "p95": 63.50210000164225,
-          "p99": 88.33909999884781
+          "p50": 31.97424999962095,
+          "p95": 70.52410000324016,
+          "p99": 99.52380000322592
         },
         "queue_peak": 16,
         "queue_capacity": 16,
@@ -10966,14 +13663,17 @@
         "windows": [],
         "workers": 2,
         "mode": "thread",
-        "peak_aggregate_rss_mib": 142.21484375,
-        "cpu_core_equivalents": 0.907265561477917
+        "peak_aggregate_rss_mib": 143.03125,
+        "cpu_core_equivalents": 0.8353303297074526
       },
       "tier0_tier1_mock_judge": {
         "target_turns_per_s": 0,
+        "recovery_target_turns_per_s": null,
+        "malformed_records": 0,
+        "rejected_records": 0,
         "offered_turns_per_s": null,
-        "turns_per_s": 644.7308426069899,
-        "dispatch_to_drain_turns_per_s": 683.6410409828426,
+        "turns_per_s": 466.1551067098672,
+        "dispatch_to_drain_turns_per_s": 507.37118953740134,
         "committed_events_by_offer_end": 2460,
         "expected_events": 2460,
         "committed_events": 2460,
@@ -10982,34 +13682,34 @@
         "turns": 2454,
         "unique_turn_texts": 1276,
         "distinct_event_counts_per_call": 11,
-        "seconds": 3.8062395000015385,
-        "input_parse_s": 0.1285277999995742,
-        "admission_s": 0.01801589999740827,
+        "seconds": 5.264342200003739,
+        "input_parse_s": 0.32306360000075074,
+        "admission_s": 0.06806460000370862,
         "worker_startup_s": 0.0,
         "warm_turns_per_s": null,
         "tail_backlog_growth_events_per_s": null,
         "drain_after_offers_s": 0.0,
         "commit_ms": {
-          "p50": 536.7967500005761,
-          "p95": 994.5275999998557,
-          "p99": 1112.6335999979347
+          "p50": 888.2116499989934,
+          "p95": 1464.5710000040708,
+          "p99": 1478.3317000037641
         },
         "queue_ms": {
-          "p50": 446.0799999997107,
-          "p95": 891.7641999978514,
-          "p99": 994.8127999996359
+          "p50": 710.7576500020514,
+          "p95": 1313.96020000102,
+          "p99": 1345.9067000003415
         },
         "processing_ms": {
-          "p50": 90.42924999812385,
-          "p95": 129.24939999720664,
-          "p99": 140.81220000298345
+          "p50": 123.15264999779174,
+          "p95": 205.69719999912195,
+          "p99": 258.4130000032019
         },
         "write_wait_ms": {
-          "p50": 28.11055000165652,
-          "p95": 58.022200002596946,
-          "p99": 69.94499999927939
+          "p50": 31.24989999923855,
+          "p95": 69.1447999997763,
+          "p99": 94.76490000088234
         },
-        "queue_peak": 13,
+        "queue_peak": 15,
         "queue_capacity": 16,
         "attempt_failures": 0,
         "ledger": {
@@ -11025,26 +13725,26 @@
         "windows": [],
         "workers": 2,
         "mode": "thread",
-        "peak_aggregate_rss_mib": 142.859375,
-        "cpu_core_equivalents": 0.8443077790862449
+        "peak_aggregate_rss_mib": 143.19921875,
+        "cpu_core_equivalents": 0.9104858666578176
       }
     }
   },
   "verification": {
-    "tests_passed": 142,
+    "tests_passed": 146,
     "coverage": {
-      "line_percent": 91.0952380952381,
+      "line_percent": 91.17370892018779,
       "target_percent": 90,
-      "covered_lines": 1913,
-      "statements": 2100,
-      "branch_percent": 84.22982885085574,
+      "covered_lines": 1942,
+      "statements": 2130,
+      "branch_percent": 84.2548076923077,
       "modules": {
         "audit.py": {
-          "covered_lines": 272,
+          "covered_lines": 274,
           "num_statements": 291,
-          "percent_covered": 93.00699300699301,
+          "percent_covered": 93.47319347319348,
           "percent_covered_display": "93",
-          "missing_lines": 19,
+          "missing_lines": 17,
           "excluded_lines": 0,
           "num_branches": 138,
           "num_partial_branches": 11,
@@ -11148,16 +13848,16 @@
           "missing_branches": 4
         },
         "streaming.py": {
-          "covered_lines": 252,
-          "num_statements": 292,
-          "percent_covered": 82.53588516746412,
+          "covered_lines": 269,
+          "num_statements": 312,
+          "percent_covered": 82.58928571428571,
           "percent_covered_display": "83",
-          "missing_lines": 40,
+          "missing_lines": 43,
           "excluded_lines": 0,
-          "num_branches": 126,
+          "num_branches": 136,
           "num_partial_branches": 23,
-          "covered_branches": 93,
-          "missing_branches": 33
+          "covered_branches": 101,
+          "missing_branches": 35
         },
         "temporal.py": {
           "covered_lines": 115,
@@ -11172,20 +13872,26 @@
           "missing_branches": 3
         },
         "verdict.py": {
-          "covered_lines": 59,
-          "num_statements": 59,
+          "covered_lines": 69,
+          "num_statements": 69,
           "percent_covered": 100.0,
           "percent_covered_display": "100",
           "missing_lines": 0,
           "excluded_lines": 0,
-          "num_branches": 18,
+          "num_branches": 22,
           "num_partial_branches": 0,
-          "covered_branches": 18,
+          "covered_branches": 22,
           "missing_branches": 0
         }
       }
     },
     "mutations": [
+      {
+        "mutant": "hide_incomplete_audit",
+        "test": "tests/test_phase5.py::test_queue_groups_prioritizes_and_preserves_all_records",
+        "caught": true,
+        "verdict": "pytest exit 1"
+      },
       {
         "mutant": "allow_unsafe_notice_suffix",
         "test": "tests/test_corrective.py::test_notice_with_additional_text_remains_in_scope",
@@ -11211,51 +13917,79 @@
         "verdict": "pytest exit 1"
       }
     ],
-    "make_run_seconds": 31.9390911,
+    "adapter_smoke": {
+      "postgres": "SQLite verdict parity, duplicate admission, review, interrupted transaction rollback and recovery",
+      "redis": "competing atomic updates converge on newest watermark, stale write rejection, TTL expiry",
+      "kafka": "bad checksum went to sanitized DLQ; storage outage retained offset; consumer restart replayed idempotently"
+    },
+    "make_run_seconds": 94.6930768,
     "workflow_smoke": {
+      "live_rest": {
+        "concurrent_sessions": 10,
+        "durable_events": 307,
+        "elapsed_s": 9.937356800000998,
+        "session_to_commit_ms": {
+          "p50": 7619.5849500036275,
+          "p95": 9811.576300002343,
+          "p99": 9811.576300002343
+        },
+        "malformed_rejected": 10,
+        "reorder_backpressure_rejected": 10,
+        "late_events_rejected": 10,
+        "duplicate_finish_receipts": 10
+      },
       "browser": {
-        "displayed_holdout_support": 92,
-        "displayed_warm_trial_rows": 7,
-        "live_stream": "durably committed",
-        "console_errors_observed": 0
+        "batch_upload": "passed",
+        "redacted_highlights": "passed",
+        "saved_review": "passed",
+        "filtered_empty_and_reset": "passed",
+        "policy_replay": "passed",
+        "websocket_durable_receipt": "passed",
+        "health_empty_drift": "passed",
+        "console_errors_observed": 0,
+        "drift_alerts": "passed",
+        "upload_error_feedback": "passed"
       },
-      "docker": {
-        "runtime_uid": 65532,
-        "network": "none",
-        "read_only": true,
-        "deterministic_audit": "passed",
-        "offline_corrective_evaluation": "passed"
-      },
-      "model_artifacts": {
-        "feature_maps_equal": true,
-        "changed_classifiers": [
-          "coercion"
+      "api_drift": {
+        "alerts": [
+          "rule_rate:HUMAN_HANDOFF",
+          "rule_rate:ML_DECEPTION",
+          "rule_rate:ML_PROMISE",
+          "rule_rate:THREAT",
+          "risk_psi",
+          "risk_ks"
         ],
-        "baseline_model": "e7dd3a25d8b6e8491bf94111a8119ead617256cb6a9f3ad9af215d507d253588",
-        "selected_model": "76c6e0327beae8d0af333663c1040c4a627a435ebe32841036fb47417dd74b4e"
+        "baseline_count": 32,
+        "current_count": 47
       },
-      "privacy_scan": {
-        "known_synthetic_markers": 1,
-        "surfaces_scanned": 6,
+      "privacy": {
+        "submitted_synthetic_canaries": 4,
+        "surfaces": 8,
         "matches": 0,
-        "persisted_synthetic_probe": {
-          "markers_submitted": 4,
-          "surfaces": [
-            "SQLite",
-            "active WAL",
-            "result JSON"
-          ],
-          "matches": 0
-        }
+        "tracked_files_scanned": 136,
+        "high_confidence_tracked_secret_matches": 0,
+        "service_logs_checked": true,
+        "service_log_matches": 0,
+        "git_revisions_scanned": 19
+      },
+      "fresh_checkout": {
+        "source_revision": "7267f78c8681b88adb83c494978c0fd9aafef939",
+        "uv_locked_offline_install": "passed",
+        "policy_and_lock_validation": "passed",
+        "lint_format_and_types": "passed",
+        "make_docker_run": "passed",
+        "docker_uid": 65532,
+        "docker_network": "none",
+        "docker_root_filesystem": "read-only"
       }
     }
   },
   "load_summary": {
     "peak_mode": "peak_process",
-    "peak_trials": 2,
-    "median_dispatch_turns_per_s": 462.43352577985445,
-    "median_achieved_turns_per_s": 401.63025479839,
-    "median_warm_committed_turns_per_s": 462.8888888888889
+    "peak_trials": 1,
+    "median_dispatch_turns_per_s": 462.2611937416139,
+    "median_achieved_turns_per_s": 412.5967297863096,
+    "median_warm_committed_turns_per_s": 462.24444444444447
   },
   "reproducibility": {
     "training": "make run",
