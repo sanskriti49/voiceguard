@@ -1,91 +1,165 @@
 <!doctype html>
 <html lang="en" data-theme="light" data-theme-pref="system">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <title>VoiceGuard — Audit Ledger</title>
-  <link rel="preload" as="font" type="font/woff2" href="/static/fonts/ibm-plex-sans-latin-400-normal.woff2" crossorigin>
-  <link rel="preload" as="font" type="font/woff2" href="/static/fonts/source-serif-4-latin-600-normal.woff2" crossorigin>
-  <script src="/assets/theme.js"></script>
-  <link href="/assets/tokens.css" rel="stylesheet">
-  <link href="/assets/styles.css" rel="stylesheet">
-  <script src="/assets/icons.js" defer></script>
-  <script src="/assets/app.js" defer></script>
-</head>
-<body>
-  <a class="skip" href="#workspace">Skip to workspace</a>
-  <div class="shell">
-    <aside class="rail">
-      <div class="brand">
-        <strong class="brand-name">VoiceGuard</strong>
-        <span class="brand-sub">AUDIT LEDGER</span>
-      </div>
-      <nav aria-label="Workspace">
-        <button type="button" data-view="home" aria-current="page" class="nav-locked">Home</button>
-        <button type="button" data-view="overview" class="nav-locked">Overview</button>
-        <button type="button" data-view="audit" class="nav-locked">Run an audit</button>
-        <button type="button" data-view="violations" class="nav-locked">Violations</button>
-        <button type="button" data-view="reviews" class="nav-locked">Review queue</button>
-        <button type="button" data-view="operations" class="nav-locked">Accuracy &amp; health</button>
-      </nav>
-      <div class="rail-footer">
-        <div class="rail-status">
-          <span class="rail-meta-label">SESSION</span>
-          <span class="connection" id="connection">Locked</span>
-        </div>
-        <button id="lock" type="button" class="btn-secondary rail-lock" hidden>Lock console</button>
-      </div>
-    </aside>
-    <div class="stage">
-      <header class="mast">
-        <div class="mast-inner">
-          <div class="mast-left">
-            <a href="#home" id="mast-home" class="mast-home">Home</a>
-            <span class="mast-sep" aria-hidden="true">/</span>
-            <span class="mast-title">Compliance control ledger</span>
-          </div>
-          <div class="mast-controls">
-            <span id="policy-chip" class="policy-chip" hidden></span>
-            <div class="theme-switch" role="group" aria-label="Theme">
-              <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
-              <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
-              <button type="button" data-theme-choice="system" aria-pressed="true">System</button>
-            </div>
-          </div>
-        </div>
-      </header>
-      <main id="workspace" tabindex="-1">
-        <section class="panel login" id="login">
-          <div class="login-grid">
-            <div class="login-main">
-              <span class="step-badge">SESSION GATE</span>
-              <h1>Authorize session</h1>
-              <p class="muted">Enter an operator or reviewer API key to audit call transcripts, inspect redacted evidence spans, and record review decisions.</p>
-              <form id="login-form">
-                <label for="key">API key</label>
-                <input id="key" type="password" placeholder="Enter API key or load local demo key" autocomplete="off" required>
-                <div class="actions">
-                  <button class="btn-primary" type="submit">Unlock console</button>
-                  <button id="demo-key" class="btn-secondary" type="button">Use local demo key</button>
-                </div>
-              </form>
-            </div>
-            <aside class="login-aside" aria-label="Ledger posture">
-              <h2 class="login-aside-title">Ledger posture</h2>
-              <div class="compact">
-                <div class="compact-row"><span>Engine</span><strong>Tier 0 + Tier 1</strong></div>
-                <div class="compact-row"><span>Storage</span><strong>Redacted SQLite WAL</strong></div>
-                <div class="compact-row"><span>Failure mode</span><strong>Fail-closed UNAUDITED</strong></div>
-                <div class="compact-row"><span>Demo key</span><strong>voiceguard-local-demo</strong></div>
-              </div>
-            </aside>
-          </div>
-        </section>
-        <p id="feedback" class="feedback" role="status" hidden></p>
-        <section id="view" aria-live="polite"></section>
-      </main>
-    </div>
-  </div>
-</body>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<meta name="color-scheme" content="light dark" />
+		<title>VoiceGuard — AI call compliance</title>
+		<link
+			rel="preload"
+			as="font"
+			type="font/woff2"
+			href="/static/fonts/ibm-plex-sans-latin-400-normal.woff2"
+			crossorigin
+		/>
+		<link
+			rel="preload"
+			as="font"
+			type="font/woff2"
+			href="/static/fonts/source-serif-4-latin-600-normal.woff2"
+			crossorigin
+		/>
+		<script src="/assets/theme.js"></script>
+		<link href="/assets/tokens.css" rel="stylesheet" />
+		<link href="/assets/styles.css" rel="stylesheet" />
+		<script src="/assets/icons.js" defer></script>
+		<script src="/assets/app.js" defer></script>
+	</head>
+	<body>
+		<a class="skip" href="#workspace">Skip to workspace</a>
+		<div class="shell">
+			<aside class="rail">
+				<div class="brand">
+					<strong class="brand-name">VoiceGuard</strong>
+					<span class="brand-sub">Call compliance</span>
+				</div>
+				<nav aria-label="Workspace">
+					<button
+						type="button"
+						data-view="home"
+						aria-current="page"
+						class="nav-locked"
+					>
+						Home
+					</button>
+					<button type="button" data-view="overview" class="nav-locked">
+						Overview
+					</button>
+					<button type="button" data-view="audit" class="nav-locked">
+						Run an audit
+					</button>
+					<button type="button" data-view="violations" class="nav-locked">
+						Violations
+					</button>
+					<button type="button" data-view="reviews" class="nav-locked">
+						Review queue
+					</button>
+					<button type="button" data-view="operations" class="nav-locked">
+						Accuracy &amp; health
+					</button>
+				</nav>
+				<div class="rail-footer">
+					<div class="rail-status">
+						<span class="rail-meta-label">SESSION</span>
+						<span class="connection" id="connection">Signed out</span>
+					</div>
+					<button
+						id="lock"
+						type="button"
+						class="btn-secondary rail-lock"
+						hidden
+					>
+						Sign out
+					</button>
+				</div>
+			</aside>
+			<div class="stage">
+				<header class="mast">
+					<div class="mast-inner">
+						<div class="mast-left">
+							<a href="#home" id="mast-home" class="mast-home">Home</a>
+							<span class="mast-sep" aria-hidden="true">/</span>
+							<span class="mast-title">Call compliance</span>
+						</div>
+						<div class="mast-controls">
+							<span id="policy-chip" class="policy-chip" hidden></span>
+							<div class="theme-switch" role="group" aria-label="Theme">
+								<button
+									type="button"
+									data-theme-choice="light"
+									aria-pressed="false"
+								>
+									Light
+								</button>
+								<button
+									type="button"
+									data-theme-choice="dark"
+									aria-pressed="false"
+								>
+									Dark
+								</button>
+								<button
+									type="button"
+									data-theme-choice="system"
+									aria-pressed="true"
+								>
+									System
+								</button>
+							</div>
+						</div>
+					</div>
+				</header>
+				<main id="workspace" tabindex="-1">
+					<section class="panel login" id="login">
+						<div class="login-grid">
+							<div class="login-main">
+								<h1>Sign in to VoiceGuard</h1>
+								<p class="muted">
+									VoiceGuard checks your AI agent's calls for broken rules. Sign
+									in to get started, or use the demo key to look around.
+								</p>
+								<form id="login-form">
+									<label for="key">API key</label>
+									<input
+										id="key"
+										type="password"
+										placeholder="Enter API key or load local demo key"
+										autocomplete="off"
+										required
+									/>
+									<div class="actions">
+										<button class="btn-primary" type="submit">Sign in</button>
+										<button id="demo-key" class="btn-secondary" type="button">
+											Use demo key
+										</button>
+									</div>
+								</form>
+							</div>
+							<aside class="login-aside" aria-label="Ledger posture">
+								<h2 class="login-aside-title">What you'll get</h2>
+								<div class="compact">
+									<div class="compact-row">
+										<span>Checks</span><strong>Every line of every call</strong>
+									</div>
+									<div class="compact-row">
+										<span>Privacy</span
+										><strong>Card numbers and OTPs are masked</strong>
+									</div>
+									<div class="compact-row">
+										<span>If unsure</span
+										><strong>Flags the call, never passes it</strong>
+									</div>
+									<div class="compact-row">
+										<span>Demo key</span><strong>voiceguard-local-demo</strong>
+									</div>
+								</div>
+							</aside>
+						</div>
+					</section>
+					<p id="feedback" class="feedback" role="status" hidden></p>
+					<section id="view" aria-live="polite"></section>
+				</main>
+			</div>
+		</div>
+	</body>
 </html>
