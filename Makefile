@@ -19,7 +19,7 @@ benchmark: bench
 docker-run:
 	$(DOCKER) build -t voiceguard:local .
 	$(DOCKER) run --rm --network none --read-only voiceguard:local
-	$(DOCKER) run --rm --network none --read-only --tmpfs /tmp:mode=1777 --entrypoint /app/.venv/bin/python voiceguard:local -m voiceguard.phase4_report --output /tmp/voiceguard
+	MSYS2_ARG_CONV_EXCL='*' $(DOCKER) run --rm --network none --read-only --tmpfs /tmp:mode=1777 --entrypoint /app/.venv/bin/python voiceguard:local -m voiceguard.phase4_report --output /tmp/voiceguard
 
 phase1:
 	@$(UV) run --locked --no-dev voiceguard audit data/sample_calls.jsonl
