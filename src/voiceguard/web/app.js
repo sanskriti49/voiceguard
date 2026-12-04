@@ -14,9 +14,9 @@ let socket = null;
 let tipSeq = 0;
 
 const GLOSSARY = {
-	Verdict:
+	"Verdict":
 		"Outcome assigned to an evaluated rule finding or call. Deterministic rules emit confirmed verdicts, while probabilistic models route uncertain cases to review.",
-	Severity:
+	"Severity":
 		"Impact rank of a rule violation: info, low, medium, high, or critical. A single confirmed critical finding classifies the entire call as CRITICAL.",
 	"Call label":
 		"Call-level disposition: CLEAN, REVIEW, VIOLATION, CRITICAL, or UNAUDITED. Clean requires a complete audit with zero findings.",
@@ -26,7 +26,7 @@ const GLOSSARY = {
 		"Missing authority metadata, stalled checks, or interrupted streams never default to clean. Unresolved checks mark the call UNAUDITED or REVIEW until inspected.",
 	"Policy version":
 		"SHA-256 digest committing to the YAML version, all rules, and default parameters. Stored with every audit and replay for reproducibility.",
-	Drift:
+	"Drift":
 		"Statistical shift in call risk scores (PSI and KS) or per-rule firing rates between baseline and current windows. Alerts defer until both windows reach minimum sample support.",
 	"Evidence span":
 		"Half-open character offsets locating a matched violation within a redacted event projection. Sensitive identifiers remain masked while preserving exact coordinates.",
