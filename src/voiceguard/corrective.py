@@ -16,6 +16,7 @@ from .learning import Model, external_evaluation, public_data, retune_coercion, 
 from .phase3_data import dataset
 from .phase4_corpus import Case, call_records, leakage, read_panel
 from .phase4_eval import BOOTSTRAP_SEED, BOOTSTRAP_TRIALS, ablate, ml_quality
+from .phase5 import evaluation as phase5_evaluation
 from .scenarios import cases as safety_cases
 from .verdict import Outcome
 
@@ -207,6 +208,9 @@ def fit() -> tuple[Model, Model, dict[str, Any]]:
             "selected_hash": winner.version,
             "baseline_hash": baseline.version,
             "final": panels,
+            "phase5": phase5_evaluation(
+                winner, reference + [(c.previous, c.current) for c in final]
+            ),
             "leakage": checked,
             "critical": {"before": critical(before), "after": critical(after)},
             "bootstrap": {

@@ -7,12 +7,13 @@ from typing import Any
 
 from .cli import select_policy
 from .hybrid import CpuAudit
-from .ingest import Batch, digest
+from .ingest import Batch, canonical, digest, load_bytes
 from .learning import Model
 from .operations import review_queue
 from .phase4_corpus import Case, call_records, leakage, read_panel
 from .phase4_eval import ablate, ml_quality, point, replies
 from .processing import Settings, process
+from .scenarios import cases as safety_cases
 from .store import Store
 
 
@@ -39,8 +40,11 @@ def threshold_diagnostics(model: Model) -> dict[str, Any]:
     }
 
 
-async def workload(model: Model, panel: list[Case]) -> dict[str, int]:
+async def workload(model: Model, panel: list[Case], *, mixed: bool = False) -> dict[str, int]:
     calls, _ = call_records(panel, varied=True)
+    if mixed:
+        fixture = "\n".join(canonical(row) for row, _ in safety_cases())
+        calls.extend(load_bytes(fixture.encode(), ".jsonl").calls)
     with TemporaryDirectory() as directory:
         store = Store(Path(directory) / "work.db")
         try:
@@ -85,4 +89,5 @@ def evaluation(model: Model, reference: list[tuple[str, str]]) -> dict[str, Any]
             "leakage": checked,
         },
         "historical_workload": asyncio.run(workload(model, read_panel("corrective-final"))),
+        "mixed_workload": asyncio.run(workload(model, fresh, mixed=True)),
     }

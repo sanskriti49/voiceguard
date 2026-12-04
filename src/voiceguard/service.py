@@ -158,7 +158,7 @@ def create_app(cfg: ServiceConfig, policy: Policy) -> FastAPI:
         try:
             response: Response = await next_handler(request)
         except Exception:
-            emit("request_failed", method=request.method)
+            emit("request_failed")
             response = JSONResponse({"detail": "service_error"}, status_code=503)
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"

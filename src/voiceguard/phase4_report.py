@@ -109,6 +109,42 @@ def calibration_svg(rows: list[dict[str, Any]], label: str) -> str:
 
 def draw(report: dict[str, Any]) -> str:
     evaluation = report["evaluation"]
+    hardening = evaluation.get("phase5", {})
+    workload_summary = ""
+    if hardening:
+        heldout = hardening["fresh"]
+        workload_summary = (
+            "<section><h2>Phase 5 decision quality and review queue</h2>"
+            f"<p>{heldout['calls']} fresh labeled cases. Anchored model macro F1 "
+            f"{heldout['model']['macro_f1']:.3f}. Model scores and uncertainty thresholds were retained.</p>"
+            + table(
+                [
+                    "Panel",
+                    "Before finding rows",
+                    "Before distinct calls",
+                    "After call tasks",
+                    "Automatically recorded findings",
+                    "Individual decisions outstanding",
+                ],
+                [
+                    [
+                        label,
+                        row["before_finding_rows"],
+                        row["before_calls"],
+                        row["queued_calls"],
+                        row["automatically_recorded_noncritical_findings"],
+                        row["human_decisions_outstanding"],
+                    ]
+                    for label, row in (
+                        ("Corrective historical", hardening["historical_workload"]),
+                        ("Fresh holdout", heldout["workload"]),
+                        ("Fresh plus deterministic safety cases", hardening["mixed_workload"]),
+                    )
+                ],
+                caption="Persisted findings and review work measured on matched calls",
+            )
+            + "</section>"
+        )
     history = [
         evaluation["final"][name].get("triage", {}).get("before", {})
         for name in ("standard", "adversarial")
@@ -365,6 +401,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
         "<ul>"
         + "".join(f"<li>{html.escape(x)}</li>" for x in report["limitations"])
         + "</ul></section>"
+        + workload_summary
         + "<section><h2>Review workload</h2>"
         + review_causes
         + "</section>"

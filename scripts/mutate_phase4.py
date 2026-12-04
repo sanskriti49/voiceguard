@@ -12,6 +12,13 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 MUTANTS = (
     (
+        "hide_incomplete_audit",
+        "operations.py",
+        "WHERE json_extract(j.result,'$.complete') IN (0,'false')",
+        "WHERE 1=0",
+        "tests/test_phase5.py::test_queue_groups_prioritizes_and_preserves_all_records",
+    ),
+    (
         "allow_unsafe_notice_suffix",
         "hybrid.py",
         "_DISCLOSURE.fullmatch(text)",

@@ -13,7 +13,7 @@ from voiceguard.adapters import KafkaAdapter, PostgresStore, RedisState
 from voiceguard.cli import select_policy
 from voiceguard.hybrid import CpuAudit
 from voiceguard.ingest import load
-from voiceguard.operations import calls, detail, review, violations
+from voiceguard.operations import calls, detail, review, review_queue, violations
 from voiceguard.processing import Settings, process
 from voiceguard.store import Finished, Store
 
@@ -38,6 +38,19 @@ async def main() -> None:
                 try:
                     parity = await process(batch, sqlite, cpu, Settings())
                     assert parity.results == first.results
+                    review(
+                        sqlite,
+                        detail(sqlite, sqlite.job(batch.calls[1], cpu.version(None, False)).id)[
+                            "findings"
+                        ][0]["id"],
+                        "smoke",
+                        "confirm",
+                        "review call",
+                    )
+                    assert (
+                        review_queue(sqlite, limit=1, offset=0)["total"]
+                        == review_queue(store, limit=1, offset=0)["total"]
+                    )
                 finally:
                     sqlite.close()
             fault = replace(
@@ -138,11 +151,8 @@ async def main() -> None:
             check = Consumer(
                 {"bootstrap.servers": bootstrap, "group.id": group, "enable.auto.commit": False}
             )
-            try:
-                await asyncio.to_thread(adapter.publish, "c" * 64, ref)
-                await asyncio.to_thread(
-                    adapter.send, topic, "c" * 64, {"input": ref, "checksum": "0" * 64}
-                )
+
+            async def await_offset(expected):
                 deadline = monotonic() + 22
                 offset = None
                 while monotonic() < deadline:
@@ -158,10 +168,18 @@ async def main() -> None:
                             KafkaError.COORDINATOR_NOT_AVAILABLE,
                         }:
                             raise
-                    if offset == 2:
-                        break
+                    if offset == expected:
+                        return
                     await asyncio.sleep(0.3)
-                assert offset == 2 and committed == [1], (offset, committed)
+                raise AssertionError((expected, offset))
+
+            try:
+                await asyncio.to_thread(adapter.publish, "c" * 64, ref)
+                await asyncio.to_thread(
+                    adapter.send, topic, "c" * 64, {"input": ref, "checksum": "0" * 64}
+                )
+                await await_offset(2)
+                assert committed == [1]
                 check.assign([TopicPartition(topic + ".dlq", 0, OFFSET_BEGINNING)])
                 dlq = await asyncio.to_thread(check.poll, 8)
                 assert dlq is not None and dlq.error() is None
@@ -170,11 +188,31 @@ async def main() -> None:
                     "offset": 1,
                     "partition": 0,
                 }
+                check.unassign()
+
+                async def unavailable(_raw, _kind):
+                    raise OSError("simulated storage outage")
+
+                adapter.handle = unavailable
+                await asyncio.to_thread(adapter.publish, "c" * 64, ref)
+                assert adapter.task is not None
+                await asyncio.wait_for(adapter.task, 15)
+                assert not adapter.ready and committed == [1]
+                await await_offset(2)
+                await adapter.close()
+                adapter = KafkaAdapter.connect(bootstrap, topic, group, root, ingest)
+                await await_offset(3)
+                assert committed == [1, 1]
+                ledger = Store(root / "kafka.db")
+                try:
+                    assert ledger.counts()["audited"] == 1
+                finally:
+                    ledger.close()
             finally:
                 check.close()
                 await adapter.close()
             results["kafka"] = (
-                "valid source persisted once; bad checksum reached sanitized DLQ before offset 2"
+                "bad checksum went to sanitized DLQ; storage outage retained offset; consumer restart replayed idempotently"
             )
     if not results:
         raise SystemExit("configure a local smoke service")
