@@ -26,7 +26,7 @@ A single command installs the pinned environment if needed, trains Tier 1 and ru
 uv run --locked python -m voiceguard.phase4_report --output reports/latest
 ```
 
-Use `--offline` after the dependencies are cached. This completed in 92.6 seconds in Git Bash on Windows, from an empty project virtual environment with cached packages. The command is the same workflow as `make run`. It generates the model, evaluates the holdouts and measures three offline audit configurations. `make bench` adds repeated 90-second warm loads. `voiceguard run` exercises upload, review and WebSocket workflows.
+Use `--offline` after the dependencies are cached. The final review measured 102 seconds in Git Bash on Windows, starting from a clean Git checkout with no project virtual environment or model and with cached dependency packages. The command is the same workflow as `make run`. It generates the model, evaluates the holdouts and measures three offline audit configurations. `make bench` adds repeated 90-second warm loads. `voiceguard run` exercises upload, review and WebSocket workflows.
 
 ```sh
 uv run --locked --offline python scripts/review_load.py --model reports/latest/model.json --panel long
@@ -34,7 +34,7 @@ uv run --locked --offline python scripts/review_load.py --model reports/latest/m
 uv run --locked --offline python scripts/review_load.py --model reports/latest/model.json --panel corrective-final
 ```
 
-The checked-in [empirical report](reports/report.html) and [machine-readable results](reports/metrics.json) record the measured workload, limitations and verification. `voiceguard policy validate` prints the runtime policy fingerprint.
+The [Problem 4 submission audit](SPEC.md#yubi-problem-4-submission-audit) records current verification and production limits. [Submission validation data](reports/submission_validation.json) contains the per-trial metrics and test results. The [historical metrics](reports/metrics.json) retain prior results with their source revisions. `voiceguard policy validate` prints the runtime policy fingerprint.
 
 To reproduce model selection separately from final evaluation, run `uv run --locked python -m voiceguard.corrective --select reports/selection.json`. The candidate was frozen before the fresh holdout was written. Phase 4 commit `cf170c6` retains the original evaluation and cold-load measurements.
 

@@ -13,5 +13,6 @@ reports/*
 !reports/phase2_evaluation.json
 !reports/phase3_review.json
 !reports/metrics.json
+!reports/submission_validation.json
 !reports/report.html
 .coverage

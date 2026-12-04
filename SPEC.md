@@ -67,7 +67,7 @@ Each rule has an ID, severity, scope, detector, params, remediation and enabled 
 - Batch workers reuse a normalization and privacy projection within an attempt. The persisted event has generic display text and bounds derived from the original-to-display map. A failed normalization or privacy scan requires the whole failing turn to be masked. Sparse character features retain the previously fitted vocabulary, IDF and document normalization. Cached counts stay within the individual prediction batch.
 - A custom regex deadline quarantines the failing check while preserving confirmed evidence already collected from other turns. A retry preserves confirmed evidence from earlier attempts. Concurrent maximum-input tests verify default THREAT match bounds and spans. The earlier opaque THREAT error has insufficient diagnostics for causal attribution.
 - Throughput trials pace synthetic calls with 16–58 turns, include mixed policy and tool activity and measure scheduled offer through SQLite commit. The controlled Before/After arms share the same corpus seed and Phase 3 model. Per-window event accounting distinguishes backlog from loss. The expanded run exercises above-peak and burst offers and compares worker modes. Review the generated results for the demonstrated hardware-specific capacity.
-- The two-thread control increased from a median 207.3 to 315.1 turns/s on matched peak offers. Its queue still saturated. Four processes cleared the startup backlog in both 45-second peak trials and kept pace in the later windows. They achieved 421.9–425.2 turns/s including file parsing and startup. Under higher offered rates, the best finite trial achieved 738.2 turns/s and the in-process queues approached capacity. The trials establish warmed peak capacity on this host, with 9–10 seconds of cold-offer p99 at peak. The maximum steady-state rate and production latency remain open.
+- Historical cold and warm loads are archived in [reports/metrics.json](reports/metrics.json), with source revisions, workload settings and timing boundaries. Use the current Windows and Docker measurements below when assessing the rerun.
 - The development-selected model gained adversarial recall and lost standard coercion recall. The hybrid routes almost every labeled panel call for attention at its current thresholds. Models remain reviewer aids pending larger independent human-labeled cohorts and a more selective routing policy. The mock judge also exposed per-call budget exhaustion. Its results measure integration only.
 
 ## Corrective pass
@@ -112,6 +112,8 @@ Reproduce the development-only experiment after generating the frozen model:
 uv run --locked --offline python scripts/review_hard_negatives.py
 ```
 
+With the retained configuration, the separately frozen Phase 5 holdout routed 31/32 benign calls and correctly located 22/32 positive targets at 64.7% precision. It routed 31/32 positive calls and detected 2/4 injection targets at the labeled event. Both frozen holdouts passed the exact and high-overlap pair checks against their reference sets. The new development experiment had already been rejected when the final comparisons ran.
+
 ## Current Windows regression check
 
 The matched benchmark used the same frozen model, policy and workload seed on Windows 11 with an Intel i5-1135G7 (4 cores, 8 threads) and Python 3.12.6. Four process workers were prestarted, whole-row cache was disabled and SQLite WAL used `synchronous=FULL`. Two 25-second trials per version offered 463.92 turns/s. The control was the supplied Claude snapshot. Each trial committed all 11,624 events.
@@ -128,3 +130,42 @@ uv run --locked --offline python scripts/stabilize_peak.py --model reports/lates
 ```
 
 The loopback REST check used three trials per version on the same host, the frozen model and fresh ledgers. Each trial committed all 307 events across 10 concurrent streams and returned the same receipt on all 10 duplicate finishes. Session-to-durable p95 was 11.48–12.23 s for the current code and 12.73–13.59 s for the supplied snapshot. This timing includes client round trips for every turn, intentional reordering and invalid inputs. It measures a short integration workload. Run `scripts/phase5_live.py --url http://127.0.0.1:8763 --output reports/live.json` with the repository's Python environment and an empty Tier 1 demo ledger.
+
+## Final Docker load verification
+
+The 100,000-calls/day requirement is modeled as 40 turns per call, 46.3 turns/s on average and 463 turns/s at a 10× engineering peak. The fixture uses a fixed seed, 16–58 turns per call, and about 35 turns per call in the measured peak. It mixes routine conversations, contextual fixtures, opt-out calls and unauthorized charge invocations. These runs measure workload processing and durable audit results. The fixture is also part of development diagnostics, so accuracy is measured separately on held-out scenario families.
+
+Each arm ran twice for 60 seconds in a Linux Docker Desktop container on the i5-1135G7 host, with Python 3.12.12, a 4-CPU and 4-GiB cgroup cap, numerical-library thread counts of one, disabled whole-row score caching and `synchronous=FULL` SQLite WAL on an ext4 Docker volume. Offers are paced by turns. The 3-second burst groups the same offered work into microbatches of roughly 1,390 turns. The table reports in-window commits and scheduled-offer-to-durable latency.
+
+| Workload | Offered turns/s | Committed turns/s during offers | p95 | p99 | Sampled aggregate peak RSS | Average CPU cores |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Average, two threads | 46.7 | 46.7 | 89–92 ms | 112–121 ms | 171–300 MiB | 0.09 |
+| Peak, four prestarted processes | 463.2 | 461.3–463.0 | 100–145 ms | 187–219 ms | 828–853 MiB | 1.12–1.23 |
+| 3-second bursts, four prestarted processes | 463.2 | 463.2 | 0.89–1.47 s | 1.18–1.79 s | 845–851 MiB | 1.25–1.42 |
+
+Including parse, durable admission and about 10–11 s of worker startup, the peak runs averaged 378–384 turns/s end to end. Each committed 27,855 events and drained its tail within 0.15 s. Burst queue high-water reached 31 of 32 worker slots. The peak database sizes extrapolate to roughly 3.75 GB per 100,000 similarly shaped calls after checkpoint, before WAL headroom, retention or backups. Aggregate RSS can count shared pages in more than one worker.
+
+One further trial offered approximately 1,550 turns/s for 30 seconds, then 463 turns/s for 30 seconds. Outstanding events reached 734 at the rate change, dropped to 16 ten seconds later, and the final tail drained in 40 ms. Offer-to-durable p99 was 1.05 s. Queue p99 was 0.98 s, processing p99 0.17 s and write-wait p99 0.056 s. Peak aggregate RSS was 941 MiB and average CPU was 1.86 cores. This was a finite overload and recovery check.
+
+Across all seven trials, 5,037 calls and 177,574 events committed, 14 malformed records were rejected, and receipt totals reconciled. The benchmark verified the persisted call and evidence event for all 392 injected unauthorized charges and 218 OTP disclosures. Every target was confirmed as critical.
+
+The timed batch test offers work to the local processing pipeline. Batch uploads use bounded inputs and one coordinator per ledger. The long-running live console has different constraints. At 40 turns, a single REST call uses roughly 42 messages including start and finish. The default 600-message/minute per-principal limit permits roughly 14 such calls/minute. A 180-second call duration would also imply about 208 concurrent calls at the daily average, beyond the 128-stream maximum per instance. Full-scale streaming requires calibrated admission limits and partitioning across coordinators. Repeated finite batch tests establish a processing margin for the modeled average. Real call-length distributions, day-long persistence and production streaming are open.
+
+The authenticated REST burst on the rebuilt image opened 32 concurrent streams with a 6,000-message/minute rate limit. It durably stored 1,029 events, returned the same receipt for all 32 duplicate finishes, and rejected all deliberately malformed, late and out-of-window envelopes. Session-to-durable p95 was 11.91 s, including the request round trips and reordering. This one loopback integration trial measures a burst of synthetic sessions.
+
+The [validation data](reports/submission_validation.json) contains per-trial timings, queue occupancy, CPU and RSS, receipt counts, checked safety targets, and checkpointed database sizes. Resource sampling covers preparation through drain. Use `scripts/submission_benchmark.py` on the frozen model with `--seconds 60 --trials 2`, then use `--seconds 60 --trials 1 --scenario overload_recovery` for recovery. Match the CPU and memory caps and put `TMPDIR` on a disk-backed volume writable by the container user.
+
+## Yubi Problem 4 submission audit
+
+| Official requirement | Repository evidence and verification boundary |
+| --- | --- |
+| Continuously audit autonomous voice agents at the modeled scale | The deterministic and hybrid batch paths and authenticated REST/WebSocket streaming are implemented. The workload calculation, paced capacity and concurrency limits are recorded above. The system audits supplied transcripts, metadata and authority events. Real traffic and day-long operation remain unvalidated. |
+| Root structure and architectural execution flow | `README.md`, `SUBMISSION.md`, `Dockerfile`, `pyproject.toml`, `uv.lock`, modular `src/` and automated `tests/` are in Git. README documents the audit path and run commands. |
+| One-command sample execution within three minutes | From a clean Git checkout with no virtual environment or model, the README command completed in 102 seconds with cached packages in Windows Git Bash. It fitted the model, evaluated the holdouts and ran the sample audit passes. |
+| Strict reproducibility | The dependency lock passed validation. The digest-pinned Linux image built with `--no-cache` in 91 seconds. Offline non-root execution with a read-only root filesystem passed Tier 0, Tier 1 generation and inference, and the end-to-end report in 50 seconds. The console and four packaged Markdown assets returned HTTP 200. The authenticated report returned HTTP 401 without credentials. |
+| Core invariants under edge cases and stress | All 163 tests passed from the clean checkout, and Ruff and mypy passed. Tests cover trust boundaries, consent budgets, reordering, replay across audit versions, redaction, transactional failure and retry. The paced tests additionally verified persisted event and critical evidence counts under load. |
+| Dynamic and adversarial generalization | Policy rules are versioned and configurable. The retained model is evaluated across family-disjoint synthetic panels and the attack and fault fixtures in tests. The hard-negative experiment failed the development gate. Generalization to real and evaluator-supplied calls remains open. |
+| Eight-part technical write-up and mandatory AI assistance account | [SUBMISSION.md](SUBMISSION.md) uses the requested sections and describes the flaw in conflict handling. [AI_LOG.md](AI_LOG.md) lists Codex and Claude and details faults, fixes and regression evidence. |
+| Public or reviewer-accessible repository, identity, exact SHA and cutoff | The stated repository was publicly accessible at review time. The write-up includes the candidate fields and identifies the tested implementation. The submission envelope must identify the exact published commit sent to the campus coordinator by the brief's stated cutoff. |
+
+The tested implementation is `87d477083da9f10d08b0512b93d8e149538a3c75`. Clean Windows generation reproduced the existing model fingerprint `76c6e0327bea`. Two Linux image builds reproduced `dccbab7e1394`. Between platforms the maximum absolute difference among numeric artifact fields was about 2.2×10⁻¹⁴ and all decision cutoffs matched. All 408 calls in the four comparison panels produced identical verdicts, risk and evidence signatures with the two artifacts.

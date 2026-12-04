@@ -86,7 +86,7 @@ Browser verification used a local synthetic file upload, redacted evidence highl
 Claude reviewed the implementation against the challenge brief and reproduced each finding before changing code.
 
 - `require_consent_before` compared each charge with the consent cap separately. Ten 5,000-paise charges under a 5,000-paise grant audited CLEAN. The monitor now tracks the cumulative amount drawn per grant; a repeated idempotency key draws once and a fresh grant resets the budget. `tests/test_consent_budget.py` checks batch and streaming and fails on the previous code.
-- Every streamed event and stream commit refreshed Prometheus gauges with ledger-wide `SUM`/`GROUP BY` scans. At 0.7M and 3M jobs one refresh took 62 ms and 228 ms on the event loop. Gauges now use indexed pending and dead-letter counts (0.01 ms at 3M jobs) and refresh only in the expiry loop and on scrape.
+- Every streamed event and stream commit refreshed Prometheus gauges with ledger-wide `SUM`/`GROUP BY` scans. Claude identified the history-dependent cost. Gauges now use indexed pending and dead-letter counts and refresh only in the expiry loop and on scrape. The regression test fails if either live path calls the full ledger counter.
 - Receipts counted per-call issue diagnostics as rejected records, so one accepted call with three issues produced `received=4, rejected=3`. Only records that yield no accepted call are counted as rejected; diagnostics are still stored.
 - Measured but not changed: the Tier 1 thresholds route almost every synthetic call, including benign long calls, to review (`scripts/review_load.py`). The submission reports this as a limitation instead of retuning thresholds on the evaluation panels.
 
