@@ -13,7 +13,7 @@ from .models import StrictModel
 from .policy import HoursParams, Policy
 from .safe_export import safe_words
 from .store import Store
-from .verdict import HybridResult
+from .verdict import HybridResult, needs_adjudication
 
 Decision = Literal["confirm", "dismiss", "escalate"]
 
@@ -29,6 +29,9 @@ def summary(job_id: str, raw: str, agent: str | None, when: float | None) -> dic
         "agent": agent or "unassigned",
         "completed_at": when,
         "findings": len(result.findings),
+        "confirmed_findings": sum(f.confirmed for f in result.findings),
+        "uncertain_findings": sum(not f.confirmed for f in result.findings),
+        "machine_attention": not result.complete or any(map(needs_adjudication, result.findings)),
     }
 
 
@@ -151,6 +154,104 @@ def violations(
         "total": total,
         "offset": offset,
         "limit": limit,
+    }
+
+
+def review_queue(
+    store: Store,
+    *,
+    limit: int,
+    offset: int,
+    status: str | None = None,
+    severity: str | None = None,
+    rule: str | None = None,
+    agent: str | None = None,
+    since: float | None = None,
+    until: float | None = None,
+    search: str | None = None,
+) -> dict[str, Any]:
+    # A confirmed noncritical result is already recorded. An explicit escalation
+    # still creates work. Incomplete audits remain visible even with no findings.
+    source = """WITH candidates AS (
+      SELECT f.id, f.job_id, json_extract(f.payload,'$.rule_id') AS rule_id,
+             json_extract(f.payload,'$.severity') AS severity, f.payload,
+             coalesce(r.decision,'open') AS decision,
+             json_extract(j.result,'$.risk') AS risk, m.agent, m.completed_at
+      FROM findings f JOIN jobs j ON j.id=f.job_id
+      LEFT JOIN audit_meta m ON m.job_id=j.id
+      LEFT JOIN review_actions r ON r.id=(
+          SELECT a.id FROM review_actions a WHERE a.finding_id=f.id
+          ORDER BY a.created_at DESC,a.id DESC LIMIT 1)
+      WHERE json_extract(f.payload,'$.confirmed') IN (0,'false')
+         OR json_extract(f.payload,'$.severity')='critical' OR r.decision='escalate'
+      UNION ALL
+      SELECT j.id,j.id,'AUDIT_INCOMPLETE','high',NULL,'open',
+             json_extract(j.result,'$.risk'),m.agent,m.completed_at
+      FROM jobs j LEFT JOIN audit_meta m ON m.job_id=j.id
+      WHERE json_extract(j.result,'$.complete') IN (0,'false')
+    ), filtered AS (
+      SELECT *, CASE WHEN severity='critical' THEN 4 WHEN rule_id='AUDIT_INCOMPLETE' THEN 3
+                     WHEN severity='high' THEN 2 ELSE 1 END AS priority
+      FROM candidates WHERE """
+    if status is None:
+        source += "decision IN ('open','escalate')"
+        params: list[object] = []
+    else:
+        source += "decision=?"
+        params = [status]
+    for predicate, value in (
+        ("severity=?", severity),
+        ("rule_id=?", rule),
+        ("coalesce(agent,'unassigned')=?", agent),
+        ("completed_at>=?", since),
+        ("completed_at<=?", until),
+    ):
+        if value is not None:
+            source += " AND " + predicate
+            params.append(value)
+    if search:
+        source += " AND (instr(lower(coalesce(payload,rule_id)),lower(?))>0 OR instr(job_id,?)>0)"
+        params.extend((search, search))
+    source += ")"
+    total = store.conn.execute(
+        source + " SELECT count(DISTINCT job_id) FROM filtered", params
+    ).fetchone()[0]
+    rows = (
+        store.conn.execute(
+            source
+            + """, ranked AS (
+          SELECT *, row_number() OVER (
+            PARTITION BY job_id ORDER BY priority DESC,
+            CASE WHEN decision='escalate' THEN 0 ELSE 1 END,id
+          ) AS ordinal, count(*) OVER (PARTITION BY job_id) AS items
+          FROM filtered
+        ) SELECT id,job_id,rule_id,severity,payload,decision,agent,completed_at,items,priority
+          FROM ranked WHERE ordinal=1
+          ORDER BY priority DESC,CAST(risk AS DOUBLE PRECISION) DESC,completed_at DESC,id LIMIT ? OFFSET ?""",
+            [*params, limit, offset],
+        ).fetchall()
+        if limit
+        else []
+    )
+    return {
+        "total": total,
+        "items": [
+            {
+                "id": fid,
+                "call_id": job_id,
+                "rule_id": rid,
+                "severity": level,
+                "evidence": {"reason": "audit_incomplete"}
+                if raw is None
+                else json.loads(raw)["evidence"],
+                "agent": label or "unassigned",
+                "completed_at": when,
+                "review_status": decision,
+                "open_items": size,
+                "priority": priority,
+            }
+            for fid, job_id, rid, level, raw, decision, label, when, size, priority in rows
+        ],
     }
 
 

@@ -1,5 +1,6 @@
 """FastAPI interfaces for trusted ingestion and privacy-preserving review."""
 
+import asyncio
 import hmac
 import json
 from collections import defaultdict, deque
@@ -16,7 +17,16 @@ from pydantic import Field, JsonValue, ValidationError
 
 from .config import Principal, ServiceConfig
 from .models import StrictModel
-from .operations import Decision, calls, detail, policy_summary, replay, review, violations
+from .operations import (
+    Decision,
+    calls,
+    detail,
+    policy_summary,
+    replay,
+    review,
+    review_queue,
+    violations,
+)
 from .policy import Policy, PolicyError, compile_policy
 from .runtime import Runtime, emit
 from .scenarios import NOTICE, call, turn
@@ -90,7 +100,12 @@ class Access:
 
 async def payload(request: Request, maximum: int) -> bytes:
     length = request.headers.get("content-length")
-    if length is not None and (not length.isdecimal() or int(length) > maximum):
+    if length is not None and (
+        not length.isascii()
+        or not length.isdecimal()
+        or len(length) > len(str(maximum))
+        or int(length) > maximum
+    ):
         raise HTTPException(413, "request_too_large")
     buffer = bytearray()
     async for piece in request.stream():
@@ -102,6 +117,7 @@ async def payload(request: Request, maximum: int) -> bytes:
 
 def create_app(cfg: ServiceConfig, policy: Policy) -> FastAPI:
     access = Access(cfg)
+    uploads = asyncio.Lock()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -204,11 +220,12 @@ def create_app(cfg: ServiceConfig, policy: Policy) -> FastAPI:
     async def ingest(request: Request, format: Format = "json") -> Response:
         access.operator(principal(request))
         state = runtime()
-        if state.batch_lock.locked():
+        if uploads.locked() or state.batch_lock.locked():
             raise HTTPException(429, "batch_busy")
         if request.headers.get("content-encoding", "identity") != "identity":
             raise HTTPException(415, "unsupported_content_encoding")
-        result = await state.batch(await payload(request, cfg.max_request_bytes), format)
+        async with uploads:
+            result = await state.batch(await payload(request, cfg.max_request_bytes), format)
         return JSONResponse(result, status_code=200 if result["items"] else 422)
 
     @app.post("/ingest/turn")
@@ -243,9 +260,9 @@ def create_app(cfg: ServiceConfig, policy: Policy) -> FastAPI:
         if state.ws >= cfg.max_streams:
             await ws.close(code=1013)
             return
-        await ws.accept(subprotocol="voiceguard.v1" if "voiceguard.v1" in protocols else None)
         state.ws += 1
         try:
+            await ws.accept(subprotocol="voiceguard.v1" if "voiceguard.v1" in protocols else None)
             while True:
                 event = await ws.receive()
                 if event["type"] == "websocket.disconnect":
@@ -310,11 +327,13 @@ def create_app(cfg: ServiceConfig, policy: Policy) -> FastAPI:
         since: Annotated[float | None, Query(ge=0)] = None,
         until: Annotated[float | None, Query(ge=0)] = None,
         search: Annotated[str | None, Query(max_length=96)] = None,
+        queue: bool = False,
     ) -> dict[str, Any]:
         principal(request)
         if since is not None and until is not None and since > until:
             raise HTTPException(422, "invalid_date_range")
-        return violations(
+        select = review_queue if queue else violations
+        return select(
             runtime().store,
             limit=limit,
             offset=offset,

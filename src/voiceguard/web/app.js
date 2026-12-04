@@ -29,7 +29,7 @@ const headings = {
   overview: ["Overview", "Audit activity, policy outcomes, and queue health from the active ledger."],
   audit: ["Run an audit", "Choose a transcript source, run policy evaluation, and inspect the resulting findings."],
   violations: ["Violations", "Filter deterministic and contextual policy findings across all audited calls."],
-  reviews: ["Review queue", "Inspect open or escalated findings and record human review decisions."],
+  reviews: ["Review queue", "Investigate calls with unresolved findings or incomplete audits, ordered by priority."],
   operations: ["Accuracy & health", "Inspect held-out model metrics, paced throughput benchmarks, and score drift."],
   call: ["Call investigation", "Inspect masked turns, highlighted evidence spans, monitor transitions, and replay checks."],
   doc: ["Reference document", "Read-only repository specification and engineering notes."]
@@ -1445,7 +1445,7 @@ function field(labelText, type, choices) {
 async function listFindings(area, reviewing) {
   title(area, reviewing ? "reviews" : "violations");
   const stateChoices = [
-    ["", "All statuses"],
+    ["", reviewing ? "Open or escalated" : "All statuses"],
     ["open", "Open"],
     ["escalate", "Escalated"],
     ["confirm", "Confirmed"],
@@ -1460,14 +1460,13 @@ async function listFindings(area, reviewing) {
     since: field("From", "date"),
     until: field("To", "date")
   };
-  if (reviewing) fields.status[1].value = "open";
 
   const form = add(node("form", null, "filters"), ...Object.values(fields).map(x => x[0]));
   const apply = node("button", "Apply filters", "btn-primary");
   apply.type = "submit";
   const reset = button("Reset", () => {
     for (const [name, [, ctrl]] of Object.entries(fields)) {
-      ctrl.value = reviewing && name === "status" ? "open" : "";
+      ctrl.value = "";
     }
     offset = 0;
     refresh().catch(fail);
@@ -1480,6 +1479,7 @@ async function listFindings(area, reviewing) {
 
   async function refresh() {
     const params = new URLSearchParams({ limit: "15", offset: String(offset) });
+    if (reviewing) params.set("queue", "true");
     for (const [name, [, control]] of Object.entries(fields)) {
       if (!control.value.trim()) continue;
       let value = control.value.trim();
@@ -1501,7 +1501,8 @@ async function listFindings(area, reviewing) {
     const rows = result.items.map(item => [
       item.rule_id,
       badge(item.severity),
-      item.evidence.reason.replaceAll("_", " "),
+      item.evidence.reason.replaceAll("_", " ") +
+        (reviewing && item.open_items > 1 ? ` · ${item.open_items} items` : ""),
       item.agent,
       badge(item.review_status),
       formatDate(item.completed_at),
@@ -1527,7 +1528,7 @@ async function listFindings(area, reviewing) {
         ["Rule ID", termTip("Severity", "Severity"), termTip("Evidence span", "Evidence"), "Agent", termTip("Verdict", "Review"), "Completed", "Call"],
         rows,
         emptyActionBox("No findings match the active filter parameters or no calls have been audited yet.", "voiceguard run"),
-        sortableFindings
+        reviewing ? undefined : sortableFindings
       ),
       add(
         node("div", null, "pagination"),

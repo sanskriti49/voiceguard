@@ -338,6 +338,17 @@ def test_adapter_kafka_ack_order_and_safe_dlq(tmp_path):
         adapter.publish("c" * 64, "a" * 32 + ".json")
         await adapter.consume(Message())
         filename.unlink()
+        with pytest.raises(FileNotFoundError):
+            await adapter.consume(Message())
+        filename.write_bytes(data)
+
+        async def database_unavailable(_raw, _form):
+            raise OSError("synthetic database failure")
+
+        adapter.handle = database_unavailable
+        with pytest.raises(RuntimeError, match="durability_unavailable"):
+            await adapter.consume(Message())
+        filename.write_bytes(data + b" ")
         await adapter.consume(Message())
 
     asyncio.run(check())

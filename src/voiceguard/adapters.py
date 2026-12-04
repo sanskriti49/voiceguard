@@ -268,32 +268,38 @@ class KafkaAdapter:
         return blob, path.suffix[1:]
 
     async def consume(self, message: Any) -> None:
+        try:
+            blob, form = await asyncio.to_thread(self.read, message)
+        except ValueError:
+            # Only permanent input errors may be acknowledged through the DLQ.
+            await asyncio.to_thread(
+                self.send,
+                self.topic + ".dlq",
+                "0" * 64,
+                {
+                    "code": "audit_failed",
+                    "offset": int(message.offset()),
+                    "partition": int(message.partition()),
+                },
+            )
+        else:
+            await self.audit_delivery(blob, form)
+        offsets = await asyncio.to_thread(self.consumer.commit, message=message, asynchronous=False)
+        if any(getattr(partition, "error", None) for partition in (offsets or ())):
+            raise ConnectionError("kafka_commit_failed")
+
+    async def audit_delivery(self, blob: bytes, form: str) -> None:
         for attempt in range(3):
             try:
-                blob, form = await asyncio.to_thread(self.read, message)
                 result = await self.handle(blob, form)
                 if result.get("durable") is not True:
                     raise RuntimeError("durability_unavailable")
             except Exception:
-                if attempt < 2:
-                    await asyncio.sleep(0.05 * 2**attempt)
-                    continue
-                await asyncio.to_thread(
-                    self.send,
-                    self.topic + ".dlq",
-                    "0" * 64,
-                    {
-                        "code": "audit_failed",
-                        "offset": int(message.offset()),
-                        "partition": int(message.partition()),
-                    },
-                )
-            offsets = await asyncio.to_thread(
-                self.consumer.commit, message=message, asynchronous=False
-            )
-            if any(getattr(partition, "error", None) for partition in (offsets or ())):
-                raise ConnectionError("kafka_commit_failed")
-            return
+                if attempt == 2:
+                    raise RuntimeError("durability_unavailable") from None
+                await asyncio.sleep(0.05 * 2**attempt)
+            else:
+                return
 
     async def run(self) -> None:
         while not self.stopping:

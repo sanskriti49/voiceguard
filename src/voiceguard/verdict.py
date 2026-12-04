@@ -41,6 +41,15 @@ class HybridResult(StrictModel):
 WEIGHTS = {"low": 0.1, "medium": 0.25, "high": 0.5, "critical": 0.8}
 
 
+def needs_adjudication(finding: Signal) -> bool:
+    return not finding.confirmed or finding.severity == "critical"
+
+
+def evidence_key(finding: Signal) -> tuple[object, ...]:
+    ev = finding.evidence
+    return (finding.category, finding.rule_id, ev.event_ref, ev.start, ev.end, ev.reason)
+
+
 def aggregate(
     call_ref: str,
     policy: str,
@@ -51,34 +60,33 @@ def aggregate(
     audited: bool = True,
 ) -> HybridResult:
     merged: dict[tuple[object, ...], Signal] = {}
+    anchors: dict[tuple[str, str], set[tuple[object, ...]]] = {}
+    for finding in findings:
+        event_ref = finding.evidence.event_ref
+        if finding.confirmed and event_ref is not None:
+            anchors.setdefault((finding.category, event_ref), set()).add(evidence_key(finding))
     for finding in findings:
         evidence = finding.evidence
-        key: tuple[object, ...] = (
-            finding.category,
-            finding.rule_id,
-            evidence.event_ref,
-            evidence.start,
-            evidence.end,
-            evidence.reason,
-        )
-        if not finding.confirmed and "metadata" not in finding.sources:
-            anchored = [
-                k
-                for k, current in merged.items()
-                if current.confirmed
-                and current.category == finding.category
-                and evidence.event_ref is not None
-                and evidence.event_ref == current.evidence.event_ref
-            ]
+        key = evidence_key(finding)
+        if (
+            not finding.confirmed
+            and "metadata" not in finding.sources
+            and evidence.event_ref is not None
+            and evidence.start is None
+            and evidence.end is None
+            and "context_cue" not in finding.sources
+        ):
+            anchored = anchors.get((finding.category, evidence.event_ref), set())
             if len(anchored) == 1:
-                key = anchored[0]
+                key = next(iter(anchored))
         previous = merged.get(key)
         if previous is None:
             merged[key] = finding
         else:
             primary = (
                 previous
-                if previous.confirmed or previous.confidence >= finding.confidence
+                if (previous.confirmed, previous.confidence)
+                >= (finding.confirmed, finding.confidence)
                 else finding
             )
             merged[key] = primary.model_copy(
@@ -93,7 +101,7 @@ def aggregate(
     for finding in unique:
         weight = WEIGHTS[finding.severity] * finding.confidence
         by_category[finding.category] = max(by_category.get(finding.category, 0), weight)
-    risk = round(100 * (1 - prod(1 - weight for weight in by_category.values())), 2)
+    risk = round(100 * (1 - prod(1 - by_category[category] for category in sorted(by_category))), 2)
     if any(f.confirmed and f.severity == "critical" for f in unique):
         status = Outcome.CRITICAL
     elif any(f.actionable for f in unique):

@@ -5,8 +5,9 @@ import json
 import logging
 from collections import Counter, deque
 from contextlib import AbstractContextManager, AsyncExitStack, nullcontext
+from dataclasses import replace
 from pathlib import Path
-from time import monotonic, perf_counter, time
+from time import monotonic, perf_counter
 from typing import Any
 
 from prometheus_client import CollectorRegistry, Gauge, Histogram, generate_latest
@@ -17,7 +18,7 @@ from .hybrid import CpuAudit, with_judge
 from .ingest import load_bytes
 from .judge import Decision, HttpJudge, Judge, Question
 from .learning import Model
-from .operations import drift, summary
+from .operations import drift, review_queue, summary
 from .policy import Policy
 from .processing import Settings, latency_summary, process
 from .store import Finished, Store, coordinator
@@ -90,7 +91,7 @@ class Runtime:
         )
         self.metrics = Metrics()
         self.streams: dict[str, LiveCall] = {}
-        self.lock = asyncio.Lock()
+        self.stream_locks = tuple(asyncio.Lock() for _ in range(64))
         self.batch_lock = asyncio.Lock()
         self.settings = Settings(
             workers=cfg.workers, capacity=cfg.queue, mode=cfg.mode, timeout=cfg.timeout
@@ -152,8 +153,13 @@ class Runtime:
     async def expire(self) -> None:
         while True:
             await asyncio.sleep(min(1.0, self.cfg.idle_seconds / 2))
-            async with self.lock:
-                for key, call in list(self.streams.items()):
+            for key, call in list(self.streams.items()):
+                lock = self.stream_lock(key)
+                if lock.locked():
+                    continue
+                async with lock:
+                    if self.streams.get(key) is not call:
+                        continue
                     if monotonic() - call.touched < self.cfg.idle_seconds:
                         continue
                     if not call.call.events:
@@ -164,6 +170,9 @@ class Runtime:
                     except Exception:
                         self.metrics.failures.labels("idle_finalize").inc()
             self.update_gauges()
+
+    def stream_lock(self, key: str) -> asyncio.Lock:
+        return self.stream_locks[int(key[:4], 16) % len(self.stream_locks)]
 
     async def batch(self, blob: bytes, form: str) -> dict[str, Any]:
         if self.batch_lock.locked():
@@ -226,7 +235,7 @@ class Runtime:
 
     async def stream(self, principal: str, message: Message) -> dict[str, Any]:
         key = self.store.identify(["stream", principal, message.stream])
-        async with self.lock:
+        async with self.stream_lock(key):
             if receipt := self.receipt(key):
                 if isinstance(message, (Start, FinishMessage)):
                     return receipt
@@ -260,7 +269,13 @@ class Runtime:
                 raise StreamError("start_or_replay_required", 404)
             if isinstance(message, FinishMessage):
                 return await self.persist(key, active, message.watermark)
-            status = await asyncio.to_thread(active.offer, message.event)
+            applying = asyncio.create_task(asyncio.to_thread(active.offer, message.event))
+            try:
+                status = await asyncio.shield(applying)
+            except asyncio.CancelledError:
+                # The thread still owns mutable stream state until it exits.
+                await asyncio.gather(applying, return_exceptions=True)
+                raise
             if self.redis:
                 try:
                     await self.redis.project(key, active)
@@ -288,29 +303,41 @@ class Runtime:
     ) -> dict[str, Any]:
         item, work = live.finish(watermark, interrupted=interrupted)
         t = perf_counter()
-        result = await with_judge(item, work, self.judge, high=False)
+        result = await with_judge(
+            item,
+            replace(work, signals=list(work.signals), issues=list(work.issues)),
+            self.judge,
+            high=False,
+        )
         job = self.store.job(item, self.cpu.version(self.judge, False) + "/stream/v1")
         with self.store.tx():
-            self.store.register(key, [job], [])
+            waiting, _, _ = self.store.register(key, [job], [])
             self.store.finish(
-                [Finished(job, result, None, (perf_counter() - t) * 1000, tuple(live.trace))]
+                [
+                    Finished(
+                        job,
+                        result,
+                        None,
+                        (perf_counter() - t) * 1000,
+                        tuple(live.trace),
+                        work.projections,
+                    )
+                ]
             )
             self.store.conn.execute(
                 "INSERT INTO stream_receipts VALUES(?,?,?)", (key, job.id, live.watermark)
             )
         self.streams.pop(key, None)
-        self.metrics.events.inc(len(item.call.events))
-        self.metrics.calls.labels(result.status.value).inc()
-        self.metrics.latency.observe(perf_counter() - t)
-        self.metrics.window.append((monotonic(), 1))
+        if waiting:
+            self.metrics.events.inc(len(item.call.events))
+            self.metrics.calls.labels(result.status.value).inc()
+            self.metrics.latency.observe(perf_counter() - t)
+            self.metrics.window.append((monotonic(), 1))
         emit("stream_committed", events=len(item.call.events), complete=result.complete)
         self.update_gauges()
-        return {
-            "state": "finalized",
-            "durable": True,
-            "watermark": live.watermark,
-            "result": summary(job.id, result.model_dump_json(), None, time()),
-        }
+        receipt = self.receipt(key)
+        assert receipt is not None
+        return receipt
 
     def update_gauges(self) -> None:
         counters = self.store.counts()
@@ -330,12 +357,7 @@ class Runtime:
         ).fetchall()
         statuses = dict(totals)
         audited = sum(statuses.values())
-        review = self.store.conn.execute(
-            """SELECT count(*) FROM findings f LEFT JOIN review_actions r ON
-               r.id=(SELECT last.id FROM review_actions last WHERE last.finding_id=f.id
-                     ORDER BY last.created_at DESC,last.id DESC LIMIT 1)
-               WHERE r.id IS NULL OR r.decision='escalate'"""
-        ).fetchone()[0]
+        review = review_queue(self.store, limit=0, offset=0)["total"]
         incomplete = self.store.conn.execute(
             "SELECT count(*) FROM jobs WHERE result IS NOT NULL AND "
             "json_extract(result,'$.complete') IN (0,'false')",

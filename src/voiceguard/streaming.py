@@ -27,7 +27,8 @@ from .models import (
     Turn,
 )
 from .policy import CompiledRule, MonitorParams, PiiParams
-from .privacy import split_pii
+from .privacy import Span, split_pii
+from .safe_export import Projection, project_normalized
 from .temporal import Frame, Monitor, Point, evidence
 from .verdict import Signal
 
@@ -97,6 +98,9 @@ class LiveCall:
     slots: list[Slot] = field(default_factory=list)
     observed: dict[str, list[Evidence]] = field(default_factory=dict)
     speech: deque[Speech] = field(default_factory=lambda: deque(maxlen=5))
+    projections: dict[int, Projection] = field(default_factory=dict)
+    recent_spans: dict[int, set[Span]] = field(default_factory=dict)
+    projection_failures: set[int] = field(default_factory=set)
     tools: set[str] = field(default_factory=set)
     contextual: list[Signal] = field(default_factory=list)
     distress: dict[str, float] = field(default_factory=dict)
@@ -207,6 +211,8 @@ class LiveCall:
         self.transcript_turns += isinstance(event, Turn)
         stamp = micros(event.timestamp)
         point = Point(len(self.call.events), self.transcript_turns, stamp)
+        if isinstance(event, Turn):
+            self.projections[point.event] = Projection("[redacted]", [])
         if stamp is not None and self.last_timestamp is not None and stamp < self.last_timestamp:
             self.record_issue("timestamp_order_conflict", point)
         if stamp is not None:
@@ -247,6 +253,8 @@ class LiveCall:
         probability = None
         if ctx.speech:
             recent = ctx.speech[0]
+            if point.event not in ctx.pii or any(i.reason == "pii_scan_failed" for i in ctx.issues):
+                self.projection_failures.add(point.event)
             probability = self.score(recent)
             self.speech.append(recent)
             if recent.turn.role != "agent":
@@ -286,15 +294,27 @@ class LiveCall:
                 self.record_issue("detector_failed:" + slot.rule.model.id, point)
 
     def scan_private(self, ctx: Context) -> None:
+        latest = self.speech[-1].point.event
+        retained = {s.point.event for s in self.speech}
+        self.recent_spans = {i: spans for i, spans in self.recent_spans.items() if i in retained}
+        self.recent_spans.setdefault(latest, set()).update(ctx.pii.get(latest, []))
         try:
             matches = split_pii([(s.point.event, s.turn.role, s.text) for s in self.speech])
             for index, spans in matches.items():
-                ctx.pii.setdefault(index, []).extend(spans)
-            window = Context(self.call, True, speech=list(self.speech), pii=ctx.pii)
+                self.recent_spans.setdefault(index, set()).update(spans)
+            pii = {i: list(spans) for i, spans in self.recent_spans.items()}
+            for speech in self.speech:
+                index = speech.point.event
+                if index in (matches.keys() | {latest}) and index not in self.projection_failures:
+                    self.projections[index] = project_normalized(speech.text, pii.get(index, []))
+            window = Context(self.call, True, speech=list(self.speech), pii=pii)
             for rule in self.cpu.policy.rules:
                 if isinstance(rule.params, PiiParams):
                     self.check(rule, window)
         except Exception:
+            for index in retained:
+                self.projections[index] = Projection("[redacted]", [])
+            self.projection_failures.update(retained)
             self.record_issue("split_pii_scan_failed")
 
     def monitor_checkpoint(self) -> dict[str, object]:
@@ -395,7 +415,14 @@ class LiveCall:
                         evidence=item,
                     )
                 )
-        return Work("stream", self.cpu.policy.sha256, self.cpu.model_version, outputs, issues)
+        return Work(
+            "stream",
+            self.cpu.policy.sha256,
+            self.cpu.model_version,
+            outputs,
+            issues,
+            projections=self.projections if final else {},
+        )
 
     def finish(self, watermark: int, *, interrupted: bool = False) -> tuple[CallInput, Work]:
         if self.closed:

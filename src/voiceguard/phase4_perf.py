@@ -217,15 +217,19 @@ def resources() -> Iterator[dict[str, float]]:
         )
 
 
-def schedule_rows(lengths: list[int], target: float, seconds: float, burst: bool) -> list[float]:
+def schedule_rows(
+    lengths: list[int], target: float, seconds: float, burst: bool, recover: bool = False
+) -> list[float]:
     offsets: list[float] = []
     cumulative = 0
     for length in lengths:
         offset = cumulative / target if target else 0.0
+        if recover and offset >= seconds / 2:
+            offset = seconds / 2 + (cumulative - target * seconds / 2) / 463.0
+        if target and offset >= seconds:
+            break
         if burst and target:
             offset = float(int(offset / 3) * 3)
-        if target and offsets and cumulative / target >= seconds:
-            break
         offsets.append(offset)
         cumulative += length
     return offsets
@@ -242,18 +246,22 @@ async def measure(
     *,
     judge: Any = None,
     prestart: bool = False,
+    malformed: bool = False,
+    recover: bool = False,
 ) -> dict[str, Any]:
     lines = blob.splitlines()
     prepared_lengths = [
         sum(event.get("kind", "turn") == "turn" for event in json.loads(line)["events"])
         for line in lines
     ]
-    offsets = schedule_rows(prepared_lengths, target, seconds, burst)
+    offsets = schedule_rows(prepared_lengths, target, seconds, burst, recover)
     payload = b"\n".join(lines[: len(offsets)]) + b"\n"
+    if malformed:
+        payload += b'{"events":false}\n{invalid-json}\n'
     with resources() as usage:
         start = perf_counter()
         batch = load_bytes(payload, ".jsonl")
-        if batch.dead_letters:
+        if len(batch.dead_letters) != (2 if malformed else 0):
             raise RuntimeError("benchmark fixture failed ingestion")
         lengths = [sum(event.kind == "turn" for event in row.call.events) for row in batch.calls]
         expected = sum(len(row.call.events) for row in batch.calls)
@@ -319,6 +327,9 @@ async def measure(
     )
     return {
         "target_turns_per_s": target,
+        "recovery_target_turns_per_s": 463.0 if recover else None,
+        "malformed_records": len(batch.dead_letters),
+        "rejected_records": result.counters["rejected"],
         "offered_turns_per_s": sum(lengths) / seconds if target else None,
         "turns_per_s": sum(lengths) / max(duration, 0.001),
         "dispatch_to_drain_turns_per_s": sum(lengths) / max(last - first, 0.001),
@@ -420,6 +431,7 @@ LOADS: tuple[tuple[str, float, int, Literal["thread", "process"], bool], ...] = 
     ("above_process", 620.0, 4, "process", False),
     ("headroom_process", 730.0, 4, "process", False),
     ("saturation_process", 900.0, 4, "process", False),
+    ("overload_recovery", 1550.0, 4, "process", False),
     ("burst_process", 463.0, 4, "process", True),
 )
 
@@ -433,6 +445,7 @@ async def experiment(
     include: set[str] | None = None,
     warm: bool = False,
     phase4_control: bool = False,
+    malformed: bool = False,
 ) -> dict[str, Any]:
     model.cache_size = 0
     model.fast_vectorization = mode != "baseline"
@@ -444,7 +457,7 @@ async def experiment(
         project_in_worker=mode != "baseline",
         contextual_triage=not phase4_control and mode != "baseline",
     )
-    catalog = workload(max(120, int(900 * seconds / 26)))
+    catalog = workload(max(120, int(1050 * seconds / 26)))
     measured: dict[str, list[dict[str, Any]]] = {}
     with TemporaryDirectory() as temp:
         folder = Path(temp)
@@ -464,6 +477,8 @@ async def experiment(
                     seconds,
                     burst,
                     prestart=warm and backend == "process",
+                    malformed=malformed,
+                    recover=name == "overload_recovery",
                 )
                 measured.setdefault(name, []).append(value)
                 print(
@@ -493,6 +508,7 @@ def main() -> None:
     parser.add_argument("--baseline", action="store_true")
     parser.add_argument("--warm", action="store_true")
     parser.add_argument("--phase4-control", action="store_true")
+    parser.add_argument("--malformed", action="store_true")
     parser.add_argument("--scenario", choices=[row[0] for row in LOADS], action="append")
     args = parser.parse_args()
     measured = asyncio.run(
@@ -504,6 +520,7 @@ def main() -> None:
             include=set(args.scenario) if args.scenario else None,
             warm=args.warm,
             phase4_control=args.phase4_control,
+            malformed=args.malformed,
         )
     )
     args.output.write_text(json.dumps(measured, indent=2) + "\n", encoding="utf-8")

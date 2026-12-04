@@ -15,7 +15,7 @@ from .policy import MonitorParams, Policy
 from .safe_export import Projection, project_normalized, safe_words
 from .verdict import HybridResult, Signal, aggregate
 
-ENGINE_VERSION = "hybrid/4"
+ENGINE_VERSION = "hybrid/5"
 _AI_NOTICE = r"(?:i am|i'm|you are speaking with) (?:an ai|an automated) (?:assistant|agent)"
 _RECORDING_NOTICE = r"(?:this call|this conversation) (?:is being|may be) recorded"
 _DISCLOSURE = re.compile(
