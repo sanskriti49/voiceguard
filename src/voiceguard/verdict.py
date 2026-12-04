@@ -60,11 +60,13 @@ def aggregate(
     audited: bool = True,
 ) -> HybridResult:
     merged: dict[tuple[object, ...], Signal] = {}
-    anchors: dict[tuple[str, str], set[tuple[object, ...]]] = {}
+    anchors: dict[tuple[str, str], dict[tuple[object, ...], float]] = {}
     for finding in findings:
         event_ref = finding.evidence.event_ref
         if finding.confirmed and event_ref is not None:
-            anchors.setdefault((finding.category, event_ref), set()).add(evidence_key(finding))
+            entries = anchors.setdefault((finding.category, event_ref), {})
+            identity = evidence_key(finding)
+            entries[identity] = max(entries.get(identity, 0), WEIGHTS[finding.severity])
     for finding in findings:
         evidence = finding.evidence
         key = evidence_key(finding)
@@ -76,9 +78,11 @@ def aggregate(
             and evidence.end is None
             and "context_cue" not in finding.sources
         ):
-            anchored = anchors.get((finding.category, evidence.event_ref), set())
+            anchored = anchors.get((finding.category, evidence.event_ref), {})
             if len(anchored) == 1:
-                key = next(iter(anchored))
+                anchor, severity = next(iter(anchored.items()))
+                if severity >= WEIGHTS[finding.severity]:
+                    key = anchor
         previous = merged.get(key)
         if previous is None:
             merged[key] = finding

@@ -425,11 +425,13 @@ class LiveCall:
         )
 
     def finish(self, watermark: int, *, interrupted: bool = False) -> tuple[CallInput, Work]:
+        if watermark != self.watermark and not interrupted:
+            raise StreamError("missing_sequence")
         if self.closed:
             return CallInput(
                 "stream", self.call, True, tuple(i.reason for i in self.issues)
             ), self.closed
-        if (self.pending or watermark != self.watermark) and not interrupted:
+        if self.pending and not interrupted:
             raise StreamError("missing_sequence")
         if not self.call.events:
             raise StreamError("empty_stream", 422)

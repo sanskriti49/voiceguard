@@ -2,6 +2,7 @@ import asyncio
 import json
 from threading import Event
 
+import httpx
 from fastapi.testclient import TestClient
 from test_service import KEY, configuration, next_turn, start_message
 
@@ -46,6 +47,15 @@ def test_aggregation_prefers_confirmed_anchor_in_both_orders_and_keeps_other_spa
         result_confirmed = next(f for f in result.findings if f.confirmed)
         assert result_confirmed.evidence == confirmed.evidence
         assert result_confirmed.sources == ("tier0", "tier1")
+
+
+def test_noncritical_anchor_cannot_absorb_critical_uncertainty():
+    observed = signal("observed", confirmed=True, start=0)
+    critical = signal("critical-model", severity="critical")
+    result = aggregate("fixture", "policy", None, [critical, observed, critical], [])
+    assert result.status is Outcome.VIOLATION
+    assert {f.rule_id for f in result.findings} == {"observed", "critical-model"}
+    assert not next(f for f in result.findings if f.severity == "critical").confirmed
 
 
 def test_queue_groups_prioritizes_and_preserves_all_records(tmp_path):
@@ -101,6 +111,13 @@ def test_stream_projection_fail_closed_and_retry(default_policy, tmp_path, monke
         response = client.post("/ingest/turn", headers=KEY, json=finish).json()
         assert response["durable"] and not response["result"]["complete"]
         assert client.post("/ingest/turn", headers=KEY, json=finish).json() == response
+        wrong = client.post("/ingest/turn", headers=KEY, json=finish | {"watermark": 2})
+        assert wrong.status_code == 409
+        assert wrong.json() == {"detail": "missing_sequence", "durable": False}
+        reused = start_message(body, stream) | {"call_id": "another-call"}
+        wrong = client.post("/ingest/turn", headers=KEY, json=reused)
+        assert wrong.status_code == 409
+        assert wrong.json() == {"detail": "stream_metadata_conflict", "durable": False}
         row = client.get("/calls/" + response["result"]["id"], headers=KEY).json()
         assert row["events"][-1]["text"] == "[redacted]"
 
@@ -134,6 +151,10 @@ def test_cancelled_stream_worker_keeps_exclusive_state(default_policy, tmp_path,
             )
             assert await asyncio.to_thread(entered.wait, 2)
             first.cancel()
+            await asyncio.sleep(0)
+            first.cancel()
+            done, _ = await asyncio.wait({first}, timeout=0.05)
+            assert not done
             final = asyncio.create_task(
                 state.stream(
                     "operator", decode({"type": "finish", "stream": stream, "watermark": 0})
@@ -147,5 +168,80 @@ def test_cancelled_stream_worker_keeps_exclusive_state(default_policy, tmp_path,
         finally:
             release.set()
             state.store.close()
+
+    asyncio.run(exercise())
+
+
+def test_duplicate_pending_jobs_have_one_dispatch(tmp_path, default_policy):
+    item = load_bytes(canonical(call("same-id", [turn("agent", NOTICE)])).encode(), ".json").calls[
+        0
+    ]
+    store = Store(tmp_path / "duplicate.db")
+    try:
+        job = store.job(item, default_policy.sha256)
+        pending, duplicates, _ = store.register("same-batch", [job, job], [])
+        assert pending == [job] and duplicates == 1
+        assert store.counts()["received"] == 2
+        assert store.counts()["pending"] == 1
+    finally:
+        store.close()
+
+
+def test_two_stream_receipts_only_count_one_durable_audit(tmp_path, default_policy):
+    raw = call("same-audit", [turn("agent", NOTICE)], agent_id="fixture")
+    with TestClient(create_app(configuration(tmp_path / "receipts.db"), default_policy)) as client:
+        ids = []
+        for stream in ("1" * 32, "2" * 32):
+            client.post(
+                "/ingest/turn", headers=KEY, json=start_message(raw, stream)
+            ).raise_for_status()
+            client.post(
+                "/ingest/turn", headers=KEY, json=next_turn(stream, raw["events"][0])
+            ).raise_for_status()
+            result = (
+                client.post(
+                    "/ingest/turn",
+                    headers=KEY,
+                    json={"type": "finish", "stream": stream, "watermark": 0},
+                )
+                .raise_for_status()
+                .json()
+            )
+            assert result["durable"]
+            ids.append(result["result"]["id"])
+        assert ids[0] == ids[1]
+        metrics = client.get("/metrics", headers=KEY).raise_for_status().text
+        assert "voiceguard_events_total 1.0" in metrics
+        assert 'voiceguard_calls_total{outcome="CLEAN"} 1.0' in metrics
+
+
+def test_upload_reservation_blocks_second_body_and_recovers(tmp_path, default_policy):
+    async def exercise():
+        app = create_app(configuration(tmp_path / "upload.db"), default_policy)
+        async with (
+            app.router.lifespan_context(app),
+            httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=app), base_url="http://fixture", headers=KEY
+            ) as client,
+        ):
+            reading = asyncio.Event()
+            release = asyncio.Event()
+
+            async def partial():
+                reading.set()
+                yield b"["
+                await release.wait()
+                yield b"]"
+
+            first = asyncio.create_task(client.post("/ingest", content=partial()))
+            try:
+                await asyncio.wait_for(reading.wait(), 2)
+                response = await client.post("/ingest", content=b"[]")
+                assert response.status_code == 429
+            finally:
+                release.set()
+                assert (await first).status_code == 422
+            good = await client.post("/ingest", json=call("next", [turn("agent", NOTICE)]))
+            assert good.status_code == 200 and good.json()["durable"]
 
     asyncio.run(exercise())

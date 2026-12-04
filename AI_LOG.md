@@ -71,3 +71,12 @@ Browser verification used a local synthetic file upload, redacted evidence highl
 - Stream finalization previously recalculated projection from raw text without incremental split findings. It now uses the same projections as adjudication, and privacy errors mask the affected text. Cancellation keeps a stream locked until the applying thread exits.
 - Valid Kafka messages could move to a dead letter after an audit storage failure. Tests now verify an uncommitted offset during the outage and idempotent handling on restart.
 - Fresh-checkout Docker testing exposed MSYS2 rewriting the Linux entrypoint and temporary-directory flags. The Make recipe now preserves container paths on Windows.
+
+## Stabilization
+
+- Duplicate stream finalization returned the historical receipt even when the requested watermark differed. A repeated cancellation could also cancel the task waiting for a thread that still owned mutable stream state. Exact retries remain idempotent, and the stripe now stays held through repeated cancellation.
+- Repeated pending jobs could dispatch more than once during a single registration. Admission now retains the duplicate accounting while emitting one pending job. Commit metrics count each durable job once.
+- Lower-severity confirmed evidence could absorb higher-severity contextual evidence on the same turn. The evidence merge now retains the separate escalation while continuing to collapse exact duplicates.
+- Kafka spool envelopes now reject duplicate keys and invalid checksum shape before file access. Permanent input errors and unavailable storage retain their different acknowledgement paths.
+- The historical 1.73 s peak p99 coincided with 1.41 s p99 offer-to-worker wait. Matched 90-second trials with identical synthetic partitions returned 140–185 ms before Phase 5 and 150–165 ms on Phase 5. The recorded spike did not reproduce, and the benchmark provides no basis for a scheduling or durability change. The cause of the individual queue spike remains unverified.
+- The Windows timer sometimes woke a producer a few milliseconds before the nominal offer. The benchmark retains nominal offer timestamps across every arm for comparability. This resolution limits precise interpretation of near-zero queue waits.

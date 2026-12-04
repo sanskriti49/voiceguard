@@ -351,8 +351,23 @@ def test_adapter_kafka_ack_order_and_safe_dlq(tmp_path):
         filename.write_bytes(data + b" ")
         await adapter.consume(Message())
 
+        class DuplicateField(Message):
+            def value(self):
+                payload = super().value()
+                return payload[:-1] + b', "checksum": "' + b"0" * 64 + b'"}'
+
+        await adapter.consume(DuplicateField())
+
     asyncio.run(check())
-    assert records == ["audits", "audited", "committed", "audits.dlq", "committed"]
+    assert records == [
+        "audits",
+        "audited",
+        "committed",
+        "audits.dlq",
+        "committed",
+        "audits.dlq",
+        "committed",
+    ]
 
 
 def test_postgres_translation_keeps_parameters_bound():

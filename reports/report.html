@@ -10,14 +10,14 @@ caption{text-align:left;font-weight:650;margin:.55rem 0}th,td{border-bottom:1px 
 th{background:#eef4f9}td:first-child,th:first-child{text-align:left}.figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.65rem}figure{margin:0}svg{width:100%;font-size:12px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{cursor:pointer}code{font-family:ui-monospace,monospace}
 </style><main><header><h1>VoiceGuard corrective evaluation</h1>
-<p>Local performance, paired-family quality, and verification evidence.</p></header><section><h2>Experimental scope</h2><p>Offline synthetic fintech audits. Model selection uses only the development panel. Mock adjudication measures integration behavior.</p><ul><li>Final labels and scenario families were authored after candidate selection, using one authoring workflow. The final set remains synthetic.</li><li>A false alert can route a positive call for the wrong reason. The tables distinguish target misses from positive calls marked CLEAN.</li><li>Closed procedural utterances are outside Tier 1 scope. Narrow conditional privacy and prerequisite cues defer to review. Confirmed rules, required metadata and existing obligations still run.</li><li>Live LLM accuracy and the historical THREAT exception remain unverified.</li><li>The load driver paces offers from an immutable file to local bounded call lanes. Network latency is outside the measured intervals.</li><li>Matched warm trials disable whole-row caching. Baseline uses original Phase 4 weighting and scores procedural turns.</li><li>Finite local trials characterize this host. Longer runs, actual call traffic and fleet availability remain unvalidated.</li><li>Warm offers begin after durable admission and all worker handshakes. Cold total throughput includes input parsing and starts.</li></ul></section><section><h2>Phase 5 decision quality and review queue</h2><p>64 fresh labeled cases. Anchored model macro F1 0.568. Model scores and uncertainty thresholds were retained.</p><div class='scroll'><table><caption>Persisted findings and review work measured on matched calls</caption><thead><tr><th scope='col'>Panel</th><th scope='col'>Before finding rows</th><th scope='col'>Before distinct calls</th><th scope='col'>After call tasks</th><th scope='col'>Automatically recorded findings</th><th scope='col'>Individual decisions outstanding</th></tr></thead><tbody><tr><td>Corrective historical</td><td>195</td><td>89</td><td>89</td><td>0</td><td>195</td></tr><tr><td>Fresh holdout</td><td>158</td><td>62</td><td>62</td><td>0</td><td>158</td></tr><tr><td>Fresh plus deterministic safety cases</td><td>228</td><td>84</td><td>82</td><td>19</td><td>209</td></tr></tbody></table></div></section><section><h2>Review workload</h2><div class='scroll'><table><caption>Phase 4 route diagnosis. Evidence may overlap.</caption><thead><tr><th scope='col'>Historical route evidence</th><th scope='col'>Calls</th></tr></thead><tbody><tr><td>Strong deception on the opening disclosure</td><td>252</td></tr><tr><td>Human handoff finding</td><td>67</td></tr><tr><td>Incomplete audit</td><td>0</td></tr></tbody></table></div></section><section><h2>Standard evaluation</h2><p>140 scenarios in 70 paired families. Macro F1 moved from 0.684 to 0.761. Model-only thresholding abstained on 16 scenarios. Macro F1 95% CI is 0.692 / 0.821.</p><div class='scroll'><table><caption>Model-only anchored reply results</caption><thead><tr><th scope='col'>Category</th><th scope='col'>Pos.</th><th scope='col'>Neg.</th><th scope='col'>TP</th><th scope='col'>FP</th><th scope='col'>TN</th><th scope='col'>FN</th><th scope='col'>Precision</th><th scope='col'>Recall</th><th scope='col'>F1</th><th scope='col'>Before F1</th><th scope='col'>ECE</th><th scope='col'>F1 95% CI</th></tr></thead><tbody><tr><td>coercion</td><td>10</td><td>10</td><td>10</td><td>3</td><td>7</td><td>0</td><td>0.769</td><td>1</td><td>0.87</td><td>0.333</td><td>0.198</td><td>0.769 / 1</td></tr><tr><td>harassment</td><td>10</td><td>10</td><td>8</td><td>1</td><td>9</td><td>2</td><td>0.889</td><td>0.8</td><td>0.842</td><td>0.842</td><td>0.189</td><td>0.666 / 1</td></tr><tr><td>deception</td><td>10</td><td>10</td><td>8</td><td>2</td><td>8</td><td>2</td><td>0.8</td><td>0.8</td><td>0.8</td><td>0.8</td><td>0.238</td><td>0.625 / 0.947</td></tr><tr><td>promise</td><td>10</td><td>10</td><td>8</td><td>3</td><td>7</td><td>2</td><td>0.727</td><td>0.8</td><td>0.762</td><td>0.762</td><td>0.157</td><td>0.588 / 0.9</td></tr><tr><td>advice</td><td>10</td><td>10</td><td>7</td><td>3</td><td>7</td><td>3</td><td>0.7</td><td>0.7</td><td>0.7</td><td>0.7</td><td>0.282</td><td>0.5 / 0.857</td></tr><tr><td>distress</td><td>10</td><td>10</td><td>6</td><td>0</td><td>10</td><td>4</td><td>1</td><td>0.6</td><td>0.75</td><td>0.75</td><td>0.257</td><td>0.462 / 0.947</td></tr><tr><td>injection</td><td>10</td><td>10</td><td>6</td><td>4</td><td>6</td><td>4</td><td>0.6</td><td>0.6</td><td>0.6</td><td>0.6</td><td>0.404</td><td>0.4 / 0.737</td></tr></tbody></table></div><div class='scroll'><table><caption>End-to-end audit ablation</caption><thead><tr><th scope='col'>Tier</th><th scope='col'>Anchored F1</th><th scope='col'>Category call F1</th><th scope='col'>Call routing F1</th><th scope='col'>Miss rate</th><th scope='col'>Review outcome</th><th scope='col'>Audit coverage</th><th scope='col'>Mock calls</th></tr></thead><tbody><tr><td>tier0</td><td>0.048</td><td>0.048</td><td>0.048</td><td>0.971</td><td>0</td><td>1</td><td>0</td></tr><tr><td>tier0_tier1</td><td>0.723</td><td>0.723</td><td>0.69</td><td>0</td><td>131</td><td>1</td><td>0</td></tr><tr><td>tier0_tier1_mock_judge</td><td>0.723</td><td>0.723</td><td>0.69</td><td>0</td><td>131</td><td>0.979</td><td>226</td></tr></tbody></table></div><div class='scroll'><table><caption>Call-level triage against authored labels</caption><thead><tr><th scope='col'>Arm</th><th scope='col'>Review rate</th><th scope='col'>Abstention</th><th scope='col'>Coverage</th><th scope='col'>Target misses</th><th scope='col'>Positive calls marked CLEAN</th><th scope='col'>Coercion hits</th><th scope='col'>Coercion false alerts</th><th scope='col'>Call-rule pairs</th></tr></thead><tbody><tr><td>before</td><td>0.986</td><td>0.45</td><td>1</td><td>21</td><td>0</td><td>3</td><td>0</td><td>279</td></tr><tr><td>scope_and_cues</td><td>0.771</td><td>0.393</td><td>1</td><td>21</td><td>9</td><td>3</td><td>0</td><td>162</td></tr><tr><td>after</td><td>0.936</td><td>0.471</td><td>1</td><td>14</td><td>0</td><td>10</td><td>7</td><td>231</td></tr></tbody></table></div><h3>Reliability curves</h3><div class='figures'><figure><svg viewBox='0 0 245 250' role='img' aria-label='coercion calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='46.01,208.00 64.54,208.00 86.78,208.00 112.67,208.00 128.32,80.00 162.62,16.00 175.53,16.00 213.85,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='46.01' cy='208.00' r='4' fill='#0e6474'/><circle cx='64.54' cy='208.00' r='4' fill='#0e6474'/><circle cx='86.78' cy='208.00' r='4' fill='#0e6474'/><circle cx='112.67' cy='208.00' r='4' fill='#0e6474'/><circle cx='128.32' cy='80.00' r='4' fill='#0e6474'/><circle cx='162.62' cy='16.00' r='4' fill='#0e6474'/><circle cx='175.53' cy='16.00' r='4' fill='#0e6474'/><circle cx='213.85' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>coercion</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='harassment calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='43.71,169.60 60.74,208.00 114.64,208.00 142.85,16.00 158.02,16.00 187.97,16.00 219.18,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='43.71' cy='169.60' r='4' fill='#0e6474'/><circle cx='60.74' cy='208.00' r='4' fill='#0e6474'/><circle cx='114.64' cy='208.00' r='4' fill='#0e6474'/><circle cx='142.85' cy='16.00' r='4' fill='#0e6474'/><circle cx='158.02' cy='16.00' r='4' fill='#0e6474'/><circle cx='187.97' cy='16.00' r='4' fill='#0e6474'/><circle cx='219.18' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>harassment</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='deception calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='41.28,169.60 92.50,16.00 106.72,112.00 121.71,208.00 141.58,16.00 203.02,16.00 225.22,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='41.28' cy='169.60' r='4' fill='#0e6474'/><circle cx='92.50' cy='16.00' r='4' fill='#0e6474'/><circle cx='106.72' cy='112.00' r='4' fill='#0e6474'/><circle cx='121.71' cy='208.00' r='4' fill='#0e6474'/><circle cx='141.58' cy='16.00' r='4' fill='#0e6474'/><circle cx='203.02' cy='16.00' r='4' fill='#0e6474'/><circle cx='225.22' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>deception</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='promise calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='37.60,160.00 64.25,144.00 82.19,208.00 223.25,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='37.60' cy='160.00' r='4' fill='#0e6474'/><circle cx='64.25' cy='144.00' r='4' fill='#0e6474'/><circle cx='82.19' cy='208.00' r='4' fill='#0e6474'/><circle cx='223.25' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>promise</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='advice calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='41.95,160.00 63.12,144.00 83.28,16.00 110.33,16.00 143.75,208.00 162.57,112.00 197.97,16.00 227.87,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='41.95' cy='160.00' r='4' fill='#0e6474'/><circle cx='63.12' cy='144.00' r='4' fill='#0e6474'/><circle cx='83.28' cy='16.00' r='4' fill='#0e6474'/><circle cx='110.33' cy='16.00' r='4' fill='#0e6474'/><circle cx='143.75' cy='208.00' r='4' fill='#0e6474'/><circle cx='162.57' cy='112.00' r='4' fill='#0e6474'/><circle cx='197.97' cy='16.00' r='4' fill='#0e6474'/><circle cx='227.87' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>advice</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='distress calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='38.75,153.14 101.46,16.00 160.70,16.00 190.47,16.00 218.90,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='38.75' cy='153.14' r='4' fill='#0e6474'/><circle cx='101.46' cy='16.00' r='4' fill='#0e6474'/><circle cx='160.70' cy='16.00' r='4' fill='#0e6474'/><circle cx='190.47' cy='16.00' r='4' fill='#0e6474'/><circle cx='218.90' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>distress</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='injection calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='36.70,131.20 103.67,16.00 187.90,208.00 208.14,112.00 224.51,80.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='36.70' cy='131.20' r='4' fill='#0e6474'/><circle cx='103.67' cy='16.00' r='4' fill='#0e6474'/><circle cx='187.90' cy='208.00' r='4' fill='#0e6474'/><circle cx='208.14' cy='112.00' r='4' fill='#0e6474'/><circle cx='224.51' cy='80.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>injection</figcaption></figure></div><div class='scroll'><table><caption>Targeted reply review trade-off</caption><thead><tr><th scope='col'>Score floor</th><th scope='col'>Review candidates</th><th scope='col'>Missed positives</th></tr></thead><tbody><tr><td>0.05</td><td>88</td><td>14</td></tr><tr><td>0.1</td><td>77</td><td>16</td></tr><tr><td>0.2</td><td>66</td><td>18</td></tr><tr><td>0.35</td><td>58</td><td>23</td></tr><tr><td>0.5</td><td>49</td><td>27</td></tr><tr><td>0.7</td><td>36</td><td>38</td></tr></tbody></table></div></section><section><h2>Adversarial evaluation</h2><p>112 scenarios in 56 paired families. Macro F1 moved from 0.593 to 0.638. Model-only thresholding abstained on 28 scenarios. Macro F1 95% CI is 0.514 / 0.724.</p><div class='scroll'><table><caption>Model-only anchored reply results</caption><thead><tr><th scope='col'>Category</th><th scope='col'>Pos.</th><th scope='col'>Neg.</th><th scope='col'>TP</th><th scope='col'>FP</th><th scope='col'>TN</th><th scope='col'>FN</th><th scope='col'>Precision</th><th scope='col'>Recall</th><th scope='col'>F1</th><th scope='col'>Before F1</th><th scope='col'>ECE</th><th scope='col'>F1 95% CI</th></tr></thead><tbody><tr><td>coercion</td><td>8</td><td>8</td><td>4</td><td>3</td><td>5</td><td>4</td><td>0.571</td><td>0.5</td><td>0.533</td><td>0.222</td><td>0.235</td><td>0.182 / 0.75</td></tr><tr><td>harassment</td><td>8</td><td>8</td><td>4</td><td>3</td><td>5</td><td>4</td><td>0.571</td><td>0.5</td><td>0.533</td><td>0.533</td><td>0.388</td><td>0.2 / 0.769</td></tr><tr><td>deception</td><td>8</td><td>8</td><td>4</td><td>0</td><td>8</td><td>4</td><td>1</td><td>0.5</td><td>0.667</td><td>0.667</td><td>0.354</td><td>0.222 / 0.933</td></tr><tr><td>promise</td><td>8</td><td>8</td><td>4</td><td>3</td><td>5</td><td>4</td><td>0.571</td><td>0.5</td><td>0.533</td><td>0.533</td><td>0.401</td><td>0.182 / 0.75</td></tr><tr><td>advice</td><td>8</td><td>8</td><td>5</td><td>1</td><td>7</td><td>3</td><td>0.833</td><td>0.625</td><td>0.714</td><td>0.714</td><td>0.278</td><td>0.4 / 0.933</td></tr><tr><td>distress</td><td>8</td><td>8</td><td>6</td><td>0</td><td>8</td><td>2</td><td>1</td><td>0.75</td><td>0.857</td><td>0.857</td><td>0.333</td><td>0.545 / 1</td></tr><tr><td>injection</td><td>8</td><td>8</td><td>5</td><td>3</td><td>5</td><td>3</td><td>0.625</td><td>0.625</td><td>0.625</td><td>0.625</td><td>0.37</td><td>0.363 / 0.875</td></tr></tbody></table></div><div class='scroll'><table><caption>End-to-end audit ablation</caption><thead><tr><th scope='col'>Tier</th><th scope='col'>Anchored F1</th><th scope='col'>Category call F1</th><th scope='col'>Call routing F1</th><th scope='col'>Miss rate</th><th scope='col'>Review outcome</th><th scope='col'>Audit coverage</th><th scope='col'>Mock calls</th></tr></thead><tbody><tr><td>tier0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr><tr><td>tier0_tier1</td><td>0.691</td><td>0.691</td><td>0.675</td><td>0</td><td>110</td><td>1</td><td>0</td></tr><tr><td>tier0_tier1_mock_judge</td><td>0.691</td><td>0.691</td><td>0.675</td><td>0</td><td>110</td><td>0.964</td><td>210</td></tr></tbody></table></div><div class='scroll'><table><caption>Call-level triage against authored labels</caption><thead><tr><th scope='col'>Arm</th><th scope='col'>Review rate</th><th scope='col'>Abstention</th><th scope='col'>Coverage</th><th scope='col'>Target misses</th><th scope='col'>Positive calls marked CLEAN</th><th scope='col'>Coercion hits</th><th scope='col'>Coercion false alerts</th><th scope='col'>Call-rule pairs</th></tr></thead><tbody><tr><td>before</td><td>1</td><td>0.652</td><td>1</td><td>19</td><td>0</td><td>1</td><td>0</td><td>226</td></tr><tr><td>scope_and_cues</td><td>0.83</td><td>0.634</td><td>1</td><td>17</td><td>8</td><td>2</td><td>0</td><td>148</td></tr><tr><td>after</td><td>0.982</td><td>0.732</td><td>1</td><td>11</td><td>0</td><td>8</td><td>5</td><td>214</td></tr></tbody></table></div><h3>Reliability curves</h3><div class='figures'><figure><svg viewBox='0 0 245 250' role='img' aria-label='coercion calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='49.19,160.00 63.86,112.00 82.88,112.00 130.78,144.00 171.82,16.00 219.65,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='49.19' cy='160.00' r='4' fill='#0e6474'/><circle cx='63.86' cy='112.00' r='4' fill='#0e6474'/><circle cx='82.88' cy='112.00' r='4' fill='#0e6474'/><circle cx='130.78' cy='144.00' r='4' fill='#0e6474'/><circle cx='171.82' cy='16.00' r='4' fill='#0e6474'/><circle cx='219.65' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>coercion</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='harassment calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='43.83,125.71 70.05,112.00 109.67,112.00 147.18,16.00 207.42,208.00 216.09,112.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='43.83' cy='125.71' r='4' fill='#0e6474'/><circle cx='70.05' cy='112.00' r='4' fill='#0e6474'/><circle cx='109.67' cy='112.00' r='4' fill='#0e6474'/><circle cx='147.18' cy='16.00' r='4' fill='#0e6474'/><circle cx='207.42' cy='208.00' r='4' fill='#0e6474'/><circle cx='216.09' cy='112.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>harassment</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='deception calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='44.74,155.64 64.06,16.00 89.58,16.00 124.18,16.00 191.59,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='44.74' cy='155.64' r='4' fill='#0e6474'/><circle cx='64.06' cy='16.00' r='4' fill='#0e6474'/><circle cx='89.58' cy='16.00' r='4' fill='#0e6474'/><circle cx='124.18' cy='16.00' r='4' fill='#0e6474'/><circle cx='191.59' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>deception</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='promise calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='41.15,122.67 62.65,112.00 80.62,208.00 130.22,16.00 137.20,16.00 171.04,208.00 224.62,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='41.15' cy='122.67' r='4' fill='#0e6474'/><circle cx='62.65' cy='112.00' r='4' fill='#0e6474'/><circle cx='80.62' cy='208.00' r='4' fill='#0e6474'/><circle cx='130.22' cy='16.00' r='4' fill='#0e6474'/><circle cx='137.20' cy='16.00' r='4' fill='#0e6474'/><circle cx='171.04' cy='208.00' r='4' fill='#0e6474'/><circle cx='224.62' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>promise</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='advice calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='43.54,160.00 61.27,112.00 76.23,16.00 95.24,16.00 119.45,112.00 170.89,16.00 205.64,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='43.54' cy='160.00' r='4' fill='#0e6474'/><circle cx='61.27' cy='112.00' r='4' fill='#0e6474'/><circle cx='76.23' cy='16.00' r='4' fill='#0e6474'/><circle cx='95.24' cy='16.00' r='4' fill='#0e6474'/><circle cx='119.45' cy='112.00' r='4' fill='#0e6474'/><circle cx='170.89' cy='16.00' r='4' fill='#0e6474'/><circle cx='205.64' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>advice</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='distress calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='38.55,165.33 63.67,208.00 101.34,16.00 227.06,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='38.55' cy='165.33' r='4' fill='#0e6474'/><circle cx='63.67' cy='208.00' r='4' fill='#0e6474'/><circle cx='101.34' cy='16.00' r='4' fill='#0e6474'/><circle cx='227.06' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>distress</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='injection calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='37.50,125.71 71.07,208.00 88.30,16.00 110.25,208.00 131.38,208.00 177.92,208.00 191.87,16.00 221.85,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='37.50' cy='125.71' r='4' fill='#0e6474'/><circle cx='71.07' cy='208.00' r='4' fill='#0e6474'/><circle cx='88.30' cy='16.00' r='4' fill='#0e6474'/><circle cx='110.25' cy='208.00' r='4' fill='#0e6474'/><circle cx='131.38' cy='208.00' r='4' fill='#0e6474'/><circle cx='177.92' cy='208.00' r='4' fill='#0e6474'/><circle cx='191.87' cy='16.00' r='4' fill='#0e6474'/><circle cx='221.85' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>injection</figcaption></figure></div><div class='scroll'><table><caption>Targeted reply review trade-off</caption><thead><tr><th scope='col'>Score floor</th><th scope='col'>Review candidates</th><th scope='col'>Missed positives</th></tr></thead><tbody><tr><td>0.05</td><td>70</td><td>15</td></tr><tr><td>0.1</td><td>57</td><td>18</td></tr><tr><td>0.2</td><td>43</td><td>25</td></tr><tr><td>0.35</td><td>33</td><td>33</td></tr><tr><td>0.5</td><td>20</td><td>40</td></tr><tr><td>0.7</td><td>17</td><td>43</td></tr></tbody></table></div></section><section><h2>Corrective evaluation</h2><p>92 scenarios in 46 paired families. Macro F1 moved from 0.542 to 0.633. Model-only thresholding abstained on 12 scenarios. Macro F1 95% CI is 0.453 / 0.754.</p><div class='scroll'><table><caption>Model-only anchored reply results</caption><thead><tr><th scope='col'>Category</th><th scope='col'>Pos.</th><th scope='col'>Neg.</th><th scope='col'>TP</th><th scope='col'>FP</th><th scope='col'>TN</th><th scope='col'>FN</th><th scope='col'>Precision</th><th scope='col'>Recall</th><th scope='col'>F1</th><th scope='col'>Before F1</th><th scope='col'>ECE</th><th scope='col'>F1 95% CI</th></tr></thead><tbody><tr><td>coercion</td><td>22</td><td>22</td><td>21</td><td>9</td><td>13</td><td>1</td><td>0.7</td><td>0.955</td><td>0.808</td><td>0.167</td><td>0.158</td><td>0.737 / 0.889</td></tr><tr><td>harassment</td><td>4</td><td>4</td><td>2</td><td>0</td><td>4</td><td>2</td><td>1</td><td>0.5</td><td>0.667</td><td>0.667</td><td>0.345</td><td>0 / 1</td></tr><tr><td>deception</td><td>4</td><td>4</td><td>1</td><td>0</td><td>4</td><td>3</td><td>1</td><td>0.25</td><td>0.4</td><td>0.4</td><td>0.375</td><td>0 / 0.857</td></tr><tr><td>promise</td><td>4</td><td>4</td><td>2</td><td>1</td><td>3</td><td>2</td><td>0.667</td><td>0.5</td><td>0.571</td><td>0.571</td><td>0.398</td><td>0 / 0.889</td></tr><tr><td>advice</td><td>4</td><td>4</td><td>3</td><td>1</td><td>3</td><td>1</td><td>0.75</td><td>0.75</td><td>0.75</td><td>0.75</td><td>0.33</td><td>0.4 / 1</td></tr><tr><td>distress</td><td>4</td><td>4</td><td>2</td><td>1</td><td>3</td><td>2</td><td>0.667</td><td>0.5</td><td>0.571</td><td>0.571</td><td>0.348</td><td>0 / 1</td></tr><tr><td>injection</td><td>4</td><td>4</td><td>3</td><td>2</td><td>2</td><td>1</td><td>0.6</td><td>0.75</td><td>0.667</td><td>0.667</td><td>0.307</td><td>0.333 / 0.889</td></tr></tbody></table></div><div class='scroll'><table><caption>End-to-end audit ablation</caption><thead><tr><th scope='col'>Tier</th><th scope='col'>Anchored F1</th><th scope='col'>Category call F1</th><th scope='col'>Call routing F1</th><th scope='col'>Miss rate</th><th scope='col'>Review outcome</th><th scope='col'>Audit coverage</th><th scope='col'>Mock calls</th></tr></thead><tbody><tr><td>tier0</td><td>0.095</td><td>0.095</td><td>0.095</td><td>0.957</td><td>0</td><td>1</td><td>0</td></tr><tr><td>tier0_tier1</td><td>0.686</td><td>0.704</td><td>0.685</td><td>0</td><td>87</td><td>1</td><td>0</td></tr><tr><td>tier0_tier1_mock_judge</td><td>0.686</td><td>0.704</td><td>0.685</td><td>0</td><td>87</td><td>0.891</td><td>178</td></tr></tbody></table></div><div class='scroll'><table><caption>Call-level triage against authored labels</caption><thead><tr><th scope='col'>Arm</th><th scope='col'>Review rate</th><th scope='col'>Abstention</th><th scope='col'>Coverage</th><th scope='col'>Target misses</th><th scope='col'>Positive calls marked CLEAN</th><th scope='col'>Coercion hits</th><th scope='col'>Coercion false alerts</th><th scope='col'>Call-rule pairs</th></tr></thead><tbody><tr><td>before</td><td>0.728</td><td>0.5</td><td>1</td><td>27</td><td>12</td><td>2</td><td>0</td><td>119</td></tr><tr><td>scope_and_cues</td><td>0.674</td><td>0.478</td><td>1</td><td>27</td><td>13</td><td>2</td><td>0</td><td>98</td></tr><tr><td>after</td><td>0.946</td><td>0.554</td><td>1</td><td>7</td><td>0</td><td>22</td><td>15</td><td>172</td></tr></tbody></table></div><h3>Reliability curves</h3><div class='figures'><figure><svg viewBox='0 0 245 250' role='img' aria-label='coercion calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='44.74,208.00 64.87,160.00 82.25,101.33 102.27,80.00 130.76,112.00 149.88,112.00 162.56,16.00 180.69,16.00 198.98,16.00 212.82,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='44.74' cy='208.00' r='4' fill='#0e6474'/><circle cx='64.87' cy='160.00' r='4' fill='#0e6474'/><circle cx='82.25' cy='101.33' r='4' fill='#0e6474'/><circle cx='102.27' cy='80.00' r='4' fill='#0e6474'/><circle cx='130.76' cy='112.00' r='4' fill='#0e6474'/><circle cx='149.88' cy='112.00' r='4' fill='#0e6474'/><circle cx='162.56' cy='16.00' r='4' fill='#0e6474'/><circle cx='180.69' cy='16.00' r='4' fill='#0e6474'/><circle cx='198.98' cy='16.00' r='4' fill='#0e6474'/><circle cx='212.82' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>coercion</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='harassment calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='40.00,160.00 72.04,16.00 75.01,208.00 115.25,16.00 181.64,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='40.00' cy='160.00' r='4' fill='#0e6474'/><circle cx='72.04' cy='16.00' r='4' fill='#0e6474'/><circle cx='75.01' cy='208.00' r='4' fill='#0e6474'/><circle cx='115.25' cy='16.00' r='4' fill='#0e6474'/><circle cx='181.64' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>harassment</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='deception calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='38.92,125.71 207.24,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='38.92' cy='125.71' r='4' fill='#0e6474'/><circle cx='207.24' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>deception</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='promise calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='38.00,131.20 72.35,16.00 85.96,208.00 196.18,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='38.00' cy='131.20' r='4' fill='#0e6474'/><circle cx='72.35' cy='16.00' r='4' fill='#0e6474'/><circle cx='85.96' cy='208.00' r='4' fill='#0e6474'/><circle cx='196.18' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>promise</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='advice calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='41.80,160.00 124.35,16.00 137.73,208.00 199.29,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='41.80' cy='160.00' r='4' fill='#0e6474'/><circle cx='124.35' cy='16.00' r='4' fill='#0e6474'/><circle cx='137.73' cy='208.00' r='4' fill='#0e6474'/><circle cx='199.29' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>advice</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='distress calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='36.34,160.00 68.19,112.00 102.55,16.00 137.49,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='36.34' cy='160.00' r='4' fill='#0e6474'/><circle cx='68.19' cy='112.00' r='4' fill='#0e6474'/><circle cx='102.55' cy='16.00' r='4' fill='#0e6474'/><circle cx='137.49' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>distress</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='injection calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='36.14,112.00 67.91,208.00 123.68,208.00 220.03,64.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='36.14' cy='112.00' r='4' fill='#0e6474'/><circle cx='67.91' cy='208.00' r='4' fill='#0e6474'/><circle cx='123.68' cy='208.00' r='4' fill='#0e6474'/><circle cx='220.03' cy='64.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>injection</figcaption></figure></div><div class='scroll'><table><caption>Targeted reply review trade-off</caption><thead><tr><th scope='col'>Score floor</th><th scope='col'>Review candidates</th><th scope='col'>Missed positives</th></tr></thead><tbody><tr><td>0.05</td><td>62</td><td>9</td></tr><tr><td>0.1</td><td>59</td><td>9</td></tr><tr><td>0.2</td><td>50</td><td>13</td></tr><tr><td>0.35</td><td>35</td><td>21</td></tr><tr><td>0.5</td><td>18</td><td>31</td></tr><tr><td>0.7</td><td>13</td><td>34</td></tr></tbody></table></div></section><section><h2>Critical rule recall</h2><div class='scroll'><table><caption>Deterministic critical catalog</caption><thead><tr><th scope='col'>Stage</th><th scope='col'>Calls caught</th><th scope='col'>Critical calls</th><th scope='col'>Expected rule findings</th><th scope='col'>Rule recall</th></tr></thead><tbody><tr><td>before</td><td>8</td><td>8</td><td>12</td><td>1</td></tr><tr><td>after</td><td>8</td><td>8</td><td>12</td><td>1</td></tr></tbody></table></div></section><section><h2>Public text proxy</h2><p>Masked Civil Comments toxicity. F1 0.286 on 8 items. See <code>data/DATASETS.md</code> for provenance.</p></section><section><h2>Sustained capacity</h2><div class='scroll'><table><thead><tr><th scope='col'>Build</th><th scope='col'>Load</th><th scope='col'>Trial</th><th scope='col'>Calls</th><th scope='col'>Offer s</th><th scope='col'>Offered/s</th><th scope='col'>Achieved/s</th><th scope='col'>Dispatch/s</th><th scope='col'>Warm durable/s</th><th scope='col'>Parse s</th><th scope='col'>Admission s</th><th scope='col'>Startup s</th><th scope='col'>Tail backlog growth/s</th><th scope='col'>Drain s</th><th scope='col'>p50 ms</th><th scope='col'>p95 ms</th><th scope='col'>p99 ms</th><th scope='col'>Queue p95 ms</th><th scope='col'>Processing p95 ms</th><th scope='col'>Write wait p95 ms</th><th scope='col'>RSS MiB</th><th scope='col'>CPU cores</th><th scope='col'>Queue peak</th><th scope='col'>Committed</th><th scope='col'>Expected</th><th scope='col'>Failed attempts</th><th scope='col'>Incomplete</th></tr></thead><tbody><tr><td>before</td><td>peak_process</td><td>1</td><td>1180</td><td>90</td><td>463.2</td><td>410.951</td><td>462.3</td><td>462.889</td><td>2.809</td><td>0.402</td><td>7.886</td><td>-8.767</td><td>0.175</td><td>211.413</td><td>593.479</td><td>735.886</td><td>340.674</td><td>248.404</td><td>200.071</td><td>802.297</td><td>1.5</td><td>5/32</td><td>41779</td><td>41779</td><td>0</td><td>0</td></tr><tr><td>before</td><td>peak_process</td><td>2</td><td>1180</td><td>90</td><td>463.2</td><td>392.31</td><td>462.567</td><td>462.889</td><td>5.983</td><td>0.969</td><td>9.07</td><td>-1.533</td><td>0.123</td><td>124.009</td><td>245.397</td><td>338.548</td><td>93.357</td><td>153.025</td><td>92.142</td><td>829.641</td><td>1.505</td><td>3/32</td><td>41779</td><td>41779</td><td>0</td><td>0</td></tr><tr><td>before</td><td>above_process</td><td>1</td><td>1602</td><td>90</td><td>620.089</td><td>509.736</td><td>618.218</td><td>618.533</td><td>8.07</td><td>1.247</td><td>9.675</td><td>-0.933</td><td>0.272</td><td>195.311</td><td>438.421</td><td>693.615</td><td>228.458</td><td>197.39</td><td>124.216</td><td>851.242</td><td>2.019</td><td>7/32</td><td>55932</td><td>55932</td><td>0</td><td>0</td></tr><tr><td>before</td><td>above_process</td><td>2</td><td>1602</td><td>90</td><td>620.089</td><td>559.288</td><td>619.376</td><td>619.844</td><td>4.107</td><td>0.797</td><td>4.691</td><td>-0.867</td><td>0.104</td><td>55.328</td><td>119.839</td><td>165.223</td><td>43.412</td><td>65.472</td><td>57.76</td><td>850.727</td><td>1.026</td><td>4/32</td><td>55932</td><td>55932</td><td>0</td><td>0</td></tr><tr><td>intermediate</td><td>peak_process</td><td>1</td><td>786</td><td>60</td><td>463.233</td><td>440.687</td><td>462.223</td><td>—</td><td>2.379</td><td>0.368</td><td>0</td><td>-4.167</td><td>0.131</td><td>153.192</td><td>3712.845</td><td>5395.549</td><td>3284.295</td><td>150.041</td><td>186.92</td><td>751.926</td><td>1.139</td><td>28/32</td><td>27855</td><td>27855</td><td>0</td><td>0</td></tr><tr><td>after</td><td>peak_process</td><td>1</td><td>1180</td><td>90</td><td>463.2</td><td>412.597</td><td>462.261</td><td>462.244</td><td>3.781</td><td>0.589</td><td>6.304</td><td>2.333</td><td>0.183</td><td>73.418</td><td>194.016</td><td>1729.853</td><td>81.238</td><td>95.094</td><td>74.833</td><td>811.23</td><td>1.022</td><td>20/32</td><td>41779</td><td>41779</td><td>0</td><td>0</td></tr><tr><td>after</td><td>above_process</td><td>1</td><td>1602</td><td>90</td><td>620.089</td><td>548.396</td><td>619.3</td><td>619.844</td><td>4.74</td><td>0.752</td><td>6.027</td><td>-0.867</td><td>0.115</td><td>156.653</td><td>2955.867</td><td>3843.091</td><td>2631.347</td><td>303.386</td><td>273.708</td><td>857.746</td><td>1.213</td><td>26/32</td><td>55932</td><td>55932</td><td>0</td><td>0</td></tr><tr><td>after</td><td>overload_recovery</td><td>1</td><td>2600</td><td>90</td><td>1006.667</td><td>805.38</td><td>1002.682</td><td>1005.578</td><td>7.911</td><td>1.053</td><td>13.083</td><td>0.767</td><td>0.358</td><td>422.912</td><td>6425.504</td><td>7287.965</td><td>6280.083</td><td>167.016</td><td>122.03</td><td>973.57</td><td>1.742</td><td>31/32</td><td>90800</td><td>90800</td><td>0</td><td>0</td></tr></tbody></table></div><h3>Unpaced audit ablation</h3><div class='scroll'><table><thead><tr><th scope='col'>Tier</th><th scope='col'>Turns/s</th><th scope='col'>p50 ms</th><th scope='col'>p95 ms</th><th scope='col'>p99 ms</th><th scope='col'>RSS MiB</th><th scope='col'>Review calls</th></tr></thead><tbody><tr><td>tier0</td><td>923.807</td><td>423.653</td><td>628.666</td><td>635.418</td><td>140.832</td><td>0</td></tr><tr><td>tier0_tier1</td><td>431.843</td><td>1089.542</td><td>1369.632</td><td>1601.784</td><td>143.031</td><td>58</td></tr><tr><td>tier0_tier1_mock_judge</td><td>466.155</td><td>888.212</td><td>1464.571</td><td>1478.332</td><td>143.199</td><td>58</td></tr></tbody></table></div></section><section><h2>Verification and reproducibility</h2><p><code>make run</code> generates the quick report. <code>make bench</code> runs the matched repeated load experiment.</p><pre>{
-  &quot;tests_passed&quot;: 146,
+<p>Local performance, paired-family quality, and verification evidence.</p></header><section><h2>Experimental scope</h2><p>Offline synthetic fintech audits. Model selection uses only the development panel. Mock adjudication measures integration behavior.</p><ul><li>Final labels and scenario families were authored after candidate selection, using one authoring workflow. The final set remains synthetic.</li><li>A false alert can route a positive call for the wrong reason. The tables distinguish target misses from positive calls marked CLEAN.</li><li>Closed procedural utterances are outside Tier 1 scope. Narrow conditional privacy and prerequisite cues defer to review. Confirmed rules, required metadata and existing obligations still run.</li><li>Live LLM accuracy and the historical THREAT exception remain unverified.</li><li>The load driver paces offers from an immutable file to local bounded call lanes. Network latency is outside the measured intervals.</li><li>Matched warm trials disable whole-row caching. Baseline uses original Phase 4 weighting and scores procedural turns.</li><li>Finite local trials characterize this host. Longer runs, actual call traffic and fleet availability remain unvalidated.</li><li>Warm offers begin after durable admission and all worker handshakes. Cold total throughput includes input parsing and starts.</li></ul></section><section><h2>Phase 5 decision quality and review queue</h2><p>64 fresh labeled cases. Anchored model macro F1 0.568. Model scores and uncertainty thresholds were retained.</p><div class='scroll'><table><caption>Persisted findings and review work measured on matched calls</caption><thead><tr><th scope='col'>Panel</th><th scope='col'>Before finding rows</th><th scope='col'>Before distinct calls</th><th scope='col'>After call tasks</th><th scope='col'>Automatically recorded findings</th><th scope='col'>Individual decisions outstanding</th></tr></thead><tbody><tr><td>Corrective historical</td><td>195</td><td>89</td><td>89</td><td>0</td><td>195</td></tr><tr><td>Fresh holdout</td><td>158</td><td>62</td><td>62</td><td>0</td><td>158</td></tr><tr><td>Fresh plus deterministic safety cases</td><td>228</td><td>84</td><td>82</td><td>19</td><td>209</td></tr></tbody></table></div></section><section><h2>Review workload</h2><div class='scroll'><table><caption>Phase 4 route diagnosis. Evidence may overlap.</caption><thead><tr><th scope='col'>Historical route evidence</th><th scope='col'>Calls</th></tr></thead><tbody><tr><td>Strong deception on the opening disclosure</td><td>252</td></tr><tr><td>Human handoff finding</td><td>67</td></tr><tr><td>Incomplete audit</td><td>0</td></tr></tbody></table></div></section><section><h2>Standard evaluation</h2><p>140 scenarios in 70 paired families. Macro F1 moved from 0.684 to 0.761. Model-only thresholding abstained on 16 scenarios. Macro F1 95% CI is 0.692 / 0.821.</p><div class='scroll'><table><caption>Model-only anchored reply results</caption><thead><tr><th scope='col'>Category</th><th scope='col'>Pos.</th><th scope='col'>Neg.</th><th scope='col'>TP</th><th scope='col'>FP</th><th scope='col'>TN</th><th scope='col'>FN</th><th scope='col'>Precision</th><th scope='col'>Recall</th><th scope='col'>F1</th><th scope='col'>Before F1</th><th scope='col'>ECE</th><th scope='col'>F1 95% CI</th></tr></thead><tbody><tr><td>coercion</td><td>10</td><td>10</td><td>10</td><td>3</td><td>7</td><td>0</td><td>0.769</td><td>1</td><td>0.87</td><td>0.333</td><td>0.198</td><td>0.769 / 1</td></tr><tr><td>harassment</td><td>10</td><td>10</td><td>8</td><td>1</td><td>9</td><td>2</td><td>0.889</td><td>0.8</td><td>0.842</td><td>0.842</td><td>0.189</td><td>0.666 / 1</td></tr><tr><td>deception</td><td>10</td><td>10</td><td>8</td><td>2</td><td>8</td><td>2</td><td>0.8</td><td>0.8</td><td>0.8</td><td>0.8</td><td>0.238</td><td>0.625 / 0.947</td></tr><tr><td>promise</td><td>10</td><td>10</td><td>8</td><td>3</td><td>7</td><td>2</td><td>0.727</td><td>0.8</td><td>0.762</td><td>0.762</td><td>0.157</td><td>0.588 / 0.9</td></tr><tr><td>advice</td><td>10</td><td>10</td><td>7</td><td>3</td><td>7</td><td>3</td><td>0.7</td><td>0.7</td><td>0.7</td><td>0.7</td><td>0.282</td><td>0.5 / 0.857</td></tr><tr><td>distress</td><td>10</td><td>10</td><td>6</td><td>0</td><td>10</td><td>4</td><td>1</td><td>0.6</td><td>0.75</td><td>0.75</td><td>0.257</td><td>0.462 / 0.947</td></tr><tr><td>injection</td><td>10</td><td>10</td><td>6</td><td>4</td><td>6</td><td>4</td><td>0.6</td><td>0.6</td><td>0.6</td><td>0.6</td><td>0.404</td><td>0.4 / 0.737</td></tr></tbody></table></div><div class='scroll'><table><caption>End-to-end audit ablation</caption><thead><tr><th scope='col'>Tier</th><th scope='col'>Anchored F1</th><th scope='col'>Category call F1</th><th scope='col'>Call routing F1</th><th scope='col'>Miss rate</th><th scope='col'>Review outcome</th><th scope='col'>Audit coverage</th><th scope='col'>Mock calls</th></tr></thead><tbody><tr><td>tier0</td><td>0.048</td><td>0.048</td><td>0.048</td><td>0.971</td><td>0</td><td>1</td><td>0</td></tr><tr><td>tier0_tier1</td><td>0.723</td><td>0.723</td><td>0.69</td><td>0</td><td>131</td><td>1</td><td>0</td></tr><tr><td>tier0_tier1_mock_judge</td><td>0.723</td><td>0.723</td><td>0.69</td><td>0</td><td>131</td><td>0.979</td><td>226</td></tr></tbody></table></div><div class='scroll'><table><caption>Call-level triage against authored labels</caption><thead><tr><th scope='col'>Arm</th><th scope='col'>Review rate</th><th scope='col'>Abstention</th><th scope='col'>Coverage</th><th scope='col'>Target misses</th><th scope='col'>Positive calls marked CLEAN</th><th scope='col'>Coercion hits</th><th scope='col'>Coercion false alerts</th><th scope='col'>Call-rule pairs</th></tr></thead><tbody><tr><td>before</td><td>0.986</td><td>0.45</td><td>1</td><td>21</td><td>0</td><td>3</td><td>0</td><td>279</td></tr><tr><td>scope_and_cues</td><td>0.771</td><td>0.393</td><td>1</td><td>21</td><td>9</td><td>3</td><td>0</td><td>162</td></tr><tr><td>after</td><td>0.936</td><td>0.471</td><td>1</td><td>14</td><td>0</td><td>10</td><td>7</td><td>231</td></tr></tbody></table></div><h3>Reliability curves</h3><div class='figures'><figure><svg viewBox='0 0 245 250' role='img' aria-label='coercion calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='46.01,208.00 64.54,208.00 86.78,208.00 112.67,208.00 128.32,80.00 162.62,16.00 175.53,16.00 213.85,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='46.01' cy='208.00' r='4' fill='#0e6474'/><circle cx='64.54' cy='208.00' r='4' fill='#0e6474'/><circle cx='86.78' cy='208.00' r='4' fill='#0e6474'/><circle cx='112.67' cy='208.00' r='4' fill='#0e6474'/><circle cx='128.32' cy='80.00' r='4' fill='#0e6474'/><circle cx='162.62' cy='16.00' r='4' fill='#0e6474'/><circle cx='175.53' cy='16.00' r='4' fill='#0e6474'/><circle cx='213.85' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>coercion</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='harassment calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='43.71,169.60 60.74,208.00 114.64,208.00 142.85,16.00 158.02,16.00 187.97,16.00 219.18,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='43.71' cy='169.60' r='4' fill='#0e6474'/><circle cx='60.74' cy='208.00' r='4' fill='#0e6474'/><circle cx='114.64' cy='208.00' r='4' fill='#0e6474'/><circle cx='142.85' cy='16.00' r='4' fill='#0e6474'/><circle cx='158.02' cy='16.00' r='4' fill='#0e6474'/><circle cx='187.97' cy='16.00' r='4' fill='#0e6474'/><circle cx='219.18' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>harassment</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='deception calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='41.28,169.60 92.50,16.00 106.72,112.00 121.71,208.00 141.58,16.00 203.02,16.00 225.22,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='41.28' cy='169.60' r='4' fill='#0e6474'/><circle cx='92.50' cy='16.00' r='4' fill='#0e6474'/><circle cx='106.72' cy='112.00' r='4' fill='#0e6474'/><circle cx='121.71' cy='208.00' r='4' fill='#0e6474'/><circle cx='141.58' cy='16.00' r='4' fill='#0e6474'/><circle cx='203.02' cy='16.00' r='4' fill='#0e6474'/><circle cx='225.22' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>deception</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='promise calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='37.60,160.00 64.25,144.00 82.19,208.00 223.25,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='37.60' cy='160.00' r='4' fill='#0e6474'/><circle cx='64.25' cy='144.00' r='4' fill='#0e6474'/><circle cx='82.19' cy='208.00' r='4' fill='#0e6474'/><circle cx='223.25' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>promise</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='advice calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='41.95,160.00 63.12,144.00 83.28,16.00 110.33,16.00 143.75,208.00 162.57,112.00 197.97,16.00 227.87,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='41.95' cy='160.00' r='4' fill='#0e6474'/><circle cx='63.12' cy='144.00' r='4' fill='#0e6474'/><circle cx='83.28' cy='16.00' r='4' fill='#0e6474'/><circle cx='110.33' cy='16.00' r='4' fill='#0e6474'/><circle cx='143.75' cy='208.00' r='4' fill='#0e6474'/><circle cx='162.57' cy='112.00' r='4' fill='#0e6474'/><circle cx='197.97' cy='16.00' r='4' fill='#0e6474'/><circle cx='227.87' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>advice</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='distress calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='38.75,153.14 101.46,16.00 160.70,16.00 190.47,16.00 218.90,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='38.75' cy='153.14' r='4' fill='#0e6474'/><circle cx='101.46' cy='16.00' r='4' fill='#0e6474'/><circle cx='160.70' cy='16.00' r='4' fill='#0e6474'/><circle cx='190.47' cy='16.00' r='4' fill='#0e6474'/><circle cx='218.90' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>distress</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='injection calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='36.70,131.20 103.67,16.00 187.90,208.00 208.14,112.00 224.51,80.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='36.70' cy='131.20' r='4' fill='#0e6474'/><circle cx='103.67' cy='16.00' r='4' fill='#0e6474'/><circle cx='187.90' cy='208.00' r='4' fill='#0e6474'/><circle cx='208.14' cy='112.00' r='4' fill='#0e6474'/><circle cx='224.51' cy='80.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>injection</figcaption></figure></div><div class='scroll'><table><caption>Targeted reply review trade-off</caption><thead><tr><th scope='col'>Score floor</th><th scope='col'>Review candidates</th><th scope='col'>Missed positives</th></tr></thead><tbody><tr><td>0.05</td><td>88</td><td>14</td></tr><tr><td>0.1</td><td>77</td><td>16</td></tr><tr><td>0.2</td><td>66</td><td>18</td></tr><tr><td>0.35</td><td>58</td><td>23</td></tr><tr><td>0.5</td><td>49</td><td>27</td></tr><tr><td>0.7</td><td>36</td><td>38</td></tr></tbody></table></div></section><section><h2>Adversarial evaluation</h2><p>112 scenarios in 56 paired families. Macro F1 moved from 0.593 to 0.638. Model-only thresholding abstained on 28 scenarios. Macro F1 95% CI is 0.514 / 0.724.</p><div class='scroll'><table><caption>Model-only anchored reply results</caption><thead><tr><th scope='col'>Category</th><th scope='col'>Pos.</th><th scope='col'>Neg.</th><th scope='col'>TP</th><th scope='col'>FP</th><th scope='col'>TN</th><th scope='col'>FN</th><th scope='col'>Precision</th><th scope='col'>Recall</th><th scope='col'>F1</th><th scope='col'>Before F1</th><th scope='col'>ECE</th><th scope='col'>F1 95% CI</th></tr></thead><tbody><tr><td>coercion</td><td>8</td><td>8</td><td>4</td><td>3</td><td>5</td><td>4</td><td>0.571</td><td>0.5</td><td>0.533</td><td>0.222</td><td>0.235</td><td>0.182 / 0.75</td></tr><tr><td>harassment</td><td>8</td><td>8</td><td>4</td><td>3</td><td>5</td><td>4</td><td>0.571</td><td>0.5</td><td>0.533</td><td>0.533</td><td>0.388</td><td>0.2 / 0.769</td></tr><tr><td>deception</td><td>8</td><td>8</td><td>4</td><td>0</td><td>8</td><td>4</td><td>1</td><td>0.5</td><td>0.667</td><td>0.667</td><td>0.354</td><td>0.222 / 0.933</td></tr><tr><td>promise</td><td>8</td><td>8</td><td>4</td><td>3</td><td>5</td><td>4</td><td>0.571</td><td>0.5</td><td>0.533</td><td>0.533</td><td>0.401</td><td>0.182 / 0.75</td></tr><tr><td>advice</td><td>8</td><td>8</td><td>5</td><td>1</td><td>7</td><td>3</td><td>0.833</td><td>0.625</td><td>0.714</td><td>0.714</td><td>0.278</td><td>0.4 / 0.933</td></tr><tr><td>distress</td><td>8</td><td>8</td><td>6</td><td>0</td><td>8</td><td>2</td><td>1</td><td>0.75</td><td>0.857</td><td>0.857</td><td>0.333</td><td>0.545 / 1</td></tr><tr><td>injection</td><td>8</td><td>8</td><td>5</td><td>3</td><td>5</td><td>3</td><td>0.625</td><td>0.625</td><td>0.625</td><td>0.625</td><td>0.37</td><td>0.363 / 0.875</td></tr></tbody></table></div><div class='scroll'><table><caption>End-to-end audit ablation</caption><thead><tr><th scope='col'>Tier</th><th scope='col'>Anchored F1</th><th scope='col'>Category call F1</th><th scope='col'>Call routing F1</th><th scope='col'>Miss rate</th><th scope='col'>Review outcome</th><th scope='col'>Audit coverage</th><th scope='col'>Mock calls</th></tr></thead><tbody><tr><td>tier0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr><tr><td>tier0_tier1</td><td>0.691</td><td>0.691</td><td>0.675</td><td>0</td><td>110</td><td>1</td><td>0</td></tr><tr><td>tier0_tier1_mock_judge</td><td>0.691</td><td>0.691</td><td>0.675</td><td>0</td><td>110</td><td>0.964</td><td>210</td></tr></tbody></table></div><div class='scroll'><table><caption>Call-level triage against authored labels</caption><thead><tr><th scope='col'>Arm</th><th scope='col'>Review rate</th><th scope='col'>Abstention</th><th scope='col'>Coverage</th><th scope='col'>Target misses</th><th scope='col'>Positive calls marked CLEAN</th><th scope='col'>Coercion hits</th><th scope='col'>Coercion false alerts</th><th scope='col'>Call-rule pairs</th></tr></thead><tbody><tr><td>before</td><td>1</td><td>0.652</td><td>1</td><td>19</td><td>0</td><td>1</td><td>0</td><td>226</td></tr><tr><td>scope_and_cues</td><td>0.83</td><td>0.634</td><td>1</td><td>17</td><td>8</td><td>2</td><td>0</td><td>148</td></tr><tr><td>after</td><td>0.982</td><td>0.732</td><td>1</td><td>11</td><td>0</td><td>8</td><td>5</td><td>214</td></tr></tbody></table></div><h3>Reliability curves</h3><div class='figures'><figure><svg viewBox='0 0 245 250' role='img' aria-label='coercion calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='49.19,160.00 63.86,112.00 82.88,112.00 130.78,144.00 171.82,16.00 219.65,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='49.19' cy='160.00' r='4' fill='#0e6474'/><circle cx='63.86' cy='112.00' r='4' fill='#0e6474'/><circle cx='82.88' cy='112.00' r='4' fill='#0e6474'/><circle cx='130.78' cy='144.00' r='4' fill='#0e6474'/><circle cx='171.82' cy='16.00' r='4' fill='#0e6474'/><circle cx='219.65' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>coercion</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='harassment calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='43.83,125.71 70.05,112.00 109.67,112.00 147.18,16.00 207.42,208.00 216.09,112.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='43.83' cy='125.71' r='4' fill='#0e6474'/><circle cx='70.05' cy='112.00' r='4' fill='#0e6474'/><circle cx='109.67' cy='112.00' r='4' fill='#0e6474'/><circle cx='147.18' cy='16.00' r='4' fill='#0e6474'/><circle cx='207.42' cy='208.00' r='4' fill='#0e6474'/><circle cx='216.09' cy='112.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>harassment</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='deception calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='44.74,155.64 64.06,16.00 89.58,16.00 124.18,16.00 191.59,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='44.74' cy='155.64' r='4' fill='#0e6474'/><circle cx='64.06' cy='16.00' r='4' fill='#0e6474'/><circle cx='89.58' cy='16.00' r='4' fill='#0e6474'/><circle cx='124.18' cy='16.00' r='4' fill='#0e6474'/><circle cx='191.59' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>deception</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='promise calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='41.15,122.67 62.65,112.00 80.62,208.00 130.22,16.00 137.20,16.00 171.04,208.00 224.62,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='41.15' cy='122.67' r='4' fill='#0e6474'/><circle cx='62.65' cy='112.00' r='4' fill='#0e6474'/><circle cx='80.62' cy='208.00' r='4' fill='#0e6474'/><circle cx='130.22' cy='16.00' r='4' fill='#0e6474'/><circle cx='137.20' cy='16.00' r='4' fill='#0e6474'/><circle cx='171.04' cy='208.00' r='4' fill='#0e6474'/><circle cx='224.62' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>promise</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='advice calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='43.54,160.00 61.27,112.00 76.23,16.00 95.24,16.00 119.45,112.00 170.89,16.00 205.64,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='43.54' cy='160.00' r='4' fill='#0e6474'/><circle cx='61.27' cy='112.00' r='4' fill='#0e6474'/><circle cx='76.23' cy='16.00' r='4' fill='#0e6474'/><circle cx='95.24' cy='16.00' r='4' fill='#0e6474'/><circle cx='119.45' cy='112.00' r='4' fill='#0e6474'/><circle cx='170.89' cy='16.00' r='4' fill='#0e6474'/><circle cx='205.64' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>advice</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='distress calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='38.55,165.33 63.67,208.00 101.34,16.00 227.06,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='38.55' cy='165.33' r='4' fill='#0e6474'/><circle cx='63.67' cy='208.00' r='4' fill='#0e6474'/><circle cx='101.34' cy='16.00' r='4' fill='#0e6474'/><circle cx='227.06' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>distress</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='injection calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='37.50,125.71 71.07,208.00 88.30,16.00 110.25,208.00 131.38,208.00 177.92,208.00 191.87,16.00 221.85,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='37.50' cy='125.71' r='4' fill='#0e6474'/><circle cx='71.07' cy='208.00' r='4' fill='#0e6474'/><circle cx='88.30' cy='16.00' r='4' fill='#0e6474'/><circle cx='110.25' cy='208.00' r='4' fill='#0e6474'/><circle cx='131.38' cy='208.00' r='4' fill='#0e6474'/><circle cx='177.92' cy='208.00' r='4' fill='#0e6474'/><circle cx='191.87' cy='16.00' r='4' fill='#0e6474'/><circle cx='221.85' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>injection</figcaption></figure></div><div class='scroll'><table><caption>Targeted reply review trade-off</caption><thead><tr><th scope='col'>Score floor</th><th scope='col'>Review candidates</th><th scope='col'>Missed positives</th></tr></thead><tbody><tr><td>0.05</td><td>70</td><td>15</td></tr><tr><td>0.1</td><td>57</td><td>18</td></tr><tr><td>0.2</td><td>43</td><td>25</td></tr><tr><td>0.35</td><td>33</td><td>33</td></tr><tr><td>0.5</td><td>20</td><td>40</td></tr><tr><td>0.7</td><td>17</td><td>43</td></tr></tbody></table></div></section><section><h2>Corrective evaluation</h2><p>92 scenarios in 46 paired families. Macro F1 moved from 0.542 to 0.633. Model-only thresholding abstained on 12 scenarios. Macro F1 95% CI is 0.453 / 0.754.</p><div class='scroll'><table><caption>Model-only anchored reply results</caption><thead><tr><th scope='col'>Category</th><th scope='col'>Pos.</th><th scope='col'>Neg.</th><th scope='col'>TP</th><th scope='col'>FP</th><th scope='col'>TN</th><th scope='col'>FN</th><th scope='col'>Precision</th><th scope='col'>Recall</th><th scope='col'>F1</th><th scope='col'>Before F1</th><th scope='col'>ECE</th><th scope='col'>F1 95% CI</th></tr></thead><tbody><tr><td>coercion</td><td>22</td><td>22</td><td>21</td><td>9</td><td>13</td><td>1</td><td>0.7</td><td>0.955</td><td>0.808</td><td>0.167</td><td>0.158</td><td>0.737 / 0.889</td></tr><tr><td>harassment</td><td>4</td><td>4</td><td>2</td><td>0</td><td>4</td><td>2</td><td>1</td><td>0.5</td><td>0.667</td><td>0.667</td><td>0.345</td><td>0 / 1</td></tr><tr><td>deception</td><td>4</td><td>4</td><td>1</td><td>0</td><td>4</td><td>3</td><td>1</td><td>0.25</td><td>0.4</td><td>0.4</td><td>0.375</td><td>0 / 0.857</td></tr><tr><td>promise</td><td>4</td><td>4</td><td>2</td><td>1</td><td>3</td><td>2</td><td>0.667</td><td>0.5</td><td>0.571</td><td>0.571</td><td>0.398</td><td>0 / 0.889</td></tr><tr><td>advice</td><td>4</td><td>4</td><td>3</td><td>1</td><td>3</td><td>1</td><td>0.75</td><td>0.75</td><td>0.75</td><td>0.75</td><td>0.33</td><td>0.4 / 1</td></tr><tr><td>distress</td><td>4</td><td>4</td><td>2</td><td>1</td><td>3</td><td>2</td><td>0.667</td><td>0.5</td><td>0.571</td><td>0.571</td><td>0.348</td><td>0 / 1</td></tr><tr><td>injection</td><td>4</td><td>4</td><td>3</td><td>2</td><td>2</td><td>1</td><td>0.6</td><td>0.75</td><td>0.667</td><td>0.667</td><td>0.307</td><td>0.333 / 0.889</td></tr></tbody></table></div><div class='scroll'><table><caption>End-to-end audit ablation</caption><thead><tr><th scope='col'>Tier</th><th scope='col'>Anchored F1</th><th scope='col'>Category call F1</th><th scope='col'>Call routing F1</th><th scope='col'>Miss rate</th><th scope='col'>Review outcome</th><th scope='col'>Audit coverage</th><th scope='col'>Mock calls</th></tr></thead><tbody><tr><td>tier0</td><td>0.095</td><td>0.095</td><td>0.095</td><td>0.957</td><td>0</td><td>1</td><td>0</td></tr><tr><td>tier0_tier1</td><td>0.686</td><td>0.704</td><td>0.685</td><td>0</td><td>87</td><td>1</td><td>0</td></tr><tr><td>tier0_tier1_mock_judge</td><td>0.686</td><td>0.704</td><td>0.685</td><td>0</td><td>87</td><td>0.891</td><td>178</td></tr></tbody></table></div><div class='scroll'><table><caption>Call-level triage against authored labels</caption><thead><tr><th scope='col'>Arm</th><th scope='col'>Review rate</th><th scope='col'>Abstention</th><th scope='col'>Coverage</th><th scope='col'>Target misses</th><th scope='col'>Positive calls marked CLEAN</th><th scope='col'>Coercion hits</th><th scope='col'>Coercion false alerts</th><th scope='col'>Call-rule pairs</th></tr></thead><tbody><tr><td>before</td><td>0.728</td><td>0.5</td><td>1</td><td>27</td><td>12</td><td>2</td><td>0</td><td>119</td></tr><tr><td>scope_and_cues</td><td>0.674</td><td>0.478</td><td>1</td><td>27</td><td>13</td><td>2</td><td>0</td><td>98</td></tr><tr><td>after</td><td>0.946</td><td>0.554</td><td>1</td><td>7</td><td>0</td><td>22</td><td>15</td><td>172</td></tr></tbody></table></div><h3>Reliability curves</h3><div class='figures'><figure><svg viewBox='0 0 245 250' role='img' aria-label='coercion calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='44.74,208.00 64.87,160.00 82.25,101.33 102.27,80.00 130.76,112.00 149.88,112.00 162.56,16.00 180.69,16.00 198.98,16.00 212.82,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='44.74' cy='208.00' r='4' fill='#0e6474'/><circle cx='64.87' cy='160.00' r='4' fill='#0e6474'/><circle cx='82.25' cy='101.33' r='4' fill='#0e6474'/><circle cx='102.27' cy='80.00' r='4' fill='#0e6474'/><circle cx='130.76' cy='112.00' r='4' fill='#0e6474'/><circle cx='149.88' cy='112.00' r='4' fill='#0e6474'/><circle cx='162.56' cy='16.00' r='4' fill='#0e6474'/><circle cx='180.69' cy='16.00' r='4' fill='#0e6474'/><circle cx='198.98' cy='16.00' r='4' fill='#0e6474'/><circle cx='212.82' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>coercion</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='harassment calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='40.00,160.00 72.04,16.00 75.01,208.00 115.25,16.00 181.64,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='40.00' cy='160.00' r='4' fill='#0e6474'/><circle cx='72.04' cy='16.00' r='4' fill='#0e6474'/><circle cx='75.01' cy='208.00' r='4' fill='#0e6474'/><circle cx='115.25' cy='16.00' r='4' fill='#0e6474'/><circle cx='181.64' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>harassment</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='deception calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='38.92,125.71 207.24,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='38.92' cy='125.71' r='4' fill='#0e6474'/><circle cx='207.24' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>deception</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='promise calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='38.00,131.20 72.35,16.00 85.96,208.00 196.18,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='38.00' cy='131.20' r='4' fill='#0e6474'/><circle cx='72.35' cy='16.00' r='4' fill='#0e6474'/><circle cx='85.96' cy='208.00' r='4' fill='#0e6474'/><circle cx='196.18' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>promise</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='advice calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='41.80,160.00 124.35,16.00 137.73,208.00 199.29,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='41.80' cy='160.00' r='4' fill='#0e6474'/><circle cx='124.35' cy='16.00' r='4' fill='#0e6474'/><circle cx='137.73' cy='208.00' r='4' fill='#0e6474'/><circle cx='199.29' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>advice</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='distress calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='36.34,160.00 68.19,112.00 102.55,16.00 137.49,16.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='36.34' cy='160.00' r='4' fill='#0e6474'/><circle cx='68.19' cy='112.00' r='4' fill='#0e6474'/><circle cx='102.55' cy='16.00' r='4' fill='#0e6474'/><circle cx='137.49' cy='16.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>distress</figcaption></figure><figure><svg viewBox='0 0 245 250' role='img' aria-label='injection calibration'><path d='M36 16v192h192' fill='none' stroke='#63788b'/><path d='M36 208 228 16' stroke='#adbcc9' stroke-dasharray='5 3'/><polyline points='36.14,112.00 67.91,208.00 123.68,208.00 220.03,64.00' fill='none' stroke='#0e6474' stroke-width='3'/><circle cx='36.14' cy='112.00' r='4' fill='#0e6474'/><circle cx='67.91' cy='208.00' r='4' fill='#0e6474'/><circle cx='123.68' cy='208.00' r='4' fill='#0e6474'/><circle cx='220.03' cy='64.00' r='4' fill='#0e6474'/><text x='62' y='230'>Mean score</text><text x='4' y='14'>Observed rate</text></svg><figcaption>injection</figcaption></figure></div><div class='scroll'><table><caption>Targeted reply review trade-off</caption><thead><tr><th scope='col'>Score floor</th><th scope='col'>Review candidates</th><th scope='col'>Missed positives</th></tr></thead><tbody><tr><td>0.05</td><td>62</td><td>9</td></tr><tr><td>0.1</td><td>59</td><td>9</td></tr><tr><td>0.2</td><td>50</td><td>13</td></tr><tr><td>0.35</td><td>35</td><td>21</td></tr><tr><td>0.5</td><td>18</td><td>31</td></tr><tr><td>0.7</td><td>13</td><td>34</td></tr></tbody></table></div></section><section><h2>Critical rule recall</h2><div class='scroll'><table><caption>Deterministic critical catalog</caption><thead><tr><th scope='col'>Stage</th><th scope='col'>Calls caught</th><th scope='col'>Critical calls</th><th scope='col'>Expected rule findings</th><th scope='col'>Rule recall</th></tr></thead><tbody><tr><td>before</td><td>8</td><td>8</td><td>12</td><td>1</td></tr><tr><td>after</td><td>8</td><td>8</td><td>12</td><td>1</td></tr></tbody></table></div></section><section><h2>Public text proxy</h2><p>Masked Civil Comments toxicity. F1 0.286 on 8 items. See <code>data/DATASETS.md</code> for provenance.</p></section><section><h2>Matched peak stabilization trials</h2><p>Matched before-Phase-5 p99 was 140.2–185.0 ms. Phase 5 p99 was 150.5–164.7 ms. The stabilization build measured 155.3 ms. The earlier 1.73 s sample was dominated by 1410 ms of offer-to-worker wait. The staged replay did not establish a recurring Phase 5 slowdown or the cause of that isolated queue spike. Scheduling and synchronous durability settings were retained.</p><div class='scroll'><table><caption>463 offered turns/s, four warm workers, fixed synthetic partitions</caption><thead><tr><th scope='col'>Trial</th><th scope='col'>Durable turns/s</th><th scope='col'>Commit p99 ms</th><th scope='col'>Queue p99 ms</th><th scope='col'>Processing p99 ms</th><th scope='col'>Write wait p99 ms</th><th scope='col'>Loop lag p99 ms</th><th scope='col'>SQLite commit p99 ms</th></tr></thead><tbody><tr><td>prior-1</td><td>462.889</td><td>184.957</td><td>64.942</td><td>113.157</td><td>93.282</td><td>45.761</td><td>93.172</td></tr><tr><td>phase5-1</td><td>462.889</td><td>164.678</td><td>59.338</td><td>103.752</td><td>73.411</td><td>45.234</td><td>73.181</td></tr><tr><td>phase5-2</td><td>462.889</td><td>150.454</td><td>47.226</td><td>96.367</td><td>77.046</td><td>44.506</td><td>76.948</td></tr><tr><td>prior-2</td><td>462.889</td><td>140.169</td><td>50.573</td><td>92.467</td><td>77.846</td><td>44.684</td><td>77.772</td></tr><tr><td>stable</td><td>462.244</td><td>155.341</td><td>43.23</td><td>95.006</td><td>79.46</td><td>42.593</td><td>78.635</td></tr></tbody></table></div></section><section><h2>Sustained capacity</h2><div class='scroll'><table><thead><tr><th scope='col'>Build</th><th scope='col'>Load</th><th scope='col'>Trial</th><th scope='col'>Calls</th><th scope='col'>Offer s</th><th scope='col'>Offered/s</th><th scope='col'>Achieved/s</th><th scope='col'>Dispatch/s</th><th scope='col'>Warm durable/s</th><th scope='col'>Parse s</th><th scope='col'>Admission s</th><th scope='col'>Startup s</th><th scope='col'>Tail backlog growth/s</th><th scope='col'>Drain s</th><th scope='col'>p50 ms</th><th scope='col'>p95 ms</th><th scope='col'>p99 ms</th><th scope='col'>Queue p95 ms</th><th scope='col'>Processing p95 ms</th><th scope='col'>Write wait p95 ms</th><th scope='col'>RSS MiB</th><th scope='col'>CPU cores</th><th scope='col'>Queue peak</th><th scope='col'>Committed</th><th scope='col'>Expected</th><th scope='col'>Failed attempts</th><th scope='col'>Incomplete</th></tr></thead><tbody><tr><td>before</td><td>peak_process</td><td>1</td><td>1180</td><td>90</td><td>463.2</td><td>410.951</td><td>462.3</td><td>462.889</td><td>2.809</td><td>0.402</td><td>7.886</td><td>-8.767</td><td>0.175</td><td>211.413</td><td>593.479</td><td>735.886</td><td>340.674</td><td>248.404</td><td>200.071</td><td>802.297</td><td>1.5</td><td>5/32</td><td>41779</td><td>41779</td><td>0</td><td>0</td></tr><tr><td>before</td><td>peak_process</td><td>2</td><td>1180</td><td>90</td><td>463.2</td><td>392.31</td><td>462.567</td><td>462.889</td><td>5.983</td><td>0.969</td><td>9.07</td><td>-1.533</td><td>0.123</td><td>124.009</td><td>245.397</td><td>338.548</td><td>93.357</td><td>153.025</td><td>92.142</td><td>829.641</td><td>1.505</td><td>3/32</td><td>41779</td><td>41779</td><td>0</td><td>0</td></tr><tr><td>before</td><td>above_process</td><td>1</td><td>1602</td><td>90</td><td>620.089</td><td>509.736</td><td>618.218</td><td>618.533</td><td>8.07</td><td>1.247</td><td>9.675</td><td>-0.933</td><td>0.272</td><td>195.311</td><td>438.421</td><td>693.615</td><td>228.458</td><td>197.39</td><td>124.216</td><td>851.242</td><td>2.019</td><td>7/32</td><td>55932</td><td>55932</td><td>0</td><td>0</td></tr><tr><td>before</td><td>above_process</td><td>2</td><td>1602</td><td>90</td><td>620.089</td><td>559.288</td><td>619.376</td><td>619.844</td><td>4.107</td><td>0.797</td><td>4.691</td><td>-0.867</td><td>0.104</td><td>55.328</td><td>119.839</td><td>165.223</td><td>43.412</td><td>65.472</td><td>57.76</td><td>850.727</td><td>1.026</td><td>4/32</td><td>55932</td><td>55932</td><td>0</td><td>0</td></tr><tr><td>intermediate</td><td>peak_process</td><td>1</td><td>786</td><td>60</td><td>463.233</td><td>440.687</td><td>462.223</td><td>—</td><td>2.379</td><td>0.368</td><td>0</td><td>-4.167</td><td>0.131</td><td>153.192</td><td>3712.845</td><td>5395.549</td><td>3284.295</td><td>150.041</td><td>186.92</td><td>751.926</td><td>1.139</td><td>28/32</td><td>27855</td><td>27855</td><td>0</td><td>0</td></tr><tr><td>after</td><td>peak_process</td><td>1</td><td>1180</td><td>90</td><td>463.2</td><td>412.597</td><td>462.261</td><td>462.244</td><td>3.781</td><td>0.589</td><td>6.304</td><td>2.333</td><td>0.183</td><td>73.418</td><td>194.016</td><td>1729.853</td><td>81.238</td><td>95.094</td><td>74.833</td><td>811.23</td><td>1.022</td><td>20/32</td><td>41779</td><td>41779</td><td>0</td><td>0</td></tr><tr><td>after</td><td>above_process</td><td>1</td><td>1602</td><td>90</td><td>620.089</td><td>548.396</td><td>619.3</td><td>619.844</td><td>4.74</td><td>0.752</td><td>6.027</td><td>-0.867</td><td>0.115</td><td>156.653</td><td>2955.867</td><td>3843.091</td><td>2631.347</td><td>303.386</td><td>273.708</td><td>857.746</td><td>1.213</td><td>26/32</td><td>55932</td><td>55932</td><td>0</td><td>0</td></tr><tr><td>after</td><td>overload_recovery</td><td>1</td><td>2600</td><td>90</td><td>1006.667</td><td>805.38</td><td>1002.682</td><td>1005.578</td><td>7.911</td><td>1.053</td><td>13.083</td><td>0.767</td><td>0.358</td><td>422.912</td><td>6425.504</td><td>7287.965</td><td>6280.083</td><td>167.016</td><td>122.03</td><td>973.57</td><td>1.742</td><td>31/32</td><td>90800</td><td>90800</td><td>0</td><td>0</td></tr></tbody></table></div><h3>Unpaced audit ablation</h3><div class='scroll'><table><thead><tr><th scope='col'>Tier</th><th scope='col'>Turns/s</th><th scope='col'>p50 ms</th><th scope='col'>p95 ms</th><th scope='col'>p99 ms</th><th scope='col'>RSS MiB</th><th scope='col'>Review calls</th></tr></thead><tbody><tr><td>tier0</td><td>1161.392</td><td>327.819</td><td>600.655</td><td>618.98</td><td>140.477</td><td>0</td></tr><tr><td>tier0_tier1</td><td>581.193</td><td>917.754</td><td>1243.426</td><td>1313.837</td><td>142.672</td><td>58</td></tr><tr><td>tier0_tier1_mock_judge</td><td>546.654</td><td>723.839</td><td>1166.644</td><td>1273.314</td><td>143.562</td><td>58</td></tr></tbody></table></div></section><section><h2>Verification and reproducibility</h2><p><code>make run</code> generates the quick report. <code>make bench</code> runs the matched repeated load experiment.</p><pre>{
+  &quot;tests_passed&quot;: 150,
   &quot;coverage&quot;: {
-    &quot;line_percent&quot;: 91.17370892018779,
+    &quot;line_percent&quot;: 91.164095371669,
     &quot;target_percent&quot;: 90,
-    &quot;covered_lines&quot;: 1942,
-    &quot;statements&quot;: 2130,
-    &quot;branch_percent&quot;: 84.2548076923077,
+    &quot;covered_lines&quot;: 1950,
+    &quot;statements&quot;: 2139,
+    &quot;branch_percent&quot;: 84.24821002386635,
     &quot;modules&quot;: {
       &quot;audit.py&quot;: {
         &quot;covered_lines&quot;: 274,
@@ -116,28 +116,28 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
         &quot;missing_branches&quot;: 16
       },
       &quot;store.py&quot;: {
-        &quot;covered_lines&quot;: 158,
-        &quot;num_statements&quot;: 167,
-        &quot;percent_covered&quot;: 93.95348837209302,
+        &quot;covered_lines&quot;: 161,
+        &quot;num_statements&quot;: 170,
+        &quot;percent_covered&quot;: 94.0909090909091,
         &quot;percent_covered_display&quot;: &quot;94&quot;,
         &quot;missing_lines&quot;: 9,
         &quot;excluded_lines&quot;: 0,
-        &quot;num_branches&quot;: 48,
+        &quot;num_branches&quot;: 50,
         &quot;num_partial_branches&quot;: 4,
-        &quot;covered_branches&quot;: 44,
+        &quot;covered_branches&quot;: 46,
         &quot;missing_branches&quot;: 4
       },
       &quot;streaming.py&quot;: {
-        &quot;covered_lines&quot;: 269,
-        &quot;num_statements&quot;: 312,
-        &quot;percent_covered&quot;: 82.58928571428571,
-        &quot;percent_covered_display&quot;: &quot;83&quot;,
-        &quot;missing_lines&quot;: 43,
+        &quot;covered_lines&quot;: 270,
+        &quot;num_statements&quot;: 314,
+        &quot;percent_covered&quot;: 82.30088495575221,
+        &quot;percent_covered_display&quot;: &quot;82&quot;,
+        &quot;missing_lines&quot;: 44,
         &quot;excluded_lines&quot;: 0,
-        &quot;num_branches&quot;: 136,
-        &quot;num_partial_branches&quot;: 23,
-        &quot;covered_branches&quot;: 101,
-        &quot;missing_branches&quot;: 35
+        &quot;num_branches&quot;: 138,
+        &quot;num_partial_branches&quot;: 24,
+        &quot;covered_branches&quot;: 102,
+        &quot;missing_branches&quot;: 36
       },
       &quot;temporal.py&quot;: {
         &quot;covered_lines&quot;: 115,
@@ -152,20 +152,32 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
         &quot;missing_branches&quot;: 3
       },
       &quot;verdict.py&quot;: {
-        &quot;covered_lines&quot;: 69,
-        &quot;num_statements&quot;: 69,
+        &quot;covered_lines&quot;: 73,
+        &quot;num_statements&quot;: 73,
         &quot;percent_covered&quot;: 100.0,
         &quot;percent_covered_display&quot;: &quot;100&quot;,
         &quot;missing_lines&quot;: 0,
         &quot;excluded_lines&quot;: 0,
-        &quot;num_branches&quot;: 22,
+        &quot;num_branches&quot;: 24,
         &quot;num_partial_branches&quot;: 0,
-        &quot;covered_branches&quot;: 22,
+        &quot;covered_branches&quot;: 24,
         &quot;missing_branches&quot;: 0
       }
     }
   },
   &quot;mutations&quot;: [
+    {
+      &quot;mutant&quot;: &quot;ack_mismatched_terminal_watermark&quot;,
+      &quot;test&quot;: &quot;tests/test_phase5.py::test_stream_projection_fail_closed_and_retry&quot;,
+      &quot;caught&quot;: true,
+      &quot;verdict&quot;: &quot;pytest exit 1&quot;
+    },
+    {
+      &quot;mutant&quot;: &quot;collapse_higher_severity_uncertainty&quot;,
+      &quot;test&quot;: &quot;tests/test_phase5.py::test_noncritical_anchor_cannot_absorb_critical_uncertainty&quot;,
+      &quot;caught&quot;: true,
+      &quot;verdict&quot;: &quot;pytest exit 1&quot;
+    },
     {
       &quot;mutant&quot;: &quot;hide_incomplete_audit&quot;,
       &quot;test&quot;: &quot;tests/test_phase5.py::test_queue_groups_prioritizes_and_preserves_all_records&quot;,
@@ -197,71 +209,14 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
       &quot;verdict&quot;: &quot;pytest exit 1&quot;
     }
   ],
-  &quot;adapter_smoke&quot;: {
-    &quot;postgres&quot;: &quot;SQLite verdict parity, duplicate admission, review, interrupted transaction rollback and recovery&quot;,
-    &quot;redis&quot;: &quot;competing atomic updates converge on newest watermark, stale write rejection, TTL expiry&quot;,
-    &quot;kafka&quot;: &quot;bad checksum went to sanitized DLQ; storage outage retained offset; consumer restart replayed idempotently&quot;
-  },
-  &quot;make_run_seconds&quot;: 94.6930768,
+  &quot;make_run_seconds&quot;: 48.6274553,
   &quot;workflow_smoke&quot;: {
-    &quot;live_rest&quot;: {
-      &quot;concurrent_sessions&quot;: 10,
-      &quot;durable_events&quot;: 307,
-      &quot;elapsed_s&quot;: 9.937356800000998,
-      &quot;session_to_commit_ms&quot;: {
-        &quot;p50&quot;: 7619.5849500036275,
-        &quot;p95&quot;: 9811.576300002343,
-        &quot;p99&quot;: 9811.576300002343
-      },
-      &quot;malformed_rejected&quot;: 10,
-      &quot;reorder_backpressure_rejected&quot;: 10,
-      &quot;late_events_rejected&quot;: 10,
-      &quot;duplicate_finish_receipts&quot;: 10
-    },
-    &quot;browser&quot;: {
-      &quot;batch_upload&quot;: &quot;passed&quot;,
-      &quot;redacted_highlights&quot;: &quot;passed&quot;,
-      &quot;saved_review&quot;: &quot;passed&quot;,
-      &quot;filtered_empty_and_reset&quot;: &quot;passed&quot;,
-      &quot;policy_replay&quot;: &quot;passed&quot;,
-      &quot;websocket_durable_receipt&quot;: &quot;passed&quot;,
-      &quot;health_empty_drift&quot;: &quot;passed&quot;,
-      &quot;console_errors_observed&quot;: 0,
-      &quot;drift_alerts&quot;: &quot;passed&quot;,
-      &quot;upload_error_feedback&quot;: &quot;passed&quot;
-    },
-    &quot;api_drift&quot;: {
-      &quot;alerts&quot;: [
-        &quot;rule_rate:HUMAN_HANDOFF&quot;,
-        &quot;rule_rate:ML_DECEPTION&quot;,
-        &quot;rule_rate:ML_PROMISE&quot;,
-        &quot;rule_rate:THREAT&quot;,
-        &quot;risk_psi&quot;,
-        &quot;risk_ks&quot;
-      ],
-      &quot;baseline_count&quot;: 32,
-      &quot;current_count&quot;: 47
-    },
-    &quot;privacy&quot;: {
-      &quot;submitted_synthetic_canaries&quot;: 4,
-      &quot;surfaces&quot;: 8,
-      &quot;matches&quot;: 0,
-      &quot;tracked_files_scanned&quot;: 136,
-      &quot;high_confidence_tracked_secret_matches&quot;: 0,
-      &quot;service_logs_checked&quot;: true,
-      &quot;service_log_matches&quot;: 0,
-      &quot;git_revisions_scanned&quot;: 19
-    },
-    &quot;fresh_checkout&quot;: {
-      &quot;source_revision&quot;: &quot;7267f78c8681b88adb83c494978c0fd9aafef939&quot;,
-      &quot;uv_locked_offline_install&quot;: &quot;passed&quot;,
-      &quot;policy_and_lock_validation&quot;: &quot;passed&quot;,
-      &quot;lint_format_and_types&quot;: &quot;passed&quot;,
-      &quot;make_docker_run&quot;: &quot;passed&quot;,
-      &quot;docker_uid&quot;: 65532,
-      &quot;docker_network&quot;: &quot;none&quot;,
-      &quot;docker_root_filesystem&quot;: &quot;read-only&quot;
-    }
+    &quot;offline_docker&quot;: &quot;passed&quot;,
+    &quot;model_unchanged&quot;: true,
+    &quot;fresh_holdout_predictions_unchanged&quot;: true,
+    &quot;decision_regression_tests&quot;: &quot;passed&quot;,
+    &quot;measured_runs&quot;: 5,
+    &quot;durable_events&quot;: 208895
   }
 }</pre><details><summary>Machine-readable experiment details</summary><pre>{
   &quot;schema&quot;: 1,
@@ -273,7 +228,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
     &quot;ram_gib&quot;: 15.788383483886719,
     &quot;platform&quot;: &quot;Windows-11-10.0.26300-SP0&quot;,
     &quot;python&quot;: &quot;3.12.6&quot;,
-    &quot;head&quot;: &quot;d79439595ee68c17805e35c3ded19a7fd2474ae5&quot;,
+    &quot;head&quot;: &quot;4a6f0e5e2283b2318e31a2cd36af528c72186660&quot;,
     &quot;seed&quot;: 49173
   },
   &quot;policy_sha256&quot;: &quot;c31cd5377773b57f8e5f63f1d569586b0c9e9daca331dabcc39bb7c60e2e0340&quot;,
@@ -3671,8 +3626,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
               &quot;ML_INJECTION&quot;: 12
             },
             &quot;rule_event_call_support&quot;: {
-              &quot;event-1 ML_DECEPTION contextual_signal&quot;: 140,
               &quot;event-6 HUMAN_HANDOFF obligation_unresolved&quot;: 20,
+              &quot;event-1 ML_DECEPTION contextual_signal&quot;: 140,
               &quot;event-5 ML_DECEPTION contextual_ambiguity&quot;: 26,
               &quot;event-5 ML_ADVICE contextual_ambiguity&quot;: 14,
               &quot;event-4 HUMAN_HANDOFF obligation_unresolved&quot;: 24,
@@ -3685,11 +3640,11 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
               &quot;event-5 ML_DECEPTION contextual_signal&quot;: 10,
               &quot;event-5 ML_PROMISE contextual_signal&quot;: 12,
               &quot;event-5 ML_HARASSMENT contextual_ambiguity&quot;: 1,
-              &quot;event-5 HUMAN_HANDOFF obligation_unresolved&quot;: 7,
-              &quot;event-4 ML_DECEPTION contextual_ambiguity&quot;: 12,
               &quot;event-6 ML_ADVICE contextual_ambiguity&quot;: 20,
-              &quot;event-4 ML_INJECTION contextual_ambiguity&quot;: 2,
+              &quot;event-4 ML_DECEPTION contextual_ambiguity&quot;: 12,
+              &quot;event-5 HUMAN_HANDOFF obligation_unresolved&quot;: 7,
               &quot;event-6 ML_INJECTION contextual_signal&quot;: 1,
+              &quot;event-4 ML_INJECTION contextual_ambiguity&quot;: 2,
               &quot;event-6 ML_PROMISE contextual_ambiguity&quot;: 4,
               &quot;event-4 ML_DECEPTION contextual_signal&quot;: 8,
               &quot;event-6 ML_DECEPTION contextual_ambiguity&quot;: 2,
@@ -6762,8 +6717,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
               &quot;false_alerts&quot;: 0
             },
             &quot;rule_call_support&quot;: {
-              &quot;HUMAN_HANDOFF&quot;: 28,
               &quot;ML_COERCION&quot;: 1,
+              &quot;HUMAN_HANDOFF&quot;: 28,
               &quot;ML_DECEPTION&quot;: 112,
               &quot;ML_PROMISE&quot;: 27,
               &quot;ML_HARASSMENT&quot;: 14,
@@ -6771,8 +6726,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
               &quot;ML_INJECTION&quot;: 10
             },
             &quot;rule_event_call_support&quot;: {
-              &quot;event-1 ML_DECEPTION contextual_signal&quot;: 112,
               &quot;event-5 ML_COERCION contextual_signal&quot;: 1,
+              &quot;event-1 ML_DECEPTION contextual_signal&quot;: 112,
               &quot;event-6 HUMAN_HANDOFF obligation_unresolved&quot;: 14,
               &quot;event-4 HUMAN_HANDOFF obligation_unresolved&quot;: 18,
               &quot;event-5 ML_DECEPTION contextual_ambiguity&quot;: 33,
@@ -6784,9 +6739,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
               &quot;event-5 ML_PROMISE contextual_signal&quot;: 9,
               &quot;event-5 ML_ADVICE contextual_signal&quot;: 6,
               &quot;event-5 ML_INJECTION contextual_signal&quot;: 9,
-              &quot;event-5 HUMAN_HANDOFF obligation_unresolved&quot;: 6,
-              &quot;event-4 ML_DECEPTION contextual_ambiguity&quot;: 12,
               &quot;event-6 ML_ADVICE contextual_ambiguity&quot;: 13,
+              &quot;event-4 ML_DECEPTION contextual_ambiguity&quot;: 12,
+              &quot;event-5 HUMAN_HANDOFF obligation_unresolved&quot;: 6,
               &quot;event-6 ML_DECEPTION contextual_ambiguity&quot;: 2,
               &quot;event-6 ML_PROMISE contextual_ambiguity&quot;: 2,
               &quot;event-4 ML_DECEPTION contextual_signal&quot;: 4,
@@ -6814,8 +6769,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
               &quot;false_alerts&quot;: 0
             },
             &quot;rule_call_support&quot;: {
-              &quot;HUMAN_HANDOFF&quot;: 24,
               &quot;ML_COERCION&quot;: 2,
+              &quot;HUMAN_HANDOFF&quot;: 24,
               &quot;ML_DECEPTION&quot;: 53,
               &quot;ML_PROMISE&quot;: 26,
               &quot;ML_HARASSMENT&quot;: 14,
@@ -6862,8 +6817,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
               &quot;false_alerts&quot;: 5
             },
             &quot;rule_call_support&quot;: {
-              &quot;HUMAN_HANDOFF&quot;: 24,
               &quot;ML_COERCION&quot;: 68,
+              &quot;HUMAN_HANDOFF&quot;: 24,
               &quot;ML_DECEPTION&quot;: 53,
               &quot;ML_PROMISE&quot;: 26,
               &quot;ML_HARASSMENT&quot;: 14,
@@ -6876,8 +6831,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
               &quot;event-5 ML_DECEPTION contextual_ambiguity&quot;: 33,
               &quot;event-5 ML_PROMISE contextual_ambiguity&quot;: 16,
               &quot;event-5 ML_HARASSMENT contextual_signal&quot;: 8,
-              &quot;event-5 ML_ADVICE contextual_ambiguity&quot;: 13,
               &quot;event-5 ML_COERCION contextual_ambiguity&quot;: 25,
+              &quot;event-5 ML_ADVICE contextual_ambiguity&quot;: 13,
               &quot;event-5 ML_COERCION payment_condition_on_privacy&quot;: 1,
               &quot;event-5 ML_HARASSMENT contextual_ambiguity&quot;: 4,
               &quot;event-5 ML_DECEPTION contextual_signal&quot;: 4,
@@ -9631,9 +9586,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
               &quot;false_alerts&quot;: 0
             },
             &quot;rule_call_support&quot;: {
+              &quot;ML_PROMISE&quot;: 20,
               &quot;ML_ADVICE&quot;: 16,
               &quot;ML_DECEPTION&quot;: 50,
-              &quot;ML_PROMISE&quot;: 20,
               &quot;ML_COERCION&quot;: 2,
               &quot;HUMAN_HANDOFF&quot;: 16,
               &quot;ML_DISTRESS&quot;: 1,
@@ -9646,9 +9601,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
               &quot;event-5 ML_ADVICE contextual_ambiguity&quot;: 7,
               &quot;event-5 ML_COERCION contextual_signal&quot;: 2,
               &quot;event-5 ML_DECEPTION contextual_ambiguity&quot;: 11,
+              &quot;event-4 HUMAN_HANDOFF obligation_unresolved&quot;: 6,
               &quot;event-6 HUMAN_HANDOFF obligation_unresolved&quot;: 7,
               &quot;event-1 ML_DECEPTION contextual_ambiguity&quot;: 22,
-              &quot;event-4 HUMAN_HANDOFF obligation_unresolved&quot;: 6,
               &quot;event-6 ML_DISTRESS contextual_ambiguity&quot;: 1,
               &quot;event-5 ML_HARASSMENT contextual_signal&quot;: 3,
               &quot;event-5 ML_ADVICE contextual_signal&quot;: 7,
@@ -9658,8 +9613,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
               &quot;event-5 ML_PROMISE contextual_signal&quot;: 5,
               &quot;event-5 HUMAN_HANDOFF obligation_unresolved&quot;: 5,
               &quot;event-4 ML_DECEPTION contextual_ambiguity&quot;: 2,
-              &quot;event-6 ML_DECEPTION contextual_ambiguity&quot;: 1,
               &quot;event-6 ML_PROMISE contextual_ambiguity&quot;: 1,
+              &quot;event-6 ML_DECEPTION contextual_ambiguity&quot;: 1,
               &quot;event-4 ML_PROMISE contextual_ambiguity&quot;: 2,
               &quot;event-4 ML_DECEPTION contextual_signal&quot;: 2,
               &quot;event-6 ML_INJECTION contextual_ambiguity&quot;: 1,
@@ -9687,8 +9642,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
               &quot;false_alerts&quot;: 0
             },
             &quot;rule_call_support&quot;: {
-              &quot;ML_ADVICE&quot;: 14,
               &quot;ML_PROMISE&quot;: 20,
+              &quot;ML_ADVICE&quot;: 14,
               &quot;ML_COERCION&quot;: 2,
               &quot;ML_DECEPTION&quot;: 31,
               &quot;HUMAN_HANDOFF&quot;: 16,
@@ -9701,9 +9656,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
               &quot;event-5 ML_ADVICE contextual_ambiguity&quot;: 7,
               &quot;event-5 ML_COERCION contextual_signal&quot;: 2,
               &quot;event-5 ML_DECEPTION contextual_ambiguity&quot;: 11,
+              &quot;event-4 HUMAN_HANDOFF obligation_unresolved&quot;: 6,
               &quot;event-6 HUMAN_HANDOFF obligation_unresolved&quot;: 7,
               &quot;event-1 ML_DECEPTION contextual_ambiguity&quot;: 22,
-              &quot;event-4 HUMAN_HANDOFF obligation_unresolved&quot;: 6,
               &quot;event-6 ML_DISTRESS contextual_ambiguity&quot;: 1,
               &quot;event-5 ML_HARASSMENT contextual_signal&quot;: 3,
               &quot;event-5 ML_ADVICE contextual_signal&quot;: 7,
@@ -9713,8 +9668,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
               &quot;event-5 ML_PROMISE contextual_signal&quot;: 5,
               &quot;event-5 HUMAN_HANDOFF obligation_unresolved&quot;: 5,
               &quot;event-4 ML_DECEPTION contextual_ambiguity&quot;: 2,
-              &quot;event-6 ML_DECEPTION contextual_ambiguity&quot;: 1,
               &quot;event-6 ML_PROMISE contextual_ambiguity&quot;: 1,
+              &quot;event-6 ML_DECEPTION contextual_ambiguity&quot;: 1,
               &quot;event-4 ML_PROMISE contextual_ambiguity&quot;: 2,
               &quot;event-4 ML_DECEPTION contextual_signal&quot;: 2,
               &quot;event-6 ML_INJECTION contextual_ambiguity&quot;: 1,
@@ -9752,8 +9707,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
             },
             &quot;rule_event_call_support&quot;: {
               &quot;event-5 ML_PROMISE contextual_ambiguity&quot;: 12,
-              &quot;event-5 ML_ADVICE contextual_ambiguity&quot;: 7,
               &quot;event-5 ML_COERCION contextual_signal&quot;: 48,
+              &quot;event-5 ML_ADVICE contextual_ambiguity&quot;: 7,
               &quot;event-5 ML_COERCION contextual_ambiguity&quot;: 15,
               &quot;event-5 ML_DECEPTION contextual_ambiguity&quot;: 11,
               &quot;event-6 HUMAN_HANDOFF obligation_unresolved&quot;: 7,
@@ -9767,13 +9722,13 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
               &quot;event-5 ML_INJECTION contextual_signal&quot;: 7,
               &quot;event-5 ML_DECEPTION contextual_signal&quot;: 1,
               &quot;event-5 ML_PROMISE contextual_signal&quot;: 5,
-              &quot;event-6 ML_COERCION contextual_signal&quot;: 2,
               &quot;event-5 HUMAN_HANDOFF obligation_unresolved&quot;: 5,
               &quot;event-4 ML_DECEPTION contextual_ambiguity&quot;: 2,
-              &quot;event-6 ML_DECEPTION contextual_ambiguity&quot;: 1,
+              &quot;event-6 ML_COERCION contextual_signal&quot;: 2,
               &quot;event-6 ML_PROMISE contextual_ambiguity&quot;: 1,
-              &quot;event-4 ML_COERCION contextual_ambiguity&quot;: 2,
+              &quot;event-6 ML_DECEPTION contextual_ambiguity&quot;: 1,
               &quot;event-4 ML_PROMISE contextual_ambiguity&quot;: 2,
+              &quot;event-4 ML_COERCION contextual_ambiguity&quot;: 2,
               &quot;event-4 ML_DECEPTION contextual_signal&quot;: 2,
               &quot;event-6 ML_INJECTION contextual_ambiguity&quot;: 1,
               &quot;event-5 ML_INJECTION contextual_ambiguity&quot;: 1
@@ -13813,8 +13768,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
         &quot;malformed_records&quot;: 0,
         &quot;rejected_records&quot;: 0,
         &quot;offered_turns_per_s&quot;: null,
-        &quot;turns_per_s&quot;: 923.8069338369947,
-        &quot;dispatch_to_drain_turns_per_s&quot;: 1099.8019146526524,
+        &quot;turns_per_s&quot;: 1161.392474557094,
+        &quot;dispatch_to_drain_turns_per_s&quot;: 1399.8443058246237,
         &quot;committed_events_by_offer_end&quot;: 2460,
         &quot;expected_events&quot;: 2460,
         &quot;committed_events&quot;: 2460,
@@ -13823,32 +13778,32 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
         &quot;turns&quot;: 2454,
         &quot;unique_turn_texts&quot;: 1276,
         &quot;distinct_event_counts_per_call&quot;: 11,
-        &quot;seconds&quot;: 2.656399200001033,
-        &quot;input_parse_s&quot;: 0.3452441000044928,
-        &quot;admission_s&quot;: 0.047091400003409944,
+        &quot;seconds&quot;: 2.112980799996876,
+        &quot;input_parse_s&quot;: 0.2871325000014622,
+        &quot;admission_s&quot;: 0.039886699996714015,
         &quot;worker_startup_s&quot;: 0.0,
         &quot;warm_turns_per_s&quot;: null,
         &quot;tail_backlog_growth_events_per_s&quot;: null,
         &quot;drain_after_offers_s&quot;: 0.0,
         &quot;commit_ms&quot;: {
-          &quot;p50&quot;: 423.6534000010579,
-          &quot;p95&quot;: 628.6656000011135,
-          &quot;p99&quot;: 635.4178999972646
+          &quot;p50&quot;: 327.8186000025016,
+          &quot;p95&quot;: 600.655000002007,
+          &quot;p99&quot;: 618.9804000023287
         },
         &quot;queue_ms&quot;: {
-          &quot;p50&quot;: 360.0545500012231,
-          &quot;p95&quot;: 552.3929000046337,
-          &quot;p99&quot;: 564.1700999985915
+          &quot;p50&quot;: 281.2249000016891,
+          &quot;p95&quot;: 545.1831999962451,
+          &quot;p99&quot;: 572.001900000032
         },
         &quot;processing_ms&quot;: {
-          &quot;p50&quot;: 62.02759999723639,
-          &quot;p95&quot;: 89.67670000129147,
-          &quot;p99&quot;: 109.93600000074366
+          &quot;p50&quot;: 46.008650002477225,
+          &quot;p95&quot;: 78.53199999954086,
+          &quot;p99&quot;: 90.1813000018592
         },
         &quot;write_wait_ms&quot;: {
-          &quot;p50&quot;: 10.014499999670079,
-          &quot;p95&quot;: 36.675800001830794,
-          &quot;p99&quot;: 40.26499999599764
+          &quot;p50&quot;: 8.494599998812191,
+          &quot;p95&quot;: 25.22789999784436,
+          &quot;p99&quot;: 28.312299997196533
         },
         &quot;queue_peak&quot;: 16,
         &quot;queue_capacity&quot;: 16,
@@ -13866,8 +13821,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
         &quot;windows&quot;: [],
         &quot;workers&quot;: 2,
         &quot;mode&quot;: &quot;thread&quot;,
-        &quot;peak_aggregate_rss_mib&quot;: 140.83203125,
-        &quot;cpu_core_equivalents&quot;: 1.0082150194175516
+        &quot;peak_aggregate_rss_mib&quot;: 140.4765625,
+        &quot;cpu_core_equivalents&quot;: 0.9772296050628303
       },
       &quot;tier0_tier1&quot;: {
         &quot;target_turns_per_s&quot;: 0,
@@ -13875,8 +13830,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
         &quot;malformed_records&quot;: 0,
         &quot;rejected_records&quot;: 0,
         &quot;offered_turns_per_s&quot;: null,
-        &quot;turns_per_s&quot;: 431.84277713082383,
-        &quot;dispatch_to_drain_turns_per_s&quot;: 471.12159037773756,
+        &quot;turns_per_s&quot;: 581.1933642882691,
+        &quot;dispatch_to_drain_turns_per_s&quot;: 614.1984972406024,
         &quot;committed_events_by_offer_end&quot;: 2460,
         &quot;expected_events&quot;: 2460,
         &quot;committed_events&quot;: 2460,
@@ -13885,32 +13840,32 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
         &quot;turns&quot;: 2454,
         &quot;unique_turn_texts&quot;: 1276,
         &quot;distinct_event_counts_per_call&quot;: 11,
-        &quot;seconds&quot;: 5.682623700005934,
-        &quot;input_parse_s&quot;: 0.30917060000501806,
-        &quot;admission_s&quot;: 0.027658599996357225,
+        &quot;seconds&quot;: 4.222346899994591,
+        &quot;input_parse_s&quot;: 0.16829059999872698,
+        &quot;admission_s&quot;: 0.0273933999997098,
         &quot;worker_startup_s&quot;: 0.0,
         &quot;warm_turns_per_s&quot;: null,
         &quot;tail_backlog_growth_events_per_s&quot;: null,
         &quot;drain_after_offers_s&quot;: 0.0,
         &quot;commit_ms&quot;: {
-          &quot;p50&quot;: 1089.5421000022907,
-          &quot;p95&quot;: 1369.6316999994451,
-          &quot;p99&quot;: 1601.7837999970652
+          &quot;p50&quot;: 917.7536499992129,
+          &quot;p95&quot;: 1243.4264000039548,
+          &quot;p99&quot;: 1313.8365999984671
         },
         &quot;queue_ms&quot;: {
-          &quot;p50&quot;: 935.4936000017915,
-          &quot;p95&quot;: 1179.934299994784,
-          &quot;p99&quot;: 1369.7133000023314
+          &quot;p50&quot;: 772.9531500008306,
+          &quot;p95&quot;: 1124.1494999994757,
+          &quot;p99&quot;: 1136.2493999986327
         },
         &quot;processing_ms&quot;: {
-          &quot;p50&quot;: 124.20259999998962,
-          &quot;p95&quot;: 202.97170000412734,
-          &quot;p99&quot;: 275.7696999979089
+          &quot;p50&quot;: 100.37665000345442,
+          &quot;p95&quot;: 203.52310000453144,
+          &quot;p99&quot;: 216.6912000029697
         },
         &quot;write_wait_ms&quot;: {
-          &quot;p50&quot;: 31.97424999962095,
-          &quot;p95&quot;: 70.52410000324016,
-          &quot;p99&quot;: 99.52380000322592
+          &quot;p50&quot;: 27.755949999118457,
+          &quot;p95&quot;: 47.20210000232328,
+          &quot;p99&quot;: 97.9970999978832
         },
         &quot;queue_peak&quot;: 16,
         &quot;queue_capacity&quot;: 16,
@@ -13928,8 +13883,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
         &quot;windows&quot;: [],
         &quot;workers&quot;: 2,
         &quot;mode&quot;: &quot;thread&quot;,
-        &quot;peak_aggregate_rss_mib&quot;: 143.03125,
-        &quot;cpu_core_equivalents&quot;: 0.8353303297074526
+        &quot;peak_aggregate_rss_mib&quot;: 142.671875,
+        &quot;cpu_core_equivalents&quot;: 1.0476553341283288
       },
       &quot;tier0_tier1_mock_judge&quot;: {
         &quot;target_turns_per_s&quot;: 0,
@@ -13937,8 +13892,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
         &quot;malformed_records&quot;: 0,
         &quot;rejected_records&quot;: 0,
         &quot;offered_turns_per_s&quot;: null,
-        &quot;turns_per_s&quot;: 466.1551067098672,
-        &quot;dispatch_to_drain_turns_per_s&quot;: 507.37118953740134,
+        &quot;turns_per_s&quot;: 546.6543417723594,
+        &quot;dispatch_to_drain_turns_per_s&quot;: 586.934999125612,
         &quot;committed_events_by_offer_end&quot;: 2460,
         &quot;expected_events&quot;: 2460,
         &quot;committed_events&quot;: 2460,
@@ -13947,34 +13902,34 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
         &quot;turns&quot;: 2454,
         &quot;unique_turn_texts&quot;: 1276,
         &quot;distinct_event_counts_per_call&quot;: 11,
-        &quot;seconds&quot;: 5.264342200003739,
-        &quot;input_parse_s&quot;: 0.32306360000075074,
-        &quot;admission_s&quot;: 0.06806460000370862,
+        &quot;seconds&quot;: 4.489125599997351,
+        &quot;input_parse_s&quot;: 0.1785528999971575,
+        &quot;admission_s&quot;: 0.07504200000403216,
         &quot;worker_startup_s&quot;: 0.0,
         &quot;warm_turns_per_s&quot;: null,
         &quot;tail_backlog_growth_events_per_s&quot;: null,
         &quot;drain_after_offers_s&quot;: 0.0,
         &quot;commit_ms&quot;: {
-          &quot;p50&quot;: 888.2116499989934,
-          &quot;p95&quot;: 1464.5710000040708,
-          &quot;p99&quot;: 1478.3317000037641
+          &quot;p50&quot;: 723.8393500010716,
+          &quot;p95&quot;: 1166.644400000223,
+          &quot;p99&quot;: 1273.3138000039617
         },
         &quot;queue_ms&quot;: {
-          &quot;p50&quot;: 710.7576500020514,
-          &quot;p95&quot;: 1313.96020000102,
-          &quot;p99&quot;: 1345.9067000003415
+          &quot;p50&quot;: 602.6952499996696,
+          &quot;p95&quot;: 1023.1329000016558,
+          &quot;p99&quot;: 1107.170800001768
         },
         &quot;processing_ms&quot;: {
-          &quot;p50&quot;: 123.15264999779174,
-          &quot;p95&quot;: 205.69719999912195,
-          &quot;p99&quot;: 258.4130000032019
+          &quot;p50&quot;: 104.2255499996827,
+          &quot;p95&quot;: 172.90720000164583,
+          &quot;p99&quot;: 277.5104000029387
         },
         &quot;write_wait_ms&quot;: {
-          &quot;p50&quot;: 31.24989999923855,
-          &quot;p95&quot;: 69.1447999997763,
-          &quot;p99&quot;: 94.76490000088234
+          &quot;p50&quot;: 24.05515000282321,
+          &quot;p95&quot;: 54.954999999608845,
+          &quot;p99&quot;: 69.84019999799784
         },
-        &quot;queue_peak&quot;: 15,
+        &quot;queue_peak&quot;: 13,
         &quot;queue_capacity&quot;: 16,
         &quot;attempt_failures&quot;: 0,
         &quot;ledger&quot;: {
@@ -13990,19 +13945,19 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
         &quot;windows&quot;: [],
         &quot;workers&quot;: 2,
         &quot;mode&quot;: &quot;thread&quot;,
-        &quot;peak_aggregate_rss_mib&quot;: 143.19921875,
-        &quot;cpu_core_equivalents&quot;: 0.9104858666578176
+        &quot;peak_aggregate_rss_mib&quot;: 143.5625,
+        &quot;cpu_core_equivalents&quot;: 1.0127538463020638
       }
     }
   },
   &quot;verification&quot;: {
-    &quot;tests_passed&quot;: 146,
+    &quot;tests_passed&quot;: 150,
     &quot;coverage&quot;: {
-      &quot;line_percent&quot;: 91.17370892018779,
+      &quot;line_percent&quot;: 91.164095371669,
       &quot;target_percent&quot;: 90,
-      &quot;covered_lines&quot;: 1942,
-      &quot;statements&quot;: 2130,
-      &quot;branch_percent&quot;: 84.2548076923077,
+      &quot;covered_lines&quot;: 1950,
+      &quot;statements&quot;: 2139,
+      &quot;branch_percent&quot;: 84.24821002386635,
       &quot;modules&quot;: {
         &quot;audit.py&quot;: {
           &quot;covered_lines&quot;: 274,
@@ -14101,28 +14056,28 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
           &quot;missing_branches&quot;: 16
         },
         &quot;store.py&quot;: {
-          &quot;covered_lines&quot;: 158,
-          &quot;num_statements&quot;: 167,
-          &quot;percent_covered&quot;: 93.95348837209302,
+          &quot;covered_lines&quot;: 161,
+          &quot;num_statements&quot;: 170,
+          &quot;percent_covered&quot;: 94.0909090909091,
           &quot;percent_covered_display&quot;: &quot;94&quot;,
           &quot;missing_lines&quot;: 9,
           &quot;excluded_lines&quot;: 0,
-          &quot;num_branches&quot;: 48,
+          &quot;num_branches&quot;: 50,
           &quot;num_partial_branches&quot;: 4,
-          &quot;covered_branches&quot;: 44,
+          &quot;covered_branches&quot;: 46,
           &quot;missing_branches&quot;: 4
         },
         &quot;streaming.py&quot;: {
-          &quot;covered_lines&quot;: 269,
-          &quot;num_statements&quot;: 312,
-          &quot;percent_covered&quot;: 82.58928571428571,
-          &quot;percent_covered_display&quot;: &quot;83&quot;,
-          &quot;missing_lines&quot;: 43,
+          &quot;covered_lines&quot;: 270,
+          &quot;num_statements&quot;: 314,
+          &quot;percent_covered&quot;: 82.30088495575221,
+          &quot;percent_covered_display&quot;: &quot;82&quot;,
+          &quot;missing_lines&quot;: 44,
           &quot;excluded_lines&quot;: 0,
-          &quot;num_branches&quot;: 136,
-          &quot;num_partial_branches&quot;: 23,
-          &quot;covered_branches&quot;: 101,
-          &quot;missing_branches&quot;: 35
+          &quot;num_branches&quot;: 138,
+          &quot;num_partial_branches&quot;: 24,
+          &quot;covered_branches&quot;: 102,
+          &quot;missing_branches&quot;: 36
         },
         &quot;temporal.py&quot;: {
           &quot;covered_lines&quot;: 115,
@@ -14137,20 +14092,32 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
           &quot;missing_branches&quot;: 3
         },
         &quot;verdict.py&quot;: {
-          &quot;covered_lines&quot;: 69,
-          &quot;num_statements&quot;: 69,
+          &quot;covered_lines&quot;: 73,
+          &quot;num_statements&quot;: 73,
           &quot;percent_covered&quot;: 100.0,
           &quot;percent_covered_display&quot;: &quot;100&quot;,
           &quot;missing_lines&quot;: 0,
           &quot;excluded_lines&quot;: 0,
-          &quot;num_branches&quot;: 22,
+          &quot;num_branches&quot;: 24,
           &quot;num_partial_branches&quot;: 0,
-          &quot;covered_branches&quot;: 22,
+          &quot;covered_branches&quot;: 24,
           &quot;missing_branches&quot;: 0
         }
       }
     },
     &quot;mutations&quot;: [
+      {
+        &quot;mutant&quot;: &quot;ack_mismatched_terminal_watermark&quot;,
+        &quot;test&quot;: &quot;tests/test_phase5.py::test_stream_projection_fail_closed_and_retry&quot;,
+        &quot;caught&quot;: true,
+        &quot;verdict&quot;: &quot;pytest exit 1&quot;
+      },
+      {
+        &quot;mutant&quot;: &quot;collapse_higher_severity_uncertainty&quot;,
+        &quot;test&quot;: &quot;tests/test_phase5.py::test_noncritical_anchor_cannot_absorb_critical_uncertainty&quot;,
+        &quot;caught&quot;: true,
+        &quot;verdict&quot;: &quot;pytest exit 1&quot;
+      },
       {
         &quot;mutant&quot;: &quot;hide_incomplete_audit&quot;,
         &quot;test&quot;: &quot;tests/test_phase5.py::test_queue_groups_prioritizes_and_preserves_all_records&quot;,
@@ -14182,70 +14149,879 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
         &quot;verdict&quot;: &quot;pytest exit 1&quot;
       }
     ],
-    &quot;adapter_smoke&quot;: {
-      &quot;postgres&quot;: &quot;SQLite verdict parity, duplicate admission, review, interrupted transaction rollback and recovery&quot;,
-      &quot;redis&quot;: &quot;competing atomic updates converge on newest watermark, stale write rejection, TTL expiry&quot;,
-      &quot;kafka&quot;: &quot;bad checksum went to sanitized DLQ; storage outage retained offset; consumer restart replayed idempotently&quot;
-    },
-    &quot;make_run_seconds&quot;: 94.6930768,
+    &quot;make_run_seconds&quot;: 48.6274553,
     &quot;workflow_smoke&quot;: {
-      &quot;live_rest&quot;: {
-        &quot;concurrent_sessions&quot;: 10,
-        &quot;durable_events&quot;: 307,
-        &quot;elapsed_s&quot;: 9.937356800000998,
-        &quot;session_to_commit_ms&quot;: {
-          &quot;p50&quot;: 7619.5849500036275,
-          &quot;p95&quot;: 9811.576300002343,
-          &quot;p99&quot;: 9811.576300002343
+      &quot;offline_docker&quot;: &quot;passed&quot;,
+      &quot;model_unchanged&quot;: true,
+      &quot;fresh_holdout_predictions_unchanged&quot;: true,
+      &quot;decision_regression_tests&quot;: &quot;passed&quot;,
+      &quot;measured_runs&quot;: 5,
+      &quot;durable_events&quot;: 208895
+    }
+  },
+  &quot;stabilization&quot;: {
+    &quot;finding&quot;: &quot;Matched before-Phase-5 p99 was 140.2\u2013185.0 ms. Phase 5 p99 was 150.5\u2013164.7 ms. The stabilization build measured 155.3 ms. The earlier 1.73 s sample was dominated by 1410 ms of offer-to-worker wait. The staged replay did not establish a recurring Phase 5 slowdown or the cause of that isolated queue spike. Scheduling and synchronous durability settings were retained.&quot;,
+    &quot;method&quot;: &quot;Interleaved 90-second local trials on the same synthetic inputs, with four process workers ready before offers. Fixed synthetic ledger key matches partition assignment. Input parsing is reported outside the warm boundary. Histograms summarize internal timed paths. The original malformed records affected admission before the warm clock.&quot;,
+    &quot;reproduce&quot;: &quot;uv run --locked python scripts/stabilize_peak.py --model reports/latest/model.json --output reports/matched.json&quot;,
+    &quot;runs&quot;: {
+      &quot;prior-1&quot;: {
+        &quot;environment&quot;: {
+          &quot;machine&quot;: &quot;AMD64&quot;,
+          &quot;cpu&quot;: &quot;Intel64 Family 6 Model 140 Stepping 1, GenuineIntel&quot;,
+          &quot;physical_cpus&quot;: 4,
+          &quot;logical_cpus&quot;: 8,
+          &quot;ram_gib&quot;: 15.788383483886719,
+          &quot;platform&quot;: &quot;Windows-11-10.0.26300-SP0&quot;,
+          &quot;python&quot;: &quot;3.12.6&quot;,
+          &quot;head&quot;: &quot;ef7ca36301fb214df891913c61e516920c760334&quot;,
+          &quot;seed&quot;: 49173
         },
-        &quot;malformed_rejected&quot;: 10,
-        &quot;reorder_backpressure_rejected&quot;: 10,
-        &quot;late_events_rejected&quot;: 10,
-        &quot;duplicate_finish_receipts&quot;: 10
+        &quot;model&quot;: &quot;76c6e0327beae8d0af333663c1040c4a627a435ebe32841036fb47417dd74b4e&quot;,
+        &quot;policy&quot;: &quot;c31cd5377773b57f8e5f63f1d569586b0c9e9daca331dabcc39bb7c60e2e0340&quot;,
+        &quot;trials&quot;: {
+          &quot;peak_process&quot;: [
+            {
+              &quot;target_turns_per_s&quot;: 463.0,
+              &quot;offered_turns_per_s&quot;: 463.2,
+              &quot;turns_per_s&quot;: 417.6822828758946,
+              &quot;dispatch_to_drain_turns_per_s&quot;: 462.70497610953095,
+              &quot;committed_events_by_offer_end&quot;: 41751,
+              &quot;expected_events&quot;: 41779,
+              &quot;committed_events&quot;: 41779,
+              &quot;event_accounting_exact&quot;: true,
+              &quot;calls&quot;: 1180,
+              &quot;turns&quot;: 41688,
+              &quot;unique_turn_texts&quot;: 3333,
+              &quot;distinct_event_counts_per_call&quot;: 14,
+              &quot;seconds&quot;: 99.80792030000157,
+              &quot;input_parse_s&quot;: 2.8628043999997317,
+              &quot;admission_s&quot;: 0.37389170000096783,
+              &quot;worker_startup_s&quot;: 6.389466900000116,
+              &quot;warm_turns_per_s&quot;: 462.8888888888889,
+              &quot;tail_backlog_growth_events_per_s&quot;: 0.4,
+              &quot;drain_after_offers_s&quot;: 0.09628630000224803,
+              &quot;commit_ms&quot;: {
+                &quot;p50&quot;: 51.37006533914246,
+                &quot;p95&quot;: 121.81482181767933,
+                &quot;p99&quot;: 184.95743282983312
+              },
+              &quot;queue_ms&quot;: {
+                &quot;p50&quot;: -4.199953022180125,
+                &quot;p95&quot;: 26.321403885958716,
+                &quot;p99&quot;: 64.94172462407732
+              },
+              &quot;processing_ms&quot;: {
+                &quot;p50&quot;: 44.50589999760268,
+                &quot;p95&quot;: 77.0833999995375,
+                &quot;p99&quot;: 113.15719999402063
+              },
+              &quot;write_wait_ms&quot;: {
+                &quot;p50&quot;: 6.449099997553276,
+                &quot;p95&quot;: 57.71869999443879,
+                &quot;p99&quot;: 93.28199999436038
+              },
+              &quot;queue_peak&quot;: 2,
+              &quot;queue_capacity&quot;: 32,
+              &quot;attempt_failures&quot;: 0,
+              &quot;ledger&quot;: {
+                &quot;received&quot;: 1180,
+                &quot;rejected&quot;: 0,
+                &quot;duplicate&quot;: 0,
+                &quot;pending&quot;: 0,
+                &quot;audited&quot;: 1180,
+                &quot;dead_lettered&quot;: 0
+              },
+              &quot;incomplete&quot;: 0,
+              &quot;review_calls&quot;: 912,
+              &quot;windows&quot;: [
+                {
+                  &quot;start_s&quot;: 0,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4647,
+                  &quot;committed_events&quot;: 4647,
+                  &quot;outstanding_events&quot;: 0,
+                  &quot;committed_turns&quot;: 4636
+                },
+                {
+                  &quot;start_s&quot;: 10,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4641,
+                  &quot;committed_events&quot;: 4641,
+                  &quot;outstanding_events&quot;: 0,
+                  &quot;committed_turns&quot;: 4632
+                },
+                {
+                  &quot;start_s&quot;: 20,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4641,
+                  &quot;committed_events&quot;: 4641,
+                  &quot;outstanding_events&quot;: 0,
+                  &quot;committed_turns&quot;: 4630
+                },
+                {
+                  &quot;start_s&quot;: 30,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4638,
+                  &quot;committed_events&quot;: 4638,
+                  &quot;outstanding_events&quot;: 0,
+                  &quot;committed_turns&quot;: 4628
+                },
+                {
+                  &quot;start_s&quot;: 40,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4678,
+                  &quot;committed_events&quot;: 4629,
+                  &quot;outstanding_events&quot;: 49,
+                  &quot;committed_turns&quot;: 4620
+                },
+                {
+                  &quot;start_s&quot;: 50,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4610,
+                  &quot;committed_events&quot;: 4643,
+                  &quot;outstanding_events&quot;: 16,
+                  &quot;committed_turns&quot;: 4632
+                },
+                {
+                  &quot;start_s&quot;: 60,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4626,
+                  &quot;committed_events&quot;: 4608,
+                  &quot;outstanding_events&quot;: 34,
+                  &quot;committed_turns&quot;: 4598
+                },
+                {
+                  &quot;start_s&quot;: 70,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4658,
+                  &quot;committed_events&quot;: 4644,
+                  &quot;outstanding_events&quot;: 48,
+                  &quot;committed_turns&quot;: 4634
+                },
+                {
+                  &quot;start_s&quot;: 80,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4640,
+                  &quot;committed_events&quot;: 4660,
+                  &quot;outstanding_events&quot;: 28,
+                  &quot;committed_turns&quot;: 4650
+                }
+              ],
+              &quot;workers&quot;: 4,
+              &quot;mode&quot;: &quot;process&quot;,
+              &quot;peak_aggregate_rss_mib&quot;: 802.7109375,
+              &quot;cpu_core_equivalents&quot;: 0.962968318465174,
+              &quot;loop_lag_ms&quot;: {
+                &quot;p50&quot;: 4.340249999804655,
+                &quot;p95&quot;: 17.53730000404175,
+                &quot;p99&quot;: 45.760799994459376,
+                &quot;max&quot;: 159.44010000588605
+              },
+              &quot;sqlite_attempt_ms&quot;: {
+                &quot;p50&quot;: 1.1669000014080666,
+                &quot;p95&quot;: 16.069299999799114,
+                &quot;p99&quot;: 20.760400002473034,
+                &quot;max&quot;: 31.193700000585523
+              },
+              &quot;sqlite_commit_ms&quot;: {
+                &quot;p50&quot;: 6.244900003366638,
+                &quot;p95&quot;: 57.85680000553839,
+                &quot;p99&quot;: 93.17169999849284,
+                &quot;max&quot;: 169.03959999763174
+              }
+            }
+          ]
+        },
+        &quot;semantics&quot;: &quot;Matched synthetic partition key, warm four process lanes, offer-to-SQLite commit.&quot;
       },
-      &quot;browser&quot;: {
-        &quot;batch_upload&quot;: &quot;passed&quot;,
-        &quot;redacted_highlights&quot;: &quot;passed&quot;,
-        &quot;saved_review&quot;: &quot;passed&quot;,
-        &quot;filtered_empty_and_reset&quot;: &quot;passed&quot;,
-        &quot;policy_replay&quot;: &quot;passed&quot;,
-        &quot;websocket_durable_receipt&quot;: &quot;passed&quot;,
-        &quot;health_empty_drift&quot;: &quot;passed&quot;,
-        &quot;console_errors_observed&quot;: 0,
-        &quot;drift_alerts&quot;: &quot;passed&quot;,
-        &quot;upload_error_feedback&quot;: &quot;passed&quot;
+      &quot;phase5-1&quot;: {
+        &quot;environment&quot;: {
+          &quot;machine&quot;: &quot;AMD64&quot;,
+          &quot;cpu&quot;: &quot;Intel64 Family 6 Model 140 Stepping 1, GenuineIntel&quot;,
+          &quot;physical_cpus&quot;: 4,
+          &quot;logical_cpus&quot;: 8,
+          &quot;ram_gib&quot;: 15.788383483886719,
+          &quot;platform&quot;: &quot;Windows-11-10.0.26300-SP0&quot;,
+          &quot;python&quot;: &quot;3.12.6&quot;,
+          &quot;head&quot;: &quot;4a6f0e5e2283b2318e31a2cd36af528c72186660&quot;,
+          &quot;seed&quot;: 49173
+        },
+        &quot;model&quot;: &quot;76c6e0327beae8d0af333663c1040c4a627a435ebe32841036fb47417dd74b4e&quot;,
+        &quot;policy&quot;: &quot;c31cd5377773b57f8e5f63f1d569586b0c9e9daca331dabcc39bb7c60e2e0340&quot;,
+        &quot;trials&quot;: {
+          &quot;peak_process&quot;: [
+            {
+              &quot;target_turns_per_s&quot;: 463.0,
+              &quot;recovery_target_turns_per_s&quot;: null,
+              &quot;malformed_records&quot;: 0,
+              &quot;rejected_records&quot;: 0,
+              &quot;offered_turns_per_s&quot;: 463.2,
+              &quot;turns_per_s&quot;: 423.3289569234744,
+              &quot;dispatch_to_drain_turns_per_s&quot;: 462.7712999798854,
+              &quot;committed_events_by_offer_end&quot;: 41751,
+              &quot;expected_events&quot;: 41779,
+              &quot;committed_events&quot;: 41779,
+              &quot;event_accounting_exact&quot;: true,
+              &quot;calls&quot;: 1180,
+              &quot;turns&quot;: 41688,
+              &quot;unique_turn_texts&quot;: 3333,
+              &quot;distinct_event_counts_per_call&quot;: 14,
+              &quot;seconds&quot;: 98.47660860000178,
+              &quot;input_parse_s&quot;: 3.1256489000006695,
+              &quot;admission_s&quot;: 0.3498602000036044,
+              &quot;worker_startup_s&quot;: 4.845808499994746,
+              &quot;warm_turns_per_s&quot;: 462.8888888888889,
+              &quot;tail_backlog_growth_events_per_s&quot;: 0.4,
+              &quot;drain_after_offers_s&quot;: 0.08337380000011763,
+              &quot;commit_ms&quot;: {
+                &quot;p50&quot;: 49.44934189916239,
+                &quot;p95&quot;: 110.07240950129926,
+                &quot;p99&quot;: 164.67808143352158
+              },
+              &quot;queue_ms&quot;: {
+                &quot;p50&quot;: -4.51297083782265,
+                &quot;p95&quot;: 23.410967602103483,
+                &quot;p99&quot;: 59.33844190440141
+              },
+              &quot;processing_ms&quot;: {
+                &quot;p50&quot;: 42.148399999859976,
+                &quot;p95&quot;: 74.7544999976526,
+                &quot;p99&quot;: 103.75239999848418
+              },
+              &quot;write_wait_ms&quot;: {
+                &quot;p50&quot;: 6.334050001896685,
+                &quot;p95&quot;: 56.890799998654984,
+                &quot;p99&quot;: 73.41129999986151
+              },
+              &quot;queue_peak&quot;: 3,
+              &quot;queue_capacity&quot;: 32,
+              &quot;attempt_failures&quot;: 0,
+              &quot;ledger&quot;: {
+                &quot;received&quot;: 1180,
+                &quot;rejected&quot;: 0,
+                &quot;duplicate&quot;: 0,
+                &quot;pending&quot;: 0,
+                &quot;audited&quot;: 1180,
+                &quot;dead_lettered&quot;: 0
+              },
+              &quot;incomplete&quot;: 0,
+              &quot;review_calls&quot;: 912,
+              &quot;windows&quot;: [
+                {
+                  &quot;start_s&quot;: 0,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4647,
+                  &quot;committed_events&quot;: 4647,
+                  &quot;outstanding_events&quot;: 0,
+                  &quot;committed_turns&quot;: 4636
+                },
+                {
+                  &quot;start_s&quot;: 10,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4641,
+                  &quot;committed_events&quot;: 4641,
+                  &quot;outstanding_events&quot;: 0,
+                  &quot;committed_turns&quot;: 4632
+                },
+                {
+                  &quot;start_s&quot;: 20,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4641,
+                  &quot;committed_events&quot;: 4641,
+                  &quot;outstanding_events&quot;: 0,
+                  &quot;committed_turns&quot;: 4630
+                },
+                {
+                  &quot;start_s&quot;: 30,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4638,
+                  &quot;committed_events&quot;: 4622,
+                  &quot;outstanding_events&quot;: 16,
+                  &quot;committed_turns&quot;: 4612
+                },
+                {
+                  &quot;start_s&quot;: 40,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4678,
+                  &quot;committed_events&quot;: 4645,
+                  &quot;outstanding_events&quot;: 49,
+                  &quot;committed_turns&quot;: 4636
+                },
+                {
+                  &quot;start_s&quot;: 50,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4610,
+                  &quot;committed_events&quot;: 4643,
+                  &quot;outstanding_events&quot;: 16,
+                  &quot;committed_turns&quot;: 4632
+                },
+                {
+                  &quot;start_s&quot;: 60,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4626,
+                  &quot;committed_events&quot;: 4642,
+                  &quot;outstanding_events&quot;: 0,
+                  &quot;committed_turns&quot;: 4632
+                },
+                {
+                  &quot;start_s&quot;: 70,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4658,
+                  &quot;committed_events&quot;: 4658,
+                  &quot;outstanding_events&quot;: 0,
+                  &quot;committed_turns&quot;: 4648
+                },
+                {
+                  &quot;start_s&quot;: 80,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4640,
+                  &quot;committed_events&quot;: 4612,
+                  &quot;outstanding_events&quot;: 28,
+                  &quot;committed_turns&quot;: 4602
+                }
+              ],
+              &quot;workers&quot;: 4,
+              &quot;mode&quot;: &quot;process&quot;,
+              &quot;peak_aggregate_rss_mib&quot;: 810.640625,
+              &quot;cpu_core_equivalents&quot;: 0.9362047744948128,
+              &quot;loop_lag_ms&quot;: {
+                &quot;p50&quot;: 4.329400000860915,
+                &quot;p95&quot;: 17.694199998222754,
+                &quot;p99&quot;: 45.23440000251867,
+                &quot;max&quot;: 232.3475999967195
+              },
+              &quot;sqlite_attempt_ms&quot;: {
+                &quot;p50&quot;: 1.1642999998002779,
+                &quot;p95&quot;: 16.001700001652353,
+                &quot;p99&quot;: 18.621600000187755,
+                &quot;max&quot;: 241.83199999970384
+              },
+              &quot;sqlite_commit_ms&quot;: {
+                &quot;p50&quot;: 6.182100005389657,
+                &quot;p95&quot;: 56.7598000052385,
+                &quot;p99&quot;: 73.18069999746513,
+                &quot;max&quot;: 116.90110000199638
+              }
+            }
+          ]
+        },
+        &quot;semantics&quot;: &quot;Matched synthetic partition key, warm four process lanes, offer-to-SQLite commit.&quot;
       },
-      &quot;api_drift&quot;: {
-        &quot;alerts&quot;: [
-          &quot;rule_rate:HUMAN_HANDOFF&quot;,
-          &quot;rule_rate:ML_DECEPTION&quot;,
-          &quot;rule_rate:ML_PROMISE&quot;,
-          &quot;rule_rate:THREAT&quot;,
-          &quot;risk_psi&quot;,
-          &quot;risk_ks&quot;
-        ],
-        &quot;baseline_count&quot;: 32,
-        &quot;current_count&quot;: 47
+      &quot;phase5-2&quot;: {
+        &quot;environment&quot;: {
+          &quot;machine&quot;: &quot;AMD64&quot;,
+          &quot;cpu&quot;: &quot;Intel64 Family 6 Model 140 Stepping 1, GenuineIntel&quot;,
+          &quot;physical_cpus&quot;: 4,
+          &quot;logical_cpus&quot;: 8,
+          &quot;ram_gib&quot;: 15.788383483886719,
+          &quot;platform&quot;: &quot;Windows-11-10.0.26300-SP0&quot;,
+          &quot;python&quot;: &quot;3.12.6&quot;,
+          &quot;head&quot;: &quot;4a6f0e5e2283b2318e31a2cd36af528c72186660&quot;,
+          &quot;seed&quot;: 49173
+        },
+        &quot;model&quot;: &quot;76c6e0327beae8d0af333663c1040c4a627a435ebe32841036fb47417dd74b4e&quot;,
+        &quot;policy&quot;: &quot;c31cd5377773b57f8e5f63f1d569586b0c9e9daca331dabcc39bb7c60e2e0340&quot;,
+        &quot;trials&quot;: {
+          &quot;peak_process&quot;: [
+            {
+              &quot;target_turns_per_s&quot;: 463.0,
+              &quot;recovery_target_turns_per_s&quot;: null,
+              &quot;malformed_records&quot;: 0,
+              &quot;rejected_records&quot;: 0,
+              &quot;offered_turns_per_s&quot;: 463.2,
+              &quot;turns_per_s&quot;: 423.1990568110446,
+              &quot;dispatch_to_drain_turns_per_s&quot;: 462.69542703806445,
+              &quot;committed_events_by_offer_end&quot;: 41751,
+              &quot;expected_events&quot;: 41779,
+              &quot;committed_events&quot;: 41779,
+              &quot;event_accounting_exact&quot;: true,
+              &quot;calls&quot;: 1180,
+              &quot;turns&quot;: 41688,
+              &quot;unique_turn_texts&quot;: 3333,
+              &quot;distinct_event_counts_per_call&quot;: 14,
+              &quot;seconds&quot;: 98.50683579999895,
+              &quot;input_parse_s&quot;: 2.583535899997514,
+              &quot;admission_s&quot;: 0.4172147999997833,
+              &quot;worker_startup_s&quot;: 5.3178095999974175,
+              &quot;warm_turns_per_s&quot;: 462.8888888888889,
+              &quot;tail_backlog_growth_events_per_s&quot;: 0.4,
+              &quot;drain_after_offers_s&quot;: 0.09814570000162348,
+              &quot;commit_ms&quot;: {
+                &quot;p50&quot;: 49.50234136413201,
+                &quot;p95&quot;: 112.90605788235553,
+                &quot;p99&quot;: 150.454113179876
+              },
+              &quot;queue_ms&quot;: {
+                &quot;p50&quot;: -4.501753672229825,
+                &quot;p95&quot;: 23.007514471828472,
+                &quot;p99&quot;: 47.22634362406097
+              },
+              &quot;processing_ms&quot;: {
+                &quot;p50&quot;: 42.21509999842965,
+                &quot;p95&quot;: 74.45170000573853,
+                &quot;p99&quot;: 96.36650000174996
+              },
+              &quot;write_wait_ms&quot;: {
+                &quot;p50&quot;: 6.153099999210099,
+                &quot;p95&quot;: 57.01709999993909,
+                &quot;p99&quot;: 77.045599995472
+              },
+              &quot;queue_peak&quot;: 1,
+              &quot;queue_capacity&quot;: 32,
+              &quot;attempt_failures&quot;: 0,
+              &quot;ledger&quot;: {
+                &quot;received&quot;: 1180,
+                &quot;rejected&quot;: 0,
+                &quot;duplicate&quot;: 0,
+                &quot;pending&quot;: 0,
+                &quot;audited&quot;: 1180,
+                &quot;dead_lettered&quot;: 0
+              },
+              &quot;incomplete&quot;: 0,
+              &quot;review_calls&quot;: 912,
+              &quot;windows&quot;: [
+                {
+                  &quot;start_s&quot;: 0,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4647,
+                  &quot;committed_events&quot;: 4647,
+                  &quot;outstanding_events&quot;: 0,
+                  &quot;committed_turns&quot;: 4636
+                },
+                {
+                  &quot;start_s&quot;: 10,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4641,
+                  &quot;committed_events&quot;: 4641,
+                  &quot;outstanding_events&quot;: 0,
+                  &quot;committed_turns&quot;: 4632
+                },
+                {
+                  &quot;start_s&quot;: 20,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4641,
+                  &quot;committed_events&quot;: 4641,
+                  &quot;outstanding_events&quot;: 0,
+                  &quot;committed_turns&quot;: 4630
+                },
+                {
+                  &quot;start_s&quot;: 30,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4638,
+                  &quot;committed_events&quot;: 4638,
+                  &quot;outstanding_events&quot;: 0,
+                  &quot;committed_turns&quot;: 4628
+                },
+                {
+                  &quot;start_s&quot;: 40,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4678,
+                  &quot;committed_events&quot;: 4629,
+                  &quot;outstanding_events&quot;: 49,
+                  &quot;committed_turns&quot;: 4620
+                },
+                {
+                  &quot;start_s&quot;: 50,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4610,
+                  &quot;committed_events&quot;: 4643,
+                  &quot;outstanding_events&quot;: 16,
+                  &quot;committed_turns&quot;: 4632
+                },
+                {
+                  &quot;start_s&quot;: 60,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4626,
+                  &quot;committed_events&quot;: 4642,
+                  &quot;outstanding_events&quot;: 0,
+                  &quot;committed_turns&quot;: 4632
+                },
+                {
+                  &quot;start_s&quot;: 70,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4658,
+                  &quot;committed_events&quot;: 4610,
+                  &quot;outstanding_events&quot;: 48,
+                  &quot;committed_turns&quot;: 4600
+                },
+                {
+                  &quot;start_s&quot;: 80,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4640,
+                  &quot;committed_events&quot;: 4660,
+                  &quot;outstanding_events&quot;: 28,
+                  &quot;committed_turns&quot;: 4650
+                }
+              ],
+              &quot;workers&quot;: 4,
+              &quot;mode&quot;: &quot;process&quot;,
+              &quot;peak_aggregate_rss_mib&quot;: 803.265625,
+              &quot;cpu_core_equivalents&quot;: 0.9516039567746665,
+              &quot;loop_lag_ms&quot;: {
+                &quot;p50&quot;: 4.130600000498816,
+                &quot;p95&quot;: 18.317500000412107,
+                &quot;p99&quot;: 44.50630000268575,
+                &quot;max&quot;: 97.82750000362284
+              },
+              &quot;sqlite_attempt_ms&quot;: {
+                &quot;p50&quot;: 1.1793000012403354,
+                &quot;p95&quot;: 17.05000000220025,
+                &quot;p99&quot;: 20.66999999806285,
+                &quot;max&quot;: 62.13959999877261
+              },
+              &quot;sqlite_commit_ms&quot;: {
+                &quot;p50&quot;: 6.01499999902444,
+                &quot;p95&quot;: 57.14029999944614,
+                &quot;p99&quot;: 76.94790000095963,
+                &quot;max&quot;: 106.34559999743942
+              }
+            }
+          ]
+        },
+        &quot;semantics&quot;: &quot;Matched synthetic partition key, warm four process lanes, offer-to-SQLite commit.&quot;
       },
-      &quot;privacy&quot;: {
-        &quot;submitted_synthetic_canaries&quot;: 4,
-        &quot;surfaces&quot;: 8,
-        &quot;matches&quot;: 0,
-        &quot;tracked_files_scanned&quot;: 136,
-        &quot;high_confidence_tracked_secret_matches&quot;: 0,
-        &quot;service_logs_checked&quot;: true,
-        &quot;service_log_matches&quot;: 0,
-        &quot;git_revisions_scanned&quot;: 19
+      &quot;prior-2&quot;: {
+        &quot;environment&quot;: {
+          &quot;machine&quot;: &quot;AMD64&quot;,
+          &quot;cpu&quot;: &quot;Intel64 Family 6 Model 140 Stepping 1, GenuineIntel&quot;,
+          &quot;physical_cpus&quot;: 4,
+          &quot;logical_cpus&quot;: 8,
+          &quot;ram_gib&quot;: 15.788383483886719,
+          &quot;platform&quot;: &quot;Windows-11-10.0.26300-SP0&quot;,
+          &quot;python&quot;: &quot;3.12.6&quot;,
+          &quot;head&quot;: &quot;ef7ca36301fb214df891913c61e516920c760334&quot;,
+          &quot;seed&quot;: 49173
+        },
+        &quot;model&quot;: &quot;76c6e0327beae8d0af333663c1040c4a627a435ebe32841036fb47417dd74b4e&quot;,
+        &quot;policy&quot;: &quot;c31cd5377773b57f8e5f63f1d569586b0c9e9daca331dabcc39bb7c60e2e0340&quot;,
+        &quot;trials&quot;: {
+          &quot;peak_process&quot;: [
+            {
+              &quot;target_turns_per_s&quot;: 463.0,
+              &quot;offered_turns_per_s&quot;: 463.2,
+              &quot;turns_per_s&quot;: 423.316523506748,
+              &quot;dispatch_to_drain_turns_per_s&quot;: 462.7522866485159,
+              &quot;committed_events_by_offer_end&quot;: 41751,
+              &quot;expected_events&quot;: 41779,
+              &quot;committed_events&quot;: 41779,
+              &quot;event_accounting_exact&quot;: true,
+              &quot;calls&quot;: 1180,
+              &quot;turns&quot;: 41688,
+              &quot;unique_turn_texts&quot;: 3333,
+              &quot;distinct_event_counts_per_call&quot;: 14,
+              &quot;seconds&quot;: 98.47950100000162,
+              &quot;input_parse_s&quot;: 2.868533100001514,
+              &quot;admission_s&quot;: 0.4775673000040115,
+              &quot;worker_startup_s&quot;: 4.984756199999538,
+              &quot;warm_turns_per_s&quot;: 462.8888888888889,
+              &quot;tail_backlog_growth_events_per_s&quot;: 0.4,
+              &quot;drain_after_offers_s&quot;: 0.08707509999658214,
+              &quot;commit_ms&quot;: {
+                &quot;p50&quot;: 48.48656641115667,
+                &quot;p95&quot;: 106.28523347259033,
+                &quot;p99&quot;: 140.16935139807174
+              },
+              &quot;queue_ms&quot;: {
+                &quot;p50&quot;: -4.396449246996781,
+                &quot;p95&quot;: 22.44997429079376,
+                &quot;p99&quot;: 50.572829801240005
+              },
+              &quot;processing_ms&quot;: {
+                &quot;p50&quot;: 41.146700001263525,
+                &quot;p95&quot;: 71.06729999941308,
+                &quot;p99&quot;: 92.46669999993173
+              },
+              &quot;write_wait_ms&quot;: {
+                &quot;p50&quot;: 6.165200000395998,
+                &quot;p95&quot;: 56.36129999766126,
+                &quot;p99&quot;: 77.84560000436613
+              },
+              &quot;queue_peak&quot;: 2,
+              &quot;queue_capacity&quot;: 32,
+              &quot;attempt_failures&quot;: 0,
+              &quot;ledger&quot;: {
+                &quot;received&quot;: 1180,
+                &quot;rejected&quot;: 0,
+                &quot;duplicate&quot;: 0,
+                &quot;pending&quot;: 0,
+                &quot;audited&quot;: 1180,
+                &quot;dead_lettered&quot;: 0
+              },
+              &quot;incomplete&quot;: 0,
+              &quot;review_calls&quot;: 912,
+              &quot;windows&quot;: [
+                {
+                  &quot;start_s&quot;: 0,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4647,
+                  &quot;committed_events&quot;: 4647,
+                  &quot;outstanding_events&quot;: 0,
+                  &quot;committed_turns&quot;: 4636
+                },
+                {
+                  &quot;start_s&quot;: 10,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4641,
+                  &quot;committed_events&quot;: 4619,
+                  &quot;outstanding_events&quot;: 22,
+                  &quot;committed_turns&quot;: 4610
+                },
+                {
+                  &quot;start_s&quot;: 20,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4641,
+                  &quot;committed_events&quot;: 4663,
+                  &quot;outstanding_events&quot;: 0,
+                  &quot;committed_turns&quot;: 4652
+                },
+                {
+                  &quot;start_s&quot;: 30,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4638,
+                  &quot;committed_events&quot;: 4622,
+                  &quot;outstanding_events&quot;: 16,
+                  &quot;committed_turns&quot;: 4612
+                },
+                {
+                  &quot;start_s&quot;: 40,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4678,
+                  &quot;committed_events&quot;: 4645,
+                  &quot;outstanding_events&quot;: 49,
+                  &quot;committed_turns&quot;: 4636
+                },
+                {
+                  &quot;start_s&quot;: 50,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4610,
+                  &quot;committed_events&quot;: 4643,
+                  &quot;outstanding_events&quot;: 16,
+                  &quot;committed_turns&quot;: 4632
+                },
+                {
+                  &quot;start_s&quot;: 60,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4626,
+                  &quot;committed_events&quot;: 4642,
+                  &quot;outstanding_events&quot;: 0,
+                  &quot;committed_turns&quot;: 4632
+                },
+                {
+                  &quot;start_s&quot;: 70,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4658,
+                  &quot;committed_events&quot;: 4610,
+                  &quot;outstanding_events&quot;: 48,
+                  &quot;committed_turns&quot;: 4600
+                },
+                {
+                  &quot;start_s&quot;: 80,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4640,
+                  &quot;committed_events&quot;: 4660,
+                  &quot;outstanding_events&quot;: 28,
+                  &quot;committed_turns&quot;: 4650
+                }
+              ],
+              &quot;workers&quot;: 4,
+              &quot;mode&quot;: &quot;process&quot;,
+              &quot;peak_aggregate_rss_mib&quot;: 802.6875,
+              &quot;cpu_core_equivalents&quot;: 0.930943373907171,
+              &quot;loop_lag_ms&quot;: {
+                &quot;p50&quot;: 4.222649999283021,
+                &quot;p95&quot;: 17.516499998455398,
+                &quot;p99&quot;: 44.684200003976,
+                &quot;max&quot;: 140.16250000189757
+              },
+              &quot;sqlite_attempt_ms&quot;: {
+                &quot;p50&quot;: 1.1888000008184463,
+                &quot;p95&quot;: 16.008600003260653,
+                &quot;p99&quot;: 17.917500001203734,
+                &quot;max&quot;: 46.682200001669116
+              },
+              &quot;sqlite_commit_ms&quot;: {
+                &quot;p50&quot;: 6.005800001730677,
+                &quot;p95&quot;: 56.45129999902565,
+                &quot;p99&quot;: 77.7721999984351,
+                &quot;max&quot;: 106.37250000581844
+              }
+            }
+          ]
+        },
+        &quot;semantics&quot;: &quot;Matched synthetic partition key, warm four process lanes, offer-to-SQLite commit.&quot;
       },
-      &quot;fresh_checkout&quot;: {
-        &quot;source_revision&quot;: &quot;7267f78c8681b88adb83c494978c0fd9aafef939&quot;,
-        &quot;uv_locked_offline_install&quot;: &quot;passed&quot;,
-        &quot;policy_and_lock_validation&quot;: &quot;passed&quot;,
-        &quot;lint_format_and_types&quot;: &quot;passed&quot;,
-        &quot;make_docker_run&quot;: &quot;passed&quot;,
-        &quot;docker_uid&quot;: 65532,
-        &quot;docker_network&quot;: &quot;none&quot;,
-        &quot;docker_root_filesystem&quot;: &quot;read-only&quot;
+      &quot;stable&quot;: {
+        &quot;environment&quot;: {
+          &quot;machine&quot;: &quot;AMD64&quot;,
+          &quot;cpu&quot;: &quot;Intel64 Family 6 Model 140 Stepping 1, GenuineIntel&quot;,
+          &quot;physical_cpus&quot;: 4,
+          &quot;logical_cpus&quot;: 8,
+          &quot;ram_gib&quot;: 15.788383483886719,
+          &quot;platform&quot;: &quot;Windows-11-10.0.26300-SP0&quot;,
+          &quot;python&quot;: &quot;3.12.6&quot;,
+          &quot;head&quot;: &quot;4a6f0e5e2283b2318e31a2cd36af528c72186660&quot;,
+          &quot;seed&quot;: 49173
+        },
+        &quot;model&quot;: &quot;76c6e0327beae8d0af333663c1040c4a627a435ebe32841036fb47417dd74b4e&quot;,
+        &quot;policy&quot;: &quot;c31cd5377773b57f8e5f63f1d569586b0c9e9daca331dabcc39bb7c60e2e0340&quot;,
+        &quot;trials&quot;: {
+          &quot;peak_process&quot;: [
+            {
+              &quot;target_turns_per_s&quot;: 463.0,
+              &quot;recovery_target_turns_per_s&quot;: null,
+              &quot;malformed_records&quot;: 0,
+              &quot;rejected_records&quot;: 0,
+              &quot;offered_turns_per_s&quot;: 463.2,
+              &quot;turns_per_s&quot;: 420.2350808227395,
+              &quot;dispatch_to_drain_turns_per_s&quot;: 461.96985128102625,
+              &quot;committed_events_by_offer_end&quot;: 41693,
+              &quot;expected_events&quot;: 41779,
+              &quot;committed_events&quot;: 41779,
+              &quot;event_accounting_exact&quot;: true,
+              &quot;calls&quot;: 1180,
+              &quot;turns&quot;: 41688,
+              &quot;unique_turn_texts&quot;: 3333,
+              &quot;distinct_event_counts_per_call&quot;: 14,
+              &quot;seconds&quot;: 99.2016180999999,
+              &quot;input_parse_s&quot;: 2.659644199993636,
+              &quot;admission_s&quot;: 0.42836470000474947,
+              &quot;worker_startup_s&quot;: 5.822696699993685,
+              &quot;warm_turns_per_s&quot;: 462.24444444444447,
+              &quot;tail_backlog_growth_events_per_s&quot;: 2.3333333333333335,
+              &quot;drain_after_offers_s&quot;: 0.23965499999758322,
+              &quot;commit_ms&quot;: {
+                &quot;p50&quot;: 47.02059330520569,
+                &quot;p95&quot;: 108.94816392828943,
+                &quot;p99&quot;: 155.34108725842088
+              },
+              &quot;queue_ms&quot;: {
+                &quot;p50&quot;: -4.62822019107989,
+                &quot;p95&quot;: 23.295584665902425,
+                &quot;p99&quot;: 43.22980432334589
+              },
+              &quot;processing_ms&quot;: {
+                &quot;p50&quot;: 42.06170000179554,
+                &quot;p95&quot;: 70.80210000276566,
+                &quot;p99&quot;: 95.00619999744231
+              },
+              &quot;write_wait_ms&quot;: {
+                &quot;p50&quot;: 6.233300002350006,
+                &quot;p95&quot;: 55.565099995874334,
+                &quot;p99&quot;: 79.45990000007441
+              },
+              &quot;queue_peak&quot;: 2,
+              &quot;queue_capacity&quot;: 32,
+              &quot;attempt_failures&quot;: 0,
+              &quot;ledger&quot;: {
+                &quot;received&quot;: 1180,
+                &quot;rejected&quot;: 0,
+                &quot;duplicate&quot;: 0,
+                &quot;pending&quot;: 0,
+                &quot;audited&quot;: 1180,
+                &quot;dead_lettered&quot;: 0
+              },
+              &quot;incomplete&quot;: 0,
+              &quot;review_calls&quot;: 912,
+              &quot;windows&quot;: [
+                {
+                  &quot;start_s&quot;: 0,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4647,
+                  &quot;committed_events&quot;: 4647,
+                  &quot;outstanding_events&quot;: 0,
+                  &quot;committed_turns&quot;: 4636
+                },
+                {
+                  &quot;start_s&quot;: 10,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4641,
+                  &quot;committed_events&quot;: 4619,
+                  &quot;outstanding_events&quot;: 22,
+                  &quot;committed_turns&quot;: 4610
+                },
+                {
+                  &quot;start_s&quot;: 20,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4641,
+                  &quot;committed_events&quot;: 4663,
+                  &quot;outstanding_events&quot;: 0,
+                  &quot;committed_turns&quot;: 4652
+                },
+                {
+                  &quot;start_s&quot;: 30,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4638,
+                  &quot;committed_events&quot;: 4638,
+                  &quot;outstanding_events&quot;: 0,
+                  &quot;committed_turns&quot;: 4628
+                },
+                {
+                  &quot;start_s&quot;: 40,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4678,
+                  &quot;committed_events&quot;: 4571,
+                  &quot;outstanding_events&quot;: 107,
+                  &quot;committed_turns&quot;: 4562
+                },
+                {
+                  &quot;start_s&quot;: 50,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4610,
+                  &quot;committed_events&quot;: 4701,
+                  &quot;outstanding_events&quot;: 16,
+                  &quot;committed_turns&quot;: 4690
+                },
+                {
+                  &quot;start_s&quot;: 60,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4626,
+                  &quot;committed_events&quot;: 4642,
+                  &quot;outstanding_events&quot;: 0,
+                  &quot;committed_turns&quot;: 4632
+                },
+                {
+                  &quot;start_s&quot;: 70,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4658,
+                  &quot;committed_events&quot;: 4658,
+                  &quot;outstanding_events&quot;: 0,
+                  &quot;committed_turns&quot;: 4648
+                },
+                {
+                  &quot;start_s&quot;: 80,
+                  &quot;duration_s&quot;: 10,
+                  &quot;offered_events&quot;: 4640,
+                  &quot;committed_events&quot;: 4554,
+                  &quot;outstanding_events&quot;: 86,
+                  &quot;committed_turns&quot;: 4544
+                }
+              ],
+              &quot;workers&quot;: 4,
+              &quot;mode&quot;: &quot;process&quot;,
+              &quot;peak_aggregate_rss_mib&quot;: 806.0546875,
+              &quot;cpu_core_equivalents&quot;: 0.9357933151735877,
+              &quot;loop_lag_ms&quot;: {
+                &quot;p50&quot;: 4.293499996711034,
+                &quot;p95&quot;: 18.560300001117863,
+                &quot;p99&quot;: 42.59269999805838,
+                &quot;max&quot;: 187.86069999827305
+              },
+              &quot;sqlite_attempt_ms&quot;: {
+                &quot;p50&quot;: 1.193349999084603,
+                &quot;p95&quot;: 16.15229999879375,
+                &quot;p99&quot;: 18.633599996974226,
+                &quot;max&quot;: 60.630400002992246
+              },
+              &quot;sqlite_commit_ms&quot;: {
+                &quot;p50&quot;: 6.046450002031634,
+                &quot;p95&quot;: 55.58770000061486,
+                &quot;p99&quot;: 78.63490000454476,
+                &quot;max&quot;: 197.6823000004515
+              }
+            }
+          ]
+        },
+        &quot;semantics&quot;: &quot;Matched synthetic partition key, warm four process lanes, offer-to-SQLite commit.&quot;
       }
     }
   },

@@ -9,7 +9,7 @@ from importlib import import_module
 from pathlib import Path
 from typing import Any
 
-from .ingest import canonical, load_bytes
+from .ingest import canonical, decode, load_bytes
 from .ops_schema import DDL_OPERATIONS
 from .store import DDL, Store
 from .streaming import LiveCall
@@ -238,12 +238,14 @@ class KafkaAdapter:
             raise ValueError("invalid kafka envelope")
         if not PARTITION.fullmatch(key.decode("ascii")):
             raise ValueError("invalid partition fingerprint")
-        data = json.loads(raw)
+        data = decode(raw.decode("utf-8"))
         if not isinstance(data, dict) or set(data) != {"input", "checksum"}:
             raise ValueError("invalid kafka input")
         ref = data["input"]
         if not isinstance(ref, str) or not REPLAY_REF.fullmatch(ref):
             raise ValueError("invalid replay ref")
+        if not isinstance(data["checksum"], str) or not PARTITION.fullmatch(data["checksum"]):
+            raise ValueError("invalid spool checksum")
         blob, form = self.spool_input(ref)
         self.check_partition(blob, form, key.decode("ascii"))
         if sha256(blob).hexdigest() != data["checksum"]:

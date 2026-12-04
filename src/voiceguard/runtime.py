@@ -197,7 +197,9 @@ class Runtime:
             count = max(0, actual.counters["audited"] - before)
             committed_ids = set(actual.committed)
             for item, entry in zip(batch.calls, entries, strict=True):
-                if entry["id"] in committed_ids:
+                audit_id = str(entry["id"])
+                if audit_id in committed_ids:
+                    committed_ids.remove(audit_id)
                     self.metrics.events.inc(len(item.call.events))
                     self.metrics.calls.labels(entry["status"]).inc()
             for duration in actual.commit_samples_ms:
@@ -217,14 +219,16 @@ class Runtime:
                 "durable": True,
             }
 
-    def receipt(self, key: str) -> dict[str, Any] | None:
+    def receipt(self, key: str, *, call_id: str | None = None) -> dict[str, Any] | None:
         row = self.store.conn.execute(
-            "SELECT r.job_id,r.watermark,j.result FROM stream_receipts r JOIN jobs j ON j.id=r.job_id "
+            "SELECT r.job_id,r.watermark,j.result,j.call_key FROM stream_receipts r JOIN jobs j ON j.id=r.job_id "
             "WHERE r.stream_key=?",
             (key,),
         ).fetchone()
         if row:
-            job, watermark, raw = row
+            job, watermark, raw, call_key = row
+            if call_id is not None and self.store.identify(["call", call_id]) != call_key:
+                raise StreamError("stream_metadata_conflict")
             return {
                 "state": "finalized",
                 "durable": True,
@@ -236,7 +240,11 @@ class Runtime:
     async def stream(self, principal: str, message: Message) -> dict[str, Any]:
         key = self.store.identify(["stream", principal, message.stream])
         async with self.stream_lock(key):
-            if receipt := self.receipt(key):
+            if receipt := self.receipt(
+                key, call_id=message.call_id if isinstance(message, Start) else None
+            ):
+                if isinstance(message, FinishMessage) and message.watermark != receipt["watermark"]:
+                    raise StreamError("missing_sequence")
                 if isinstance(message, (Start, FinishMessage)):
                     return receipt
                 raise StreamError("late_event")
@@ -274,7 +282,15 @@ class Runtime:
                 status = await asyncio.shield(applying)
             except asyncio.CancelledError:
                 # The thread still owns mutable stream state until it exits.
-                await asyncio.gather(applying, return_exceptions=True)
+                while not applying.done():
+                    try:
+                        await asyncio.shield(applying)
+                    except asyncio.CancelledError:
+                        continue
+                    except Exception:
+                        break
+                if not applying.cancelled():
+                    applying.exception()
                 raise
             if self.redis:
                 try:
@@ -333,7 +349,7 @@ class Runtime:
             self.metrics.calls.labels(result.status.value).inc()
             self.metrics.latency.observe(perf_counter() - t)
             self.metrics.window.append((monotonic(), 1))
-        emit("stream_committed", events=len(item.call.events), complete=result.complete)
+            emit("stream_committed", events=len(item.call.events), complete=result.complete)
         self.update_gauges()
         receipt = self.receipt(key)
         assert receipt is not None

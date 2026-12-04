@@ -12,6 +12,20 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 MUTANTS = (
     (
+        "ack_mismatched_terminal_watermark",
+        "runtime.py",
+        'message.watermark != receipt["watermark"]',
+        "False",
+        "tests/test_phase5.py::test_stream_projection_fail_closed_and_retry",
+    ),
+    (
+        "collapse_higher_severity_uncertainty",
+        "verdict.py",
+        "if severity >= WEIGHTS[finding.severity]:",
+        "if True:",
+        "tests/test_phase5.py::test_noncritical_anchor_cannot_absorb_critical_uncertainty",
+    ),
+    (
         "hide_incomplete_audit",
         "operations.py",
         "WHERE json_extract(j.result,'$.complete') IN (0,'false')",

@@ -109,6 +109,42 @@ def calibration_svg(rows: list[dict[str, Any]], label: str) -> str:
 
 def draw(report: dict[str, Any]) -> str:
     evaluation = report["evaluation"]
+    stabilization = report.get("stabilization", {})
+    matched_section = ""
+    if stabilization:
+        matched_section = (
+            "<section><h2>Matched peak stabilization trials</h2><p>"
+            + html.escape(stabilization["finding"])
+            + "</p>"
+            + table(
+                [
+                    "Trial",
+                    "Durable turns/s",
+                    "Commit p99 ms",
+                    "Queue p99 ms",
+                    "Processing p99 ms",
+                    "Write wait p99 ms",
+                    "Loop lag p99 ms",
+                    "SQLite commit p99 ms",
+                ],
+                [
+                    [
+                        name,
+                        row["warm_turns_per_s"],
+                        row["commit_ms"]["p99"],
+                        row["queue_ms"]["p99"],
+                        row["processing_ms"]["p99"],
+                        row["write_wait_ms"]["p99"],
+                        row["loop_lag_ms"]["p99"],
+                        row["sqlite_commit_ms"]["p99"],
+                    ]
+                    for name, experiment in stabilization["runs"].items()
+                    for row in experiment["trials"]["peak_process"]
+                ],
+                caption="463 offered turns/s, four warm workers, fixed synthetic partitions",
+            )
+            + "</section>"
+        )
     hardening = evaluation.get("phase5", {})
     workload_summary = ""
     if hardening:
@@ -425,6 +461,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.75rem 0}summary{
         + "<section><h2>Public text proxy</h2><p>Masked Civil Comments toxicity. "
         f"F1 {evaluation['public_text']['metrics']['f1']:.3f} on "
         f"{evaluation['public_text']['test']} items. See <code>data/DATASETS.md</code> for provenance.</p></section>"
+        + matched_section
         + "<section><h2>Sustained capacity</h2>"
         + capacity
         + "<h3>Unpaced audit ablation</h3>"
@@ -475,6 +512,7 @@ def generate(
     after: list[Path] | None = None,
     quick: Path | None = None,
     verification: Path | None = None,
+    stabilization: Path | None = None,
     expanded: bool = False,
     seconds: int = 45,
     trials: int = 2,
@@ -549,6 +587,7 @@ def generate(
         "evaluation": details,
         "performance": perf,
         "verification": read_json(verification),
+        "stabilization": read_json(stabilization),
         "load_summary": {
             "peak_mode": peak_mode if load_peaks else None,
             "peak_trials": len(load_peaks),
@@ -599,6 +638,7 @@ def main() -> None:
     parser.add_argument("--after", type=Path, action="append")
     parser.add_argument("--quick", type=Path)
     parser.add_argument("--verification", type=Path)
+    parser.add_argument("--stabilization", type=Path)
     parser.add_argument("--expanded", action="store_true")
     parser.add_argument("--seconds", type=int, default=90, choices=range(10, 121), metavar="10–120")
     parser.add_argument("--trials", type=int, default=2, choices=(1, 2, 3))
@@ -612,6 +652,7 @@ def main() -> None:
         after=args.after,
         quick=args.quick,
         verification=args.verification,
+        stabilization=args.stabilization,
         expanded=args.expanded,
         seconds=args.seconds,
         trials=args.trials,

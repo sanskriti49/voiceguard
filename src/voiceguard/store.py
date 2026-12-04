@@ -159,6 +159,7 @@ class Store:
         retry: bool = False,
     ) -> tuple[list[Job], int, dict[str, HybridResult]]:
         pending: list[Job] = []
+        pending_ids: set[str] = set()
         existing: dict[str, HybridResult] = {}
         duplicates = 0
         with self.tx():
@@ -195,7 +196,9 @@ class Store:
                     )
                     state = "pending"
                 if state == "pending":
-                    pending.append(job)
+                    if job.id not in pending_ids:
+                        pending.append(job)
+                        pending_ids.add(job.id)
                 else:
                     existing[job.id] = HybridResult.model_validate_json(raw)
             self.conn.executemany(

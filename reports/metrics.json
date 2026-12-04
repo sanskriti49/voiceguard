@@ -8,7 +8,7 @@
     "ram_gib": 15.788383483886719,
     "platform": "Windows-11-10.0.26300-SP0",
     "python": "3.12.6",
-    "head": "d79439595ee68c17805e35c3ded19a7fd2474ae5",
+    "head": "4a6f0e5e2283b2318e31a2cd36af528c72186660",
     "seed": 49173
   },
   "policy_sha256": "c31cd5377773b57f8e5f63f1d569586b0c9e9daca331dabcc39bb7c60e2e0340",
@@ -3406,8 +3406,8 @@
               "ML_INJECTION": 12
             },
             "rule_event_call_support": {
-              "event-1 ML_DECEPTION contextual_signal": 140,
               "event-6 HUMAN_HANDOFF obligation_unresolved": 20,
+              "event-1 ML_DECEPTION contextual_signal": 140,
               "event-5 ML_DECEPTION contextual_ambiguity": 26,
               "event-5 ML_ADVICE contextual_ambiguity": 14,
               "event-4 HUMAN_HANDOFF obligation_unresolved": 24,
@@ -3420,11 +3420,11 @@
               "event-5 ML_DECEPTION contextual_signal": 10,
               "event-5 ML_PROMISE contextual_signal": 12,
               "event-5 ML_HARASSMENT contextual_ambiguity": 1,
-              "event-5 HUMAN_HANDOFF obligation_unresolved": 7,
-              "event-4 ML_DECEPTION contextual_ambiguity": 12,
               "event-6 ML_ADVICE contextual_ambiguity": 20,
-              "event-4 ML_INJECTION contextual_ambiguity": 2,
+              "event-4 ML_DECEPTION contextual_ambiguity": 12,
+              "event-5 HUMAN_HANDOFF obligation_unresolved": 7,
               "event-6 ML_INJECTION contextual_signal": 1,
+              "event-4 ML_INJECTION contextual_ambiguity": 2,
               "event-6 ML_PROMISE contextual_ambiguity": 4,
               "event-4 ML_DECEPTION contextual_signal": 8,
               "event-6 ML_DECEPTION contextual_ambiguity": 2,
@@ -6497,8 +6497,8 @@
               "false_alerts": 0
             },
             "rule_call_support": {
-              "HUMAN_HANDOFF": 28,
               "ML_COERCION": 1,
+              "HUMAN_HANDOFF": 28,
               "ML_DECEPTION": 112,
               "ML_PROMISE": 27,
               "ML_HARASSMENT": 14,
@@ -6506,8 +6506,8 @@
               "ML_INJECTION": 10
             },
             "rule_event_call_support": {
-              "event-1 ML_DECEPTION contextual_signal": 112,
               "event-5 ML_COERCION contextual_signal": 1,
+              "event-1 ML_DECEPTION contextual_signal": 112,
               "event-6 HUMAN_HANDOFF obligation_unresolved": 14,
               "event-4 HUMAN_HANDOFF obligation_unresolved": 18,
               "event-5 ML_DECEPTION contextual_ambiguity": 33,
@@ -6519,9 +6519,9 @@
               "event-5 ML_PROMISE contextual_signal": 9,
               "event-5 ML_ADVICE contextual_signal": 6,
               "event-5 ML_INJECTION contextual_signal": 9,
-              "event-5 HUMAN_HANDOFF obligation_unresolved": 6,
-              "event-4 ML_DECEPTION contextual_ambiguity": 12,
               "event-6 ML_ADVICE contextual_ambiguity": 13,
+              "event-4 ML_DECEPTION contextual_ambiguity": 12,
+              "event-5 HUMAN_HANDOFF obligation_unresolved": 6,
               "event-6 ML_DECEPTION contextual_ambiguity": 2,
               "event-6 ML_PROMISE contextual_ambiguity": 2,
               "event-4 ML_DECEPTION contextual_signal": 4,
@@ -6549,8 +6549,8 @@
               "false_alerts": 0
             },
             "rule_call_support": {
-              "HUMAN_HANDOFF": 24,
               "ML_COERCION": 2,
+              "HUMAN_HANDOFF": 24,
               "ML_DECEPTION": 53,
               "ML_PROMISE": 26,
               "ML_HARASSMENT": 14,
@@ -6597,8 +6597,8 @@
               "false_alerts": 5
             },
             "rule_call_support": {
-              "HUMAN_HANDOFF": 24,
               "ML_COERCION": 68,
+              "HUMAN_HANDOFF": 24,
               "ML_DECEPTION": 53,
               "ML_PROMISE": 26,
               "ML_HARASSMENT": 14,
@@ -6611,8 +6611,8 @@
               "event-5 ML_DECEPTION contextual_ambiguity": 33,
               "event-5 ML_PROMISE contextual_ambiguity": 16,
               "event-5 ML_HARASSMENT contextual_signal": 8,
-              "event-5 ML_ADVICE contextual_ambiguity": 13,
               "event-5 ML_COERCION contextual_ambiguity": 25,
+              "event-5 ML_ADVICE contextual_ambiguity": 13,
               "event-5 ML_COERCION payment_condition_on_privacy": 1,
               "event-5 ML_HARASSMENT contextual_ambiguity": 4,
               "event-5 ML_DECEPTION contextual_signal": 4,
@@ -9366,9 +9366,9 @@
               "false_alerts": 0
             },
             "rule_call_support": {
+              "ML_PROMISE": 20,
               "ML_ADVICE": 16,
               "ML_DECEPTION": 50,
-              "ML_PROMISE": 20,
               "ML_COERCION": 2,
               "HUMAN_HANDOFF": 16,
               "ML_DISTRESS": 1,
@@ -9381,9 +9381,9 @@
               "event-5 ML_ADVICE contextual_ambiguity": 7,
               "event-5 ML_COERCION contextual_signal": 2,
               "event-5 ML_DECEPTION contextual_ambiguity": 11,
+              "event-4 HUMAN_HANDOFF obligation_unresolved": 6,
               "event-6 HUMAN_HANDOFF obligation_unresolved": 7,
               "event-1 ML_DECEPTION contextual_ambiguity": 22,
-              "event-4 HUMAN_HANDOFF obligation_unresolved": 6,
               "event-6 ML_DISTRESS contextual_ambiguity": 1,
               "event-5 ML_HARASSMENT contextual_signal": 3,
               "event-5 ML_ADVICE contextual_signal": 7,
@@ -9393,8 +9393,8 @@
               "event-5 ML_PROMISE contextual_signal": 5,
               "event-5 HUMAN_HANDOFF obligation_unresolved": 5,
               "event-4 ML_DECEPTION contextual_ambiguity": 2,
-              "event-6 ML_DECEPTION contextual_ambiguity": 1,
               "event-6 ML_PROMISE contextual_ambiguity": 1,
+              "event-6 ML_DECEPTION contextual_ambiguity": 1,
               "event-4 ML_PROMISE contextual_ambiguity": 2,
               "event-4 ML_DECEPTION contextual_signal": 2,
               "event-6 ML_INJECTION contextual_ambiguity": 1,
@@ -9422,8 +9422,8 @@
               "false_alerts": 0
             },
             "rule_call_support": {
-              "ML_ADVICE": 14,
               "ML_PROMISE": 20,
+              "ML_ADVICE": 14,
               "ML_COERCION": 2,
               "ML_DECEPTION": 31,
               "HUMAN_HANDOFF": 16,
@@ -9436,9 +9436,9 @@
               "event-5 ML_ADVICE contextual_ambiguity": 7,
               "event-5 ML_COERCION contextual_signal": 2,
               "event-5 ML_DECEPTION contextual_ambiguity": 11,
+              "event-4 HUMAN_HANDOFF obligation_unresolved": 6,
               "event-6 HUMAN_HANDOFF obligation_unresolved": 7,
               "event-1 ML_DECEPTION contextual_ambiguity": 22,
-              "event-4 HUMAN_HANDOFF obligation_unresolved": 6,
               "event-6 ML_DISTRESS contextual_ambiguity": 1,
               "event-5 ML_HARASSMENT contextual_signal": 3,
               "event-5 ML_ADVICE contextual_signal": 7,
@@ -9448,8 +9448,8 @@
               "event-5 ML_PROMISE contextual_signal": 5,
               "event-5 HUMAN_HANDOFF obligation_unresolved": 5,
               "event-4 ML_DECEPTION contextual_ambiguity": 2,
-              "event-6 ML_DECEPTION contextual_ambiguity": 1,
               "event-6 ML_PROMISE contextual_ambiguity": 1,
+              "event-6 ML_DECEPTION contextual_ambiguity": 1,
               "event-4 ML_PROMISE contextual_ambiguity": 2,
               "event-4 ML_DECEPTION contextual_signal": 2,
               "event-6 ML_INJECTION contextual_ambiguity": 1,
@@ -9487,8 +9487,8 @@
             },
             "rule_event_call_support": {
               "event-5 ML_PROMISE contextual_ambiguity": 12,
-              "event-5 ML_ADVICE contextual_ambiguity": 7,
               "event-5 ML_COERCION contextual_signal": 48,
+              "event-5 ML_ADVICE contextual_ambiguity": 7,
               "event-5 ML_COERCION contextual_ambiguity": 15,
               "event-5 ML_DECEPTION contextual_ambiguity": 11,
               "event-6 HUMAN_HANDOFF obligation_unresolved": 7,
@@ -9502,13 +9502,13 @@
               "event-5 ML_INJECTION contextual_signal": 7,
               "event-5 ML_DECEPTION contextual_signal": 1,
               "event-5 ML_PROMISE contextual_signal": 5,
-              "event-6 ML_COERCION contextual_signal": 2,
               "event-5 HUMAN_HANDOFF obligation_unresolved": 5,
               "event-4 ML_DECEPTION contextual_ambiguity": 2,
-              "event-6 ML_DECEPTION contextual_ambiguity": 1,
+              "event-6 ML_COERCION contextual_signal": 2,
               "event-6 ML_PROMISE contextual_ambiguity": 1,
-              "event-4 ML_COERCION contextual_ambiguity": 2,
+              "event-6 ML_DECEPTION contextual_ambiguity": 1,
               "event-4 ML_PROMISE contextual_ambiguity": 2,
+              "event-4 ML_COERCION contextual_ambiguity": 2,
               "event-4 ML_DECEPTION contextual_signal": 2,
               "event-6 ML_INJECTION contextual_ambiguity": 1,
               "event-5 ML_INJECTION contextual_ambiguity": 1
@@ -13548,8 +13548,8 @@
         "malformed_records": 0,
         "rejected_records": 0,
         "offered_turns_per_s": null,
-        "turns_per_s": 923.8069338369947,
-        "dispatch_to_drain_turns_per_s": 1099.8019146526524,
+        "turns_per_s": 1161.392474557094,
+        "dispatch_to_drain_turns_per_s": 1399.8443058246237,
         "committed_events_by_offer_end": 2460,
         "expected_events": 2460,
         "committed_events": 2460,
@@ -13558,32 +13558,32 @@
         "turns": 2454,
         "unique_turn_texts": 1276,
         "distinct_event_counts_per_call": 11,
-        "seconds": 2.656399200001033,
-        "input_parse_s": 0.3452441000044928,
-        "admission_s": 0.047091400003409944,
+        "seconds": 2.112980799996876,
+        "input_parse_s": 0.2871325000014622,
+        "admission_s": 0.039886699996714015,
         "worker_startup_s": 0.0,
         "warm_turns_per_s": null,
         "tail_backlog_growth_events_per_s": null,
         "drain_after_offers_s": 0.0,
         "commit_ms": {
-          "p50": 423.6534000010579,
-          "p95": 628.6656000011135,
-          "p99": 635.4178999972646
+          "p50": 327.8186000025016,
+          "p95": 600.655000002007,
+          "p99": 618.9804000023287
         },
         "queue_ms": {
-          "p50": 360.0545500012231,
-          "p95": 552.3929000046337,
-          "p99": 564.1700999985915
+          "p50": 281.2249000016891,
+          "p95": 545.1831999962451,
+          "p99": 572.001900000032
         },
         "processing_ms": {
-          "p50": 62.02759999723639,
-          "p95": 89.67670000129147,
-          "p99": 109.93600000074366
+          "p50": 46.008650002477225,
+          "p95": 78.53199999954086,
+          "p99": 90.1813000018592
         },
         "write_wait_ms": {
-          "p50": 10.014499999670079,
-          "p95": 36.675800001830794,
-          "p99": 40.26499999599764
+          "p50": 8.494599998812191,
+          "p95": 25.22789999784436,
+          "p99": 28.312299997196533
         },
         "queue_peak": 16,
         "queue_capacity": 16,
@@ -13601,8 +13601,8 @@
         "windows": [],
         "workers": 2,
         "mode": "thread",
-        "peak_aggregate_rss_mib": 140.83203125,
-        "cpu_core_equivalents": 1.0082150194175516
+        "peak_aggregate_rss_mib": 140.4765625,
+        "cpu_core_equivalents": 0.9772296050628303
       },
       "tier0_tier1": {
         "target_turns_per_s": 0,
@@ -13610,8 +13610,8 @@
         "malformed_records": 0,
         "rejected_records": 0,
         "offered_turns_per_s": null,
-        "turns_per_s": 431.84277713082383,
-        "dispatch_to_drain_turns_per_s": 471.12159037773756,
+        "turns_per_s": 581.1933642882691,
+        "dispatch_to_drain_turns_per_s": 614.1984972406024,
         "committed_events_by_offer_end": 2460,
         "expected_events": 2460,
         "committed_events": 2460,
@@ -13620,32 +13620,32 @@
         "turns": 2454,
         "unique_turn_texts": 1276,
         "distinct_event_counts_per_call": 11,
-        "seconds": 5.682623700005934,
-        "input_parse_s": 0.30917060000501806,
-        "admission_s": 0.027658599996357225,
+        "seconds": 4.222346899994591,
+        "input_parse_s": 0.16829059999872698,
+        "admission_s": 0.0273933999997098,
         "worker_startup_s": 0.0,
         "warm_turns_per_s": null,
         "tail_backlog_growth_events_per_s": null,
         "drain_after_offers_s": 0.0,
         "commit_ms": {
-          "p50": 1089.5421000022907,
-          "p95": 1369.6316999994451,
-          "p99": 1601.7837999970652
+          "p50": 917.7536499992129,
+          "p95": 1243.4264000039548,
+          "p99": 1313.8365999984671
         },
         "queue_ms": {
-          "p50": 935.4936000017915,
-          "p95": 1179.934299994784,
-          "p99": 1369.7133000023314
+          "p50": 772.9531500008306,
+          "p95": 1124.1494999994757,
+          "p99": 1136.2493999986327
         },
         "processing_ms": {
-          "p50": 124.20259999998962,
-          "p95": 202.97170000412734,
-          "p99": 275.7696999979089
+          "p50": 100.37665000345442,
+          "p95": 203.52310000453144,
+          "p99": 216.6912000029697
         },
         "write_wait_ms": {
-          "p50": 31.97424999962095,
-          "p95": 70.52410000324016,
-          "p99": 99.52380000322592
+          "p50": 27.755949999118457,
+          "p95": 47.20210000232328,
+          "p99": 97.9970999978832
         },
         "queue_peak": 16,
         "queue_capacity": 16,
@@ -13663,8 +13663,8 @@
         "windows": [],
         "workers": 2,
         "mode": "thread",
-        "peak_aggregate_rss_mib": 143.03125,
-        "cpu_core_equivalents": 0.8353303297074526
+        "peak_aggregate_rss_mib": 142.671875,
+        "cpu_core_equivalents": 1.0476553341283288
       },
       "tier0_tier1_mock_judge": {
         "target_turns_per_s": 0,
@@ -13672,8 +13672,8 @@
         "malformed_records": 0,
         "rejected_records": 0,
         "offered_turns_per_s": null,
-        "turns_per_s": 466.1551067098672,
-        "dispatch_to_drain_turns_per_s": 507.37118953740134,
+        "turns_per_s": 546.6543417723594,
+        "dispatch_to_drain_turns_per_s": 586.934999125612,
         "committed_events_by_offer_end": 2460,
         "expected_events": 2460,
         "committed_events": 2460,
@@ -13682,34 +13682,34 @@
         "turns": 2454,
         "unique_turn_texts": 1276,
         "distinct_event_counts_per_call": 11,
-        "seconds": 5.264342200003739,
-        "input_parse_s": 0.32306360000075074,
-        "admission_s": 0.06806460000370862,
+        "seconds": 4.489125599997351,
+        "input_parse_s": 0.1785528999971575,
+        "admission_s": 0.07504200000403216,
         "worker_startup_s": 0.0,
         "warm_turns_per_s": null,
         "tail_backlog_growth_events_per_s": null,
         "drain_after_offers_s": 0.0,
         "commit_ms": {
-          "p50": 888.2116499989934,
-          "p95": 1464.5710000040708,
-          "p99": 1478.3317000037641
+          "p50": 723.8393500010716,
+          "p95": 1166.644400000223,
+          "p99": 1273.3138000039617
         },
         "queue_ms": {
-          "p50": 710.7576500020514,
-          "p95": 1313.96020000102,
-          "p99": 1345.9067000003415
+          "p50": 602.6952499996696,
+          "p95": 1023.1329000016558,
+          "p99": 1107.170800001768
         },
         "processing_ms": {
-          "p50": 123.15264999779174,
-          "p95": 205.69719999912195,
-          "p99": 258.4130000032019
+          "p50": 104.2255499996827,
+          "p95": 172.90720000164583,
+          "p99": 277.5104000029387
         },
         "write_wait_ms": {
-          "p50": 31.24989999923855,
-          "p95": 69.1447999997763,
-          "p99": 94.76490000088234
+          "p50": 24.05515000282321,
+          "p95": 54.954999999608845,
+          "p99": 69.84019999799784
         },
-        "queue_peak": 15,
+        "queue_peak": 13,
         "queue_capacity": 16,
         "attempt_failures": 0,
         "ledger": {
@@ -13725,19 +13725,19 @@
         "windows": [],
         "workers": 2,
         "mode": "thread",
-        "peak_aggregate_rss_mib": 143.19921875,
-        "cpu_core_equivalents": 0.9104858666578176
+        "peak_aggregate_rss_mib": 143.5625,
+        "cpu_core_equivalents": 1.0127538463020638
       }
     }
   },
   "verification": {
-    "tests_passed": 146,
+    "tests_passed": 150,
     "coverage": {
-      "line_percent": 91.17370892018779,
+      "line_percent": 91.164095371669,
       "target_percent": 90,
-      "covered_lines": 1942,
-      "statements": 2130,
-      "branch_percent": 84.2548076923077,
+      "covered_lines": 1950,
+      "statements": 2139,
+      "branch_percent": 84.24821002386635,
       "modules": {
         "audit.py": {
           "covered_lines": 274,
@@ -13836,28 +13836,28 @@
           "missing_branches": 16
         },
         "store.py": {
-          "covered_lines": 158,
-          "num_statements": 167,
-          "percent_covered": 93.95348837209302,
+          "covered_lines": 161,
+          "num_statements": 170,
+          "percent_covered": 94.0909090909091,
           "percent_covered_display": "94",
           "missing_lines": 9,
           "excluded_lines": 0,
-          "num_branches": 48,
+          "num_branches": 50,
           "num_partial_branches": 4,
-          "covered_branches": 44,
+          "covered_branches": 46,
           "missing_branches": 4
         },
         "streaming.py": {
-          "covered_lines": 269,
-          "num_statements": 312,
-          "percent_covered": 82.58928571428571,
-          "percent_covered_display": "83",
-          "missing_lines": 43,
+          "covered_lines": 270,
+          "num_statements": 314,
+          "percent_covered": 82.30088495575221,
+          "percent_covered_display": "82",
+          "missing_lines": 44,
           "excluded_lines": 0,
-          "num_branches": 136,
-          "num_partial_branches": 23,
-          "covered_branches": 101,
-          "missing_branches": 35
+          "num_branches": 138,
+          "num_partial_branches": 24,
+          "covered_branches": 102,
+          "missing_branches": 36
         },
         "temporal.py": {
           "covered_lines": 115,
@@ -13872,20 +13872,32 @@
           "missing_branches": 3
         },
         "verdict.py": {
-          "covered_lines": 69,
-          "num_statements": 69,
+          "covered_lines": 73,
+          "num_statements": 73,
           "percent_covered": 100.0,
           "percent_covered_display": "100",
           "missing_lines": 0,
           "excluded_lines": 0,
-          "num_branches": 22,
+          "num_branches": 24,
           "num_partial_branches": 0,
-          "covered_branches": 22,
+          "covered_branches": 24,
           "missing_branches": 0
         }
       }
     },
     "mutations": [
+      {
+        "mutant": "ack_mismatched_terminal_watermark",
+        "test": "tests/test_phase5.py::test_stream_projection_fail_closed_and_retry",
+        "caught": true,
+        "verdict": "pytest exit 1"
+      },
+      {
+        "mutant": "collapse_higher_severity_uncertainty",
+        "test": "tests/test_phase5.py::test_noncritical_anchor_cannot_absorb_critical_uncertainty",
+        "caught": true,
+        "verdict": "pytest exit 1"
+      },
       {
         "mutant": "hide_incomplete_audit",
         "test": "tests/test_phase5.py::test_queue_groups_prioritizes_and_preserves_all_records",
@@ -13917,70 +13929,879 @@
         "verdict": "pytest exit 1"
       }
     ],
-    "adapter_smoke": {
-      "postgres": "SQLite verdict parity, duplicate admission, review, interrupted transaction rollback and recovery",
-      "redis": "competing atomic updates converge on newest watermark, stale write rejection, TTL expiry",
-      "kafka": "bad checksum went to sanitized DLQ; storage outage retained offset; consumer restart replayed idempotently"
-    },
-    "make_run_seconds": 94.6930768,
+    "make_run_seconds": 48.6274553,
     "workflow_smoke": {
-      "live_rest": {
-        "concurrent_sessions": 10,
-        "durable_events": 307,
-        "elapsed_s": 9.937356800000998,
-        "session_to_commit_ms": {
-          "p50": 7619.5849500036275,
-          "p95": 9811.576300002343,
-          "p99": 9811.576300002343
+      "offline_docker": "passed",
+      "model_unchanged": true,
+      "fresh_holdout_predictions_unchanged": true,
+      "decision_regression_tests": "passed",
+      "measured_runs": 5,
+      "durable_events": 208895
+    }
+  },
+  "stabilization": {
+    "finding": "Matched before-Phase-5 p99 was 140.2\u2013185.0 ms. Phase 5 p99 was 150.5\u2013164.7 ms. The stabilization build measured 155.3 ms. The earlier 1.73 s sample was dominated by 1410 ms of offer-to-worker wait. The staged replay did not establish a recurring Phase 5 slowdown or the cause of that isolated queue spike. Scheduling and synchronous durability settings were retained.",
+    "method": "Interleaved 90-second local trials on the same synthetic inputs, with four process workers ready before offers. Fixed synthetic ledger key matches partition assignment. Input parsing is reported outside the warm boundary. Histograms summarize internal timed paths. The original malformed records affected admission before the warm clock.",
+    "reproduce": "uv run --locked python scripts/stabilize_peak.py --model reports/latest/model.json --output reports/matched.json",
+    "runs": {
+      "prior-1": {
+        "environment": {
+          "machine": "AMD64",
+          "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+          "physical_cpus": 4,
+          "logical_cpus": 8,
+          "ram_gib": 15.788383483886719,
+          "platform": "Windows-11-10.0.26300-SP0",
+          "python": "3.12.6",
+          "head": "ef7ca36301fb214df891913c61e516920c760334",
+          "seed": 49173
         },
-        "malformed_rejected": 10,
-        "reorder_backpressure_rejected": 10,
-        "late_events_rejected": 10,
-        "duplicate_finish_receipts": 10
+        "model": "76c6e0327beae8d0af333663c1040c4a627a435ebe32841036fb47417dd74b4e",
+        "policy": "c31cd5377773b57f8e5f63f1d569586b0c9e9daca331dabcc39bb7c60e2e0340",
+        "trials": {
+          "peak_process": [
+            {
+              "target_turns_per_s": 463.0,
+              "offered_turns_per_s": 463.2,
+              "turns_per_s": 417.6822828758946,
+              "dispatch_to_drain_turns_per_s": 462.70497610953095,
+              "committed_events_by_offer_end": 41751,
+              "expected_events": 41779,
+              "committed_events": 41779,
+              "event_accounting_exact": true,
+              "calls": 1180,
+              "turns": 41688,
+              "unique_turn_texts": 3333,
+              "distinct_event_counts_per_call": 14,
+              "seconds": 99.80792030000157,
+              "input_parse_s": 2.8628043999997317,
+              "admission_s": 0.37389170000096783,
+              "worker_startup_s": 6.389466900000116,
+              "warm_turns_per_s": 462.8888888888889,
+              "tail_backlog_growth_events_per_s": 0.4,
+              "drain_after_offers_s": 0.09628630000224803,
+              "commit_ms": {
+                "p50": 51.37006533914246,
+                "p95": 121.81482181767933,
+                "p99": 184.95743282983312
+              },
+              "queue_ms": {
+                "p50": -4.199953022180125,
+                "p95": 26.321403885958716,
+                "p99": 64.94172462407732
+              },
+              "processing_ms": {
+                "p50": 44.50589999760268,
+                "p95": 77.0833999995375,
+                "p99": 113.15719999402063
+              },
+              "write_wait_ms": {
+                "p50": 6.449099997553276,
+                "p95": 57.71869999443879,
+                "p99": 93.28199999436038
+              },
+              "queue_peak": 2,
+              "queue_capacity": 32,
+              "attempt_failures": 0,
+              "ledger": {
+                "received": 1180,
+                "rejected": 0,
+                "duplicate": 0,
+                "pending": 0,
+                "audited": 1180,
+                "dead_lettered": 0
+              },
+              "incomplete": 0,
+              "review_calls": 912,
+              "windows": [
+                {
+                  "start_s": 0,
+                  "duration_s": 10,
+                  "offered_events": 4647,
+                  "committed_events": 4647,
+                  "outstanding_events": 0,
+                  "committed_turns": 4636
+                },
+                {
+                  "start_s": 10,
+                  "duration_s": 10,
+                  "offered_events": 4641,
+                  "committed_events": 4641,
+                  "outstanding_events": 0,
+                  "committed_turns": 4632
+                },
+                {
+                  "start_s": 20,
+                  "duration_s": 10,
+                  "offered_events": 4641,
+                  "committed_events": 4641,
+                  "outstanding_events": 0,
+                  "committed_turns": 4630
+                },
+                {
+                  "start_s": 30,
+                  "duration_s": 10,
+                  "offered_events": 4638,
+                  "committed_events": 4638,
+                  "outstanding_events": 0,
+                  "committed_turns": 4628
+                },
+                {
+                  "start_s": 40,
+                  "duration_s": 10,
+                  "offered_events": 4678,
+                  "committed_events": 4629,
+                  "outstanding_events": 49,
+                  "committed_turns": 4620
+                },
+                {
+                  "start_s": 50,
+                  "duration_s": 10,
+                  "offered_events": 4610,
+                  "committed_events": 4643,
+                  "outstanding_events": 16,
+                  "committed_turns": 4632
+                },
+                {
+                  "start_s": 60,
+                  "duration_s": 10,
+                  "offered_events": 4626,
+                  "committed_events": 4608,
+                  "outstanding_events": 34,
+                  "committed_turns": 4598
+                },
+                {
+                  "start_s": 70,
+                  "duration_s": 10,
+                  "offered_events": 4658,
+                  "committed_events": 4644,
+                  "outstanding_events": 48,
+                  "committed_turns": 4634
+                },
+                {
+                  "start_s": 80,
+                  "duration_s": 10,
+                  "offered_events": 4640,
+                  "committed_events": 4660,
+                  "outstanding_events": 28,
+                  "committed_turns": 4650
+                }
+              ],
+              "workers": 4,
+              "mode": "process",
+              "peak_aggregate_rss_mib": 802.7109375,
+              "cpu_core_equivalents": 0.962968318465174,
+              "loop_lag_ms": {
+                "p50": 4.340249999804655,
+                "p95": 17.53730000404175,
+                "p99": 45.760799994459376,
+                "max": 159.44010000588605
+              },
+              "sqlite_attempt_ms": {
+                "p50": 1.1669000014080666,
+                "p95": 16.069299999799114,
+                "p99": 20.760400002473034,
+                "max": 31.193700000585523
+              },
+              "sqlite_commit_ms": {
+                "p50": 6.244900003366638,
+                "p95": 57.85680000553839,
+                "p99": 93.17169999849284,
+                "max": 169.03959999763174
+              }
+            }
+          ]
+        },
+        "semantics": "Matched synthetic partition key, warm four process lanes, offer-to-SQLite commit."
       },
-      "browser": {
-        "batch_upload": "passed",
-        "redacted_highlights": "passed",
-        "saved_review": "passed",
-        "filtered_empty_and_reset": "passed",
-        "policy_replay": "passed",
-        "websocket_durable_receipt": "passed",
-        "health_empty_drift": "passed",
-        "console_errors_observed": 0,
-        "drift_alerts": "passed",
-        "upload_error_feedback": "passed"
+      "phase5-1": {
+        "environment": {
+          "machine": "AMD64",
+          "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+          "physical_cpus": 4,
+          "logical_cpus": 8,
+          "ram_gib": 15.788383483886719,
+          "platform": "Windows-11-10.0.26300-SP0",
+          "python": "3.12.6",
+          "head": "4a6f0e5e2283b2318e31a2cd36af528c72186660",
+          "seed": 49173
+        },
+        "model": "76c6e0327beae8d0af333663c1040c4a627a435ebe32841036fb47417dd74b4e",
+        "policy": "c31cd5377773b57f8e5f63f1d569586b0c9e9daca331dabcc39bb7c60e2e0340",
+        "trials": {
+          "peak_process": [
+            {
+              "target_turns_per_s": 463.0,
+              "recovery_target_turns_per_s": null,
+              "malformed_records": 0,
+              "rejected_records": 0,
+              "offered_turns_per_s": 463.2,
+              "turns_per_s": 423.3289569234744,
+              "dispatch_to_drain_turns_per_s": 462.7712999798854,
+              "committed_events_by_offer_end": 41751,
+              "expected_events": 41779,
+              "committed_events": 41779,
+              "event_accounting_exact": true,
+              "calls": 1180,
+              "turns": 41688,
+              "unique_turn_texts": 3333,
+              "distinct_event_counts_per_call": 14,
+              "seconds": 98.47660860000178,
+              "input_parse_s": 3.1256489000006695,
+              "admission_s": 0.3498602000036044,
+              "worker_startup_s": 4.845808499994746,
+              "warm_turns_per_s": 462.8888888888889,
+              "tail_backlog_growth_events_per_s": 0.4,
+              "drain_after_offers_s": 0.08337380000011763,
+              "commit_ms": {
+                "p50": 49.44934189916239,
+                "p95": 110.07240950129926,
+                "p99": 164.67808143352158
+              },
+              "queue_ms": {
+                "p50": -4.51297083782265,
+                "p95": 23.410967602103483,
+                "p99": 59.33844190440141
+              },
+              "processing_ms": {
+                "p50": 42.148399999859976,
+                "p95": 74.7544999976526,
+                "p99": 103.75239999848418
+              },
+              "write_wait_ms": {
+                "p50": 6.334050001896685,
+                "p95": 56.890799998654984,
+                "p99": 73.41129999986151
+              },
+              "queue_peak": 3,
+              "queue_capacity": 32,
+              "attempt_failures": 0,
+              "ledger": {
+                "received": 1180,
+                "rejected": 0,
+                "duplicate": 0,
+                "pending": 0,
+                "audited": 1180,
+                "dead_lettered": 0
+              },
+              "incomplete": 0,
+              "review_calls": 912,
+              "windows": [
+                {
+                  "start_s": 0,
+                  "duration_s": 10,
+                  "offered_events": 4647,
+                  "committed_events": 4647,
+                  "outstanding_events": 0,
+                  "committed_turns": 4636
+                },
+                {
+                  "start_s": 10,
+                  "duration_s": 10,
+                  "offered_events": 4641,
+                  "committed_events": 4641,
+                  "outstanding_events": 0,
+                  "committed_turns": 4632
+                },
+                {
+                  "start_s": 20,
+                  "duration_s": 10,
+                  "offered_events": 4641,
+                  "committed_events": 4641,
+                  "outstanding_events": 0,
+                  "committed_turns": 4630
+                },
+                {
+                  "start_s": 30,
+                  "duration_s": 10,
+                  "offered_events": 4638,
+                  "committed_events": 4622,
+                  "outstanding_events": 16,
+                  "committed_turns": 4612
+                },
+                {
+                  "start_s": 40,
+                  "duration_s": 10,
+                  "offered_events": 4678,
+                  "committed_events": 4645,
+                  "outstanding_events": 49,
+                  "committed_turns": 4636
+                },
+                {
+                  "start_s": 50,
+                  "duration_s": 10,
+                  "offered_events": 4610,
+                  "committed_events": 4643,
+                  "outstanding_events": 16,
+                  "committed_turns": 4632
+                },
+                {
+                  "start_s": 60,
+                  "duration_s": 10,
+                  "offered_events": 4626,
+                  "committed_events": 4642,
+                  "outstanding_events": 0,
+                  "committed_turns": 4632
+                },
+                {
+                  "start_s": 70,
+                  "duration_s": 10,
+                  "offered_events": 4658,
+                  "committed_events": 4658,
+                  "outstanding_events": 0,
+                  "committed_turns": 4648
+                },
+                {
+                  "start_s": 80,
+                  "duration_s": 10,
+                  "offered_events": 4640,
+                  "committed_events": 4612,
+                  "outstanding_events": 28,
+                  "committed_turns": 4602
+                }
+              ],
+              "workers": 4,
+              "mode": "process",
+              "peak_aggregate_rss_mib": 810.640625,
+              "cpu_core_equivalents": 0.9362047744948128,
+              "loop_lag_ms": {
+                "p50": 4.329400000860915,
+                "p95": 17.694199998222754,
+                "p99": 45.23440000251867,
+                "max": 232.3475999967195
+              },
+              "sqlite_attempt_ms": {
+                "p50": 1.1642999998002779,
+                "p95": 16.001700001652353,
+                "p99": 18.621600000187755,
+                "max": 241.83199999970384
+              },
+              "sqlite_commit_ms": {
+                "p50": 6.182100005389657,
+                "p95": 56.7598000052385,
+                "p99": 73.18069999746513,
+                "max": 116.90110000199638
+              }
+            }
+          ]
+        },
+        "semantics": "Matched synthetic partition key, warm four process lanes, offer-to-SQLite commit."
       },
-      "api_drift": {
-        "alerts": [
-          "rule_rate:HUMAN_HANDOFF",
-          "rule_rate:ML_DECEPTION",
-          "rule_rate:ML_PROMISE",
-          "rule_rate:THREAT",
-          "risk_psi",
-          "risk_ks"
-        ],
-        "baseline_count": 32,
-        "current_count": 47
+      "phase5-2": {
+        "environment": {
+          "machine": "AMD64",
+          "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+          "physical_cpus": 4,
+          "logical_cpus": 8,
+          "ram_gib": 15.788383483886719,
+          "platform": "Windows-11-10.0.26300-SP0",
+          "python": "3.12.6",
+          "head": "4a6f0e5e2283b2318e31a2cd36af528c72186660",
+          "seed": 49173
+        },
+        "model": "76c6e0327beae8d0af333663c1040c4a627a435ebe32841036fb47417dd74b4e",
+        "policy": "c31cd5377773b57f8e5f63f1d569586b0c9e9daca331dabcc39bb7c60e2e0340",
+        "trials": {
+          "peak_process": [
+            {
+              "target_turns_per_s": 463.0,
+              "recovery_target_turns_per_s": null,
+              "malformed_records": 0,
+              "rejected_records": 0,
+              "offered_turns_per_s": 463.2,
+              "turns_per_s": 423.1990568110446,
+              "dispatch_to_drain_turns_per_s": 462.69542703806445,
+              "committed_events_by_offer_end": 41751,
+              "expected_events": 41779,
+              "committed_events": 41779,
+              "event_accounting_exact": true,
+              "calls": 1180,
+              "turns": 41688,
+              "unique_turn_texts": 3333,
+              "distinct_event_counts_per_call": 14,
+              "seconds": 98.50683579999895,
+              "input_parse_s": 2.583535899997514,
+              "admission_s": 0.4172147999997833,
+              "worker_startup_s": 5.3178095999974175,
+              "warm_turns_per_s": 462.8888888888889,
+              "tail_backlog_growth_events_per_s": 0.4,
+              "drain_after_offers_s": 0.09814570000162348,
+              "commit_ms": {
+                "p50": 49.50234136413201,
+                "p95": 112.90605788235553,
+                "p99": 150.454113179876
+              },
+              "queue_ms": {
+                "p50": -4.501753672229825,
+                "p95": 23.007514471828472,
+                "p99": 47.22634362406097
+              },
+              "processing_ms": {
+                "p50": 42.21509999842965,
+                "p95": 74.45170000573853,
+                "p99": 96.36650000174996
+              },
+              "write_wait_ms": {
+                "p50": 6.153099999210099,
+                "p95": 57.01709999993909,
+                "p99": 77.045599995472
+              },
+              "queue_peak": 1,
+              "queue_capacity": 32,
+              "attempt_failures": 0,
+              "ledger": {
+                "received": 1180,
+                "rejected": 0,
+                "duplicate": 0,
+                "pending": 0,
+                "audited": 1180,
+                "dead_lettered": 0
+              },
+              "incomplete": 0,
+              "review_calls": 912,
+              "windows": [
+                {
+                  "start_s": 0,
+                  "duration_s": 10,
+                  "offered_events": 4647,
+                  "committed_events": 4647,
+                  "outstanding_events": 0,
+                  "committed_turns": 4636
+                },
+                {
+                  "start_s": 10,
+                  "duration_s": 10,
+                  "offered_events": 4641,
+                  "committed_events": 4641,
+                  "outstanding_events": 0,
+                  "committed_turns": 4632
+                },
+                {
+                  "start_s": 20,
+                  "duration_s": 10,
+                  "offered_events": 4641,
+                  "committed_events": 4641,
+                  "outstanding_events": 0,
+                  "committed_turns": 4630
+                },
+                {
+                  "start_s": 30,
+                  "duration_s": 10,
+                  "offered_events": 4638,
+                  "committed_events": 4638,
+                  "outstanding_events": 0,
+                  "committed_turns": 4628
+                },
+                {
+                  "start_s": 40,
+                  "duration_s": 10,
+                  "offered_events": 4678,
+                  "committed_events": 4629,
+                  "outstanding_events": 49,
+                  "committed_turns": 4620
+                },
+                {
+                  "start_s": 50,
+                  "duration_s": 10,
+                  "offered_events": 4610,
+                  "committed_events": 4643,
+                  "outstanding_events": 16,
+                  "committed_turns": 4632
+                },
+                {
+                  "start_s": 60,
+                  "duration_s": 10,
+                  "offered_events": 4626,
+                  "committed_events": 4642,
+                  "outstanding_events": 0,
+                  "committed_turns": 4632
+                },
+                {
+                  "start_s": 70,
+                  "duration_s": 10,
+                  "offered_events": 4658,
+                  "committed_events": 4610,
+                  "outstanding_events": 48,
+                  "committed_turns": 4600
+                },
+                {
+                  "start_s": 80,
+                  "duration_s": 10,
+                  "offered_events": 4640,
+                  "committed_events": 4660,
+                  "outstanding_events": 28,
+                  "committed_turns": 4650
+                }
+              ],
+              "workers": 4,
+              "mode": "process",
+              "peak_aggregate_rss_mib": 803.265625,
+              "cpu_core_equivalents": 0.9516039567746665,
+              "loop_lag_ms": {
+                "p50": 4.130600000498816,
+                "p95": 18.317500000412107,
+                "p99": 44.50630000268575,
+                "max": 97.82750000362284
+              },
+              "sqlite_attempt_ms": {
+                "p50": 1.1793000012403354,
+                "p95": 17.05000000220025,
+                "p99": 20.66999999806285,
+                "max": 62.13959999877261
+              },
+              "sqlite_commit_ms": {
+                "p50": 6.01499999902444,
+                "p95": 57.14029999944614,
+                "p99": 76.94790000095963,
+                "max": 106.34559999743942
+              }
+            }
+          ]
+        },
+        "semantics": "Matched synthetic partition key, warm four process lanes, offer-to-SQLite commit."
       },
-      "privacy": {
-        "submitted_synthetic_canaries": 4,
-        "surfaces": 8,
-        "matches": 0,
-        "tracked_files_scanned": 136,
-        "high_confidence_tracked_secret_matches": 0,
-        "service_logs_checked": true,
-        "service_log_matches": 0,
-        "git_revisions_scanned": 19
+      "prior-2": {
+        "environment": {
+          "machine": "AMD64",
+          "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+          "physical_cpus": 4,
+          "logical_cpus": 8,
+          "ram_gib": 15.788383483886719,
+          "platform": "Windows-11-10.0.26300-SP0",
+          "python": "3.12.6",
+          "head": "ef7ca36301fb214df891913c61e516920c760334",
+          "seed": 49173
+        },
+        "model": "76c6e0327beae8d0af333663c1040c4a627a435ebe32841036fb47417dd74b4e",
+        "policy": "c31cd5377773b57f8e5f63f1d569586b0c9e9daca331dabcc39bb7c60e2e0340",
+        "trials": {
+          "peak_process": [
+            {
+              "target_turns_per_s": 463.0,
+              "offered_turns_per_s": 463.2,
+              "turns_per_s": 423.316523506748,
+              "dispatch_to_drain_turns_per_s": 462.7522866485159,
+              "committed_events_by_offer_end": 41751,
+              "expected_events": 41779,
+              "committed_events": 41779,
+              "event_accounting_exact": true,
+              "calls": 1180,
+              "turns": 41688,
+              "unique_turn_texts": 3333,
+              "distinct_event_counts_per_call": 14,
+              "seconds": 98.47950100000162,
+              "input_parse_s": 2.868533100001514,
+              "admission_s": 0.4775673000040115,
+              "worker_startup_s": 4.984756199999538,
+              "warm_turns_per_s": 462.8888888888889,
+              "tail_backlog_growth_events_per_s": 0.4,
+              "drain_after_offers_s": 0.08707509999658214,
+              "commit_ms": {
+                "p50": 48.48656641115667,
+                "p95": 106.28523347259033,
+                "p99": 140.16935139807174
+              },
+              "queue_ms": {
+                "p50": -4.396449246996781,
+                "p95": 22.44997429079376,
+                "p99": 50.572829801240005
+              },
+              "processing_ms": {
+                "p50": 41.146700001263525,
+                "p95": 71.06729999941308,
+                "p99": 92.46669999993173
+              },
+              "write_wait_ms": {
+                "p50": 6.165200000395998,
+                "p95": 56.36129999766126,
+                "p99": 77.84560000436613
+              },
+              "queue_peak": 2,
+              "queue_capacity": 32,
+              "attempt_failures": 0,
+              "ledger": {
+                "received": 1180,
+                "rejected": 0,
+                "duplicate": 0,
+                "pending": 0,
+                "audited": 1180,
+                "dead_lettered": 0
+              },
+              "incomplete": 0,
+              "review_calls": 912,
+              "windows": [
+                {
+                  "start_s": 0,
+                  "duration_s": 10,
+                  "offered_events": 4647,
+                  "committed_events": 4647,
+                  "outstanding_events": 0,
+                  "committed_turns": 4636
+                },
+                {
+                  "start_s": 10,
+                  "duration_s": 10,
+                  "offered_events": 4641,
+                  "committed_events": 4619,
+                  "outstanding_events": 22,
+                  "committed_turns": 4610
+                },
+                {
+                  "start_s": 20,
+                  "duration_s": 10,
+                  "offered_events": 4641,
+                  "committed_events": 4663,
+                  "outstanding_events": 0,
+                  "committed_turns": 4652
+                },
+                {
+                  "start_s": 30,
+                  "duration_s": 10,
+                  "offered_events": 4638,
+                  "committed_events": 4622,
+                  "outstanding_events": 16,
+                  "committed_turns": 4612
+                },
+                {
+                  "start_s": 40,
+                  "duration_s": 10,
+                  "offered_events": 4678,
+                  "committed_events": 4645,
+                  "outstanding_events": 49,
+                  "committed_turns": 4636
+                },
+                {
+                  "start_s": 50,
+                  "duration_s": 10,
+                  "offered_events": 4610,
+                  "committed_events": 4643,
+                  "outstanding_events": 16,
+                  "committed_turns": 4632
+                },
+                {
+                  "start_s": 60,
+                  "duration_s": 10,
+                  "offered_events": 4626,
+                  "committed_events": 4642,
+                  "outstanding_events": 0,
+                  "committed_turns": 4632
+                },
+                {
+                  "start_s": 70,
+                  "duration_s": 10,
+                  "offered_events": 4658,
+                  "committed_events": 4610,
+                  "outstanding_events": 48,
+                  "committed_turns": 4600
+                },
+                {
+                  "start_s": 80,
+                  "duration_s": 10,
+                  "offered_events": 4640,
+                  "committed_events": 4660,
+                  "outstanding_events": 28,
+                  "committed_turns": 4650
+                }
+              ],
+              "workers": 4,
+              "mode": "process",
+              "peak_aggregate_rss_mib": 802.6875,
+              "cpu_core_equivalents": 0.930943373907171,
+              "loop_lag_ms": {
+                "p50": 4.222649999283021,
+                "p95": 17.516499998455398,
+                "p99": 44.684200003976,
+                "max": 140.16250000189757
+              },
+              "sqlite_attempt_ms": {
+                "p50": 1.1888000008184463,
+                "p95": 16.008600003260653,
+                "p99": 17.917500001203734,
+                "max": 46.682200001669116
+              },
+              "sqlite_commit_ms": {
+                "p50": 6.005800001730677,
+                "p95": 56.45129999902565,
+                "p99": 77.7721999984351,
+                "max": 106.37250000581844
+              }
+            }
+          ]
+        },
+        "semantics": "Matched synthetic partition key, warm four process lanes, offer-to-SQLite commit."
       },
-      "fresh_checkout": {
-        "source_revision": "7267f78c8681b88adb83c494978c0fd9aafef939",
-        "uv_locked_offline_install": "passed",
-        "policy_and_lock_validation": "passed",
-        "lint_format_and_types": "passed",
-        "make_docker_run": "passed",
-        "docker_uid": 65532,
-        "docker_network": "none",
-        "docker_root_filesystem": "read-only"
+      "stable": {
+        "environment": {
+          "machine": "AMD64",
+          "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+          "physical_cpus": 4,
+          "logical_cpus": 8,
+          "ram_gib": 15.788383483886719,
+          "platform": "Windows-11-10.0.26300-SP0",
+          "python": "3.12.6",
+          "head": "4a6f0e5e2283b2318e31a2cd36af528c72186660",
+          "seed": 49173
+        },
+        "model": "76c6e0327beae8d0af333663c1040c4a627a435ebe32841036fb47417dd74b4e",
+        "policy": "c31cd5377773b57f8e5f63f1d569586b0c9e9daca331dabcc39bb7c60e2e0340",
+        "trials": {
+          "peak_process": [
+            {
+              "target_turns_per_s": 463.0,
+              "recovery_target_turns_per_s": null,
+              "malformed_records": 0,
+              "rejected_records": 0,
+              "offered_turns_per_s": 463.2,
+              "turns_per_s": 420.2350808227395,
+              "dispatch_to_drain_turns_per_s": 461.96985128102625,
+              "committed_events_by_offer_end": 41693,
+              "expected_events": 41779,
+              "committed_events": 41779,
+              "event_accounting_exact": true,
+              "calls": 1180,
+              "turns": 41688,
+              "unique_turn_texts": 3333,
+              "distinct_event_counts_per_call": 14,
+              "seconds": 99.2016180999999,
+              "input_parse_s": 2.659644199993636,
+              "admission_s": 0.42836470000474947,
+              "worker_startup_s": 5.822696699993685,
+              "warm_turns_per_s": 462.24444444444447,
+              "tail_backlog_growth_events_per_s": 2.3333333333333335,
+              "drain_after_offers_s": 0.23965499999758322,
+              "commit_ms": {
+                "p50": 47.02059330520569,
+                "p95": 108.94816392828943,
+                "p99": 155.34108725842088
+              },
+              "queue_ms": {
+                "p50": -4.62822019107989,
+                "p95": 23.295584665902425,
+                "p99": 43.22980432334589
+              },
+              "processing_ms": {
+                "p50": 42.06170000179554,
+                "p95": 70.80210000276566,
+                "p99": 95.00619999744231
+              },
+              "write_wait_ms": {
+                "p50": 6.233300002350006,
+                "p95": 55.565099995874334,
+                "p99": 79.45990000007441
+              },
+              "queue_peak": 2,
+              "queue_capacity": 32,
+              "attempt_failures": 0,
+              "ledger": {
+                "received": 1180,
+                "rejected": 0,
+                "duplicate": 0,
+                "pending": 0,
+                "audited": 1180,
+                "dead_lettered": 0
+              },
+              "incomplete": 0,
+              "review_calls": 912,
+              "windows": [
+                {
+                  "start_s": 0,
+                  "duration_s": 10,
+                  "offered_events": 4647,
+                  "committed_events": 4647,
+                  "outstanding_events": 0,
+                  "committed_turns": 4636
+                },
+                {
+                  "start_s": 10,
+                  "duration_s": 10,
+                  "offered_events": 4641,
+                  "committed_events": 4619,
+                  "outstanding_events": 22,
+                  "committed_turns": 4610
+                },
+                {
+                  "start_s": 20,
+                  "duration_s": 10,
+                  "offered_events": 4641,
+                  "committed_events": 4663,
+                  "outstanding_events": 0,
+                  "committed_turns": 4652
+                },
+                {
+                  "start_s": 30,
+                  "duration_s": 10,
+                  "offered_events": 4638,
+                  "committed_events": 4638,
+                  "outstanding_events": 0,
+                  "committed_turns": 4628
+                },
+                {
+                  "start_s": 40,
+                  "duration_s": 10,
+                  "offered_events": 4678,
+                  "committed_events": 4571,
+                  "outstanding_events": 107,
+                  "committed_turns": 4562
+                },
+                {
+                  "start_s": 50,
+                  "duration_s": 10,
+                  "offered_events": 4610,
+                  "committed_events": 4701,
+                  "outstanding_events": 16,
+                  "committed_turns": 4690
+                },
+                {
+                  "start_s": 60,
+                  "duration_s": 10,
+                  "offered_events": 4626,
+                  "committed_events": 4642,
+                  "outstanding_events": 0,
+                  "committed_turns": 4632
+                },
+                {
+                  "start_s": 70,
+                  "duration_s": 10,
+                  "offered_events": 4658,
+                  "committed_events": 4658,
+                  "outstanding_events": 0,
+                  "committed_turns": 4648
+                },
+                {
+                  "start_s": 80,
+                  "duration_s": 10,
+                  "offered_events": 4640,
+                  "committed_events": 4554,
+                  "outstanding_events": 86,
+                  "committed_turns": 4544
+                }
+              ],
+              "workers": 4,
+              "mode": "process",
+              "peak_aggregate_rss_mib": 806.0546875,
+              "cpu_core_equivalents": 0.9357933151735877,
+              "loop_lag_ms": {
+                "p50": 4.293499996711034,
+                "p95": 18.560300001117863,
+                "p99": 42.59269999805838,
+                "max": 187.86069999827305
+              },
+              "sqlite_attempt_ms": {
+                "p50": 1.193349999084603,
+                "p95": 16.15229999879375,
+                "p99": 18.633599996974226,
+                "max": 60.630400002992246
+              },
+              "sqlite_commit_ms": {
+                "p50": 6.046450002031634,
+                "p95": 55.58770000061486,
+                "p99": 78.63490000454476,
+                "max": 197.6823000004515
+              }
+            }
+          ]
+        },
+        "semantics": "Matched synthetic partition key, warm four process lanes, offer-to-SQLite commit."
       }
     }
   },
