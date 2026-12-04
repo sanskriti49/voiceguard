@@ -4,6 +4,7 @@ import argparse
 import asyncio
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Literal, cast
 
 from pydantic import TypeAdapter
@@ -33,9 +34,23 @@ def add_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--judge-high", action="store_true")
 
 
-def training(path: Path) -> int:
-    card = prepare(path)
-    print(json.dumps({"model_sha256": card["model_sha256"], "split_counts": card["split_counts"]}))
+def training(path: Path | None, *, recipe: str) -> int:
+    if recipe == "phase2":
+        card = prepare(path or Path("reports/phase2"))
+        print(
+            json.dumps({"model_sha256": card["model_sha256"], "split_counts": card["split_counts"]})
+        )
+        return 0
+    from .corrective import frozen_models
+
+    target = (path or Path("reports/latest")) / "model.json"
+    model, _, _ = frozen_models()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=target.parent) as staging:
+        staged = Path(staging) / target.name
+        model.save(staged)
+        staged.replace(target)
+    print(json.dumps({"model_sha256": model.version, "model": target.as_posix()}))
     return 0
 
 

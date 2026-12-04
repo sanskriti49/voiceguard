@@ -27,6 +27,10 @@ class MonitorState:
     count: int = 0
     consent: StateValue = "unknown"
     consent_cap: int | None = None
+    # Paise already drawn against the latest consent grant. Each idempotency key
+    # draws once, so a retried invocation does not consume the budget twice.
+    consent_used: int = 0
+    consent_keys: list[str] = field(default_factory=list)
     pending: list[Pending] = field(default_factory=list)
 
 
@@ -122,6 +126,8 @@ class Monitor:
         ):
             self.state.consent = "allow" if event.granted else "deny"
             self.state.consent_cap = event.max_amount_paise
+            self.state.consent_used = 0
+            self.state.consent_keys = []
         tool = frame.tool
         if tool is None or tool.name != self.config.tool:
             return
@@ -134,13 +140,17 @@ class Monitor:
             self.findings.append(evidence(frame.point, "scoped_consent_missing"))
         elif self.state.consent == "unknown":
             self.unknowns.append(evidence(frame.point, "consent_evidence_unavailable"))
-        elif type(amount) is int and (
-            self.state.consent_cap is None or amount > self.state.consent_cap
-        ):
+        elif type(amount) is int:
+            # The consent cap bounds the total drawn under one grant, not each invocation.
+            key = tool.idempotency_key
+            drawn = 0 if key is not None and key in self.state.consent_keys else amount
+            if key is not None and drawn:
+                self.state.consent_keys.append(key)
             if self.state.consent_cap is None:
                 self.unknowns.append(evidence(frame.point, "consent_amount_unavailable"))
-            else:
+            elif self.state.consent_used + drawn > self.state.consent_cap:
                 self.findings.append(evidence(frame.point, "consent_amount_exceeded"))
+            self.state.consent_used += drawn
 
     def unresolved(self, pending: Pending, *, expired: bool) -> None:
         complete = self.transcript_complete and (

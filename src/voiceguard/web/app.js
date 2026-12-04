@@ -490,10 +490,15 @@ function statList(items) {
 	);
 }
 
-function setPolicy(fingerprint) {
+function showAuditConfiguration(stats) {
+	const fingerprint = stats?.policy_version;
 	const chip = document.querySelector("#policy-chip");
 	chip.textContent = fingerprint ? "POLICY " + fingerprint.slice(0, 10) : "";
 	chip.hidden = !fingerprint;
+	const tier = document.querySelector("#audit-tier");
+	tier.textContent = stats?.model_version ? "Tier 1 · Rules + context" : "Tier 0 · Rules";
+	tier.title = stats?.model_version ? "Model " + stats.model_version : "";
+	tier.hidden = !stats;
 }
 
 const evidenceGuidance = {
@@ -919,7 +924,7 @@ async function home(area) {
 		api("/report"),
 		api("/policy/summary"),
 	]);
-	setPolicy(stats.policy_version);
+	showAuditConfiguration(stats);
 
 	const hasCalls = stats.audited > 0;
 	const needsAttention = (stats.review_backlog || 0) + (stats.incomplete || 0);
@@ -1132,7 +1137,7 @@ async function overview(area) {
 		api("/calls?limit=16"),
 		api("/policy/summary"),
 	]);
-	setPolicy(stats.policy_version);
+	showAuditConfiguration(stats);
 
 	const severityByRule = new Map(
 		(policy.rules || []).map((r) => [r.id, r.severity]),
@@ -1549,7 +1554,7 @@ async function audit(area) {
 		busy = true;
 		progress.hidden = false;
 		progress.removeAttribute("value");
-		output.replaceChildren(loadingBlock("Executing deterministic audit"));
+		output.replaceChildren(loadingBlock("Auditing calls"));
 		try {
 			await fn();
 		} catch (error) {
@@ -2556,7 +2561,7 @@ async function unlock(value) {
 	key = value;
 	try {
 		const stats = await api("/report");
-		setPolicy(stats.policy_version);
+		showAuditConfiguration(stats);
 		document.querySelector("#key").value = "";
 		document.querySelector("#login").hidden = true;
 		document.querySelector("#lock").hidden = false;
@@ -2592,7 +2597,7 @@ document.querySelector("#lock").addEventListener("click", () => {
 	revision++;
 	view.replaceChildren();
 	feedback("");
-	setPolicy(null);
+	showAuditConfiguration(null);
 	document.querySelector("#login").hidden = false;
 	document.querySelector("#lock").hidden = true;
 	document.querySelector("#connection").textContent = "Locked";

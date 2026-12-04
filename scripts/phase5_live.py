@@ -12,8 +12,8 @@ from voiceguard.phase4_perf import workload
 from voiceguard.processing import latency_summary
 
 
-async def exercise(base_url: str) -> dict:
-    inputs = [json.loads(line) for line in workload(10).splitlines()]
+async def exercise(base_url: str, calls: int = 10) -> dict:
+    inputs = [json.loads(line) for line in workload(calls).splitlines()]
     headers = {"X-API-Key": "voiceguard-local-demo"}
     async with httpx.AsyncClient(base_url=base_url, headers=headers, timeout=20) as client:
         empty = (await client.get("/calls", params={"limit": 1})).raise_for_status().json()
@@ -83,7 +83,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--calls", type=int, default=10, choices=range(1, 129), metavar="1-128")
     args = parser.parse_args()
-    result = asyncio.run(exercise(args.url))
+    result = asyncio.run(exercise(args.url, args.calls))
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(result))

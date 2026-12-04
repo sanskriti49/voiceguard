@@ -2,18 +2,37 @@
 
 VoiceGuard audits fintech voice conversations. It provides deterministic and contextual checks, incremental auditing, an authenticated FastAPI reviewer console, and a durable SQLite ledger. PostgreSQL, Redis, Kafka and an HTTP judge are optional.
 
-## Run offline
+## Run locally
 
-Use Python 3.12, uv 0.13.12, and GNU Make.
+From the repository root, use Python 3.12 and uv 0.13.12. These commands work in Git Bash, PowerShell and POSIX shells.
 
 ```sh
 uv sync --locked
-make run
-make check
-make bench
+uv run --locked --offline voiceguard train --recipe final
+uv run --locked --offline voiceguard serve --demo --model reports/latest/model.json --db reports/tier1-demo.sqlite3
 ```
 
-`make run` trains the frozen model recipe, evaluates the historical and fresh holdouts, and measures three offline audit arms against a temporary SQLite ledger. It writes `reports/latest/model.json`, `metrics.json` and `report.html`. `make bench` adds repeated 90-second warm loads and writes `reports/expanded/`. The installed runtime completes both without external services. `voiceguard run` exercises the service's upload, review and WebSocket workflow.
+Training reads the data checked into the repository and writes the frozen Tier 1 model to `reports/latest/model.json`. Git ignores the generated file, so a fresh checkout needs this step once. The command prints the model fingerprint. The first dependency sync may need internet access. Training and inference run offline.
+
+Open `http://127.0.0.1:8763/` and choose **Use demo key**. The console header and startup log report the active tier. `--model` takes precedence over `VOICEGUARD_MODEL` and the YAML `model` setting. With no configured model, the service uses Tier 0 rules. Tier 1 adds contextual findings for reviewers and can route many benign calls to review.
+
+The audit path is input validation and canonical ordering, deterministic policy checks, optional contextual scores, then a durable audit and review record. Authority comes from structured events supplied by a trusted exporter. For throughput assumptions, bounds and current evidence, see [SPEC.md](SPEC.md).
+
+## Reproduce the evaluation
+
+A single command installs the pinned environment if needed, trains Tier 1 and runs the sample evaluation end to end. Run it from the repository root.
+
+```sh
+uv run --locked python -m voiceguard.phase4_report --output reports/latest
+```
+
+Use `--offline` after the dependencies are cached. This completed in 92.6 seconds in Git Bash on Windows, from an empty project virtual environment with cached packages. The command is the same workflow as `make run`. It generates the model, evaluates the holdouts and measures three offline audit configurations. `make bench` adds repeated 90-second warm loads. `voiceguard run` exercises upload, review and WebSocket workflows.
+
+```sh
+uv run --locked --offline python scripts/review_load.py --model reports/latest/model.json --panel long
+uv run --locked --offline python scripts/review_load.py --model reports/latest/model.json --panel development
+uv run --locked --offline python scripts/review_load.py --model reports/latest/model.json --panel corrective-final
+```
 
 The checked-in [empirical report](reports/report.html) and [machine-readable results](reports/metrics.json) record the measured workload, limitations and verification. `voiceguard policy validate` prints the runtime policy fingerprint.
 
@@ -25,7 +44,7 @@ To reproduce model selection separately from final evaluation, run `uv run --loc
 uv run --locked voiceguard serve --demo
 ```
 
-Open `http://127.0.0.1:8763/` and select **Use local demo key**. For an authenticated workspace, set `VOICEGUARD_API_KEY` or provide a YAML file with named principals and role assignments.
+For an authenticated workspace, set `VOICEGUARD_API_KEY` or provide a YAML file with named principals and role assignments.
 
 ```sh
 uv run --locked voiceguard serve --config service.yaml
@@ -60,6 +79,8 @@ The first audit form preserves the Phase 1 deterministic interface. Durable repl
 
 Send the API key as `X-API-Key` or a bearer token. Send a raw JSON, JSONL, or CSV body to `POST /ingest?format=jsonl`. Use `POST /ingest/turn` or `/ws/stream` for the same `start`, `event`, and `finish` envelopes. Browsers use the WebSocket subprotocols `voiceguard.v1` and `key.<API_KEY>`. See the protocol and durable receipt rules in [SPEC.md](SPEC.md).
 
+When the audit engine or configuration changes, upload the original batch again or replay the stream from `start`. Old audits stay available in the ledger. Duplicate finishes under the same audit configuration return the original receipt.
+
 ## Optional services
 
 Install pinned extras using `uv sync --locked --extra postgres --extra redis --extra kafka`. Set `VOICEGUARD_POSTGRES_DSN` or `VOICEGUARD_REDIS_URL` to enable the corresponding adapter. Kafka requires both `VOICEGUARD_KAFKA_BOOTSTRAP` and `VOICEGUARD_KAFKA_SPOOL`. Only immutable spool references, checksums and opaque partition fingerprints travel through Kafka. The spool is managed by the upstream operator. Redis stores expiring monitor summaries for replay verification.
@@ -71,9 +92,11 @@ The optional HTTPS judge requires `enable_judge: true` and `VOICEGUARD_JUDGE_END
 ```sh
 docker build -t voiceguard .
 docker run --rm --network none --read-only voiceguard
+docker run --rm --network none --read-only --tmpfs /tmp:mode=1777 \
+  --entrypoint /bin/sh voiceguard -c 'voiceguard train --recipe final --output /tmp/model && voiceguard audit data/sample_calls.jsonl --db /tmp/audit.db --model /tmp/model/model.json'
 docker run --rm --network none --read-only --tmpfs /tmp:mode=1777 voiceguard run --output /tmp/demo
 docker run --rm --network none --read-only --tmpfs /tmp:mode=1777 \
   --entrypoint /app/.venv/bin/python voiceguard -m voiceguard.phase4_report --output /tmp/phase4
 ```
 
-For a browser deployment, run `serve` with an explicit API key on a trusted network and a writable volume for the ledger. Read [the specification](SPEC.md), [dataset provenance](data/DATASETS.md), [historical Phase 3 results](reports/phase3_review.json), and [engineering defect log](AI_LOG.md).
+In Git Bash on Windows, prefix commands with `MSYS2_ARG_CONV_EXCL='*'` when they pass Linux paths to Docker. For a browser deployment, run `serve` with an explicit API key on a trusted network and a writable volume for the ledger. Read [the specification](SPEC.md), [dataset provenance](data/DATASETS.md), [historical Phase 3 results](reports/phase3_review.json), and [engineering defect log](AI_LOG.md).

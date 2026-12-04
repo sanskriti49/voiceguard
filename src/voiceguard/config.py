@@ -75,7 +75,7 @@ class ServiceConfig(StrictModel):
 
 
 def load_config(
-    path: Path | None, *, demo: bool = False, database: str | None = None
+    path: Path | None, *, demo: bool = False, database: str | None = None, model: str | None = None
 ) -> ServiceConfig:
     raw = {}
     if path:
@@ -100,6 +100,8 @@ def load_config(
             raw[key] = value
     if database:
         raw["database"] = database
+    if model is not None:
+        raw["model"] = model
     if credential := os.getenv("VOICEGUARD_API_KEY"):
         raw["principals"] = [{"name": "operator", "key": credential}]
     if demo and "principals" not in raw:

@@ -205,9 +205,12 @@ class Store:
                 "INSERT OR IGNORE INTO rejected VALUES (?,?,?,?)",
                 [(source, r.record, r.code, r.call_ref or "") for r in rejected],
             )
+            # A diagnostic attached to an accepted call is not a rejected input record.
+            accepted = {job.item.ref for job in jobs}
+            refused = sum(r.call_ref is None or r.call_ref not in accepted for r in rejected)
             self.conn.execute(
                 "INSERT INTO receipts(source, received, rejected, duplicate) VALUES(?,?,?,?)",
-                (source, len(jobs) + len(rejected), len(rejected), duplicates),
+                (source, len(jobs) + refused, refused, duplicates),
             )
         return pending, duplicates, existing
 
@@ -299,6 +302,14 @@ class Store:
                 json.dumps(done.trace),
             ),
         )
+
+    def backlog(self) -> tuple[int, int]:
+        """Pending and dead-lettered jobs, answered from the state index."""
+        pending, dead = (
+            self.conn.execute("SELECT count(*) FROM jobs WHERE state=?", (state,)).fetchone()[0]
+            for state in ("pending", "dead")
+        )
+        return int(pending), int(dead)
 
     def counts(self) -> dict[str, int]:
         received, rejected, duplicate = self.conn.execute(

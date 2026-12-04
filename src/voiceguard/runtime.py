@@ -6,6 +6,7 @@ import logging
 from collections import Counter, deque
 from contextlib import AbstractContextManager, AsyncExitStack, nullcontext
 from dataclasses import replace
+from functools import cached_property
 from pathlib import Path
 from time import monotonic, perf_counter
 from typing import Any
@@ -219,6 +220,10 @@ class Runtime:
                 "durable": True,
             }
 
+    @cached_property
+    def stream_version(self) -> str:
+        return self.cpu.version(self.judge, False) + "/stream/v1"
+
     def receipt(self, key: str, *, call_id: str | None = None) -> dict[str, Any] | None:
         row = self.store.conn.execute(
             "SELECT r.job_id,r.watermark,j.result,j.call_key FROM stream_receipts r JOIN jobs j ON j.id=r.job_id "
@@ -238,7 +243,7 @@ class Runtime:
         return None
 
     async def stream(self, principal: str, message: Message) -> dict[str, Any]:
-        key = self.store.identify(["stream", principal, message.stream])
+        key = self.store.identify(["stream", self.stream_version, principal, message.stream])
         async with self.stream_lock(key):
             if receipt := self.receipt(
                 key, call_id=message.call_id if isinstance(message, Start) else None
@@ -297,7 +302,8 @@ class Runtime:
                     await self.redis.project(key, active)
                 except Exception:
                     self.metrics.failures.labels("redis").inc()
-            self.update_gauges()
+            # Gauges need ledger-wide counts. They refresh in the expiry loop and on
+            # scrape, never per event: a full ledger scan here would bound stream rate.
             provisional = active.snapshot().result()
             return {
                 "state": status,
@@ -325,7 +331,7 @@ class Runtime:
             self.judge,
             high=False,
         )
-        job = self.store.job(item, self.cpu.version(self.judge, False) + "/stream/v1")
+        job = self.store.job(item, self.stream_version)
         with self.store.tx():
             waiting, _, _ = self.store.register(key, [job], [])
             self.store.finish(
@@ -350,17 +356,16 @@ class Runtime:
             self.metrics.latency.observe(perf_counter() - t)
             self.metrics.window.append((monotonic(), 1))
             emit("stream_committed", events=len(item.call.events), complete=result.complete)
-        self.update_gauges()
         receipt = self.receipt(key)
         assert receipt is not None
         return receipt
 
     def update_gauges(self) -> None:
-        counters = self.store.counts()
+        pending, dead = self.store.backlog()
         self.metrics.depth.set(
-            sum(len(stream.pending) for stream in self.streams.values()) + counters["pending"]
+            sum(len(stream.pending) for stream in self.streams.values()) + pending
         )
-        self.metrics.dlq.set(counters["dead_lettered"])
+        self.metrics.dlq.set(dead)
 
     def prometheus(self) -> bytes:
         self.update_gauges()

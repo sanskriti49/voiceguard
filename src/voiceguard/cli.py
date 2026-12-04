@@ -32,7 +32,13 @@ def main() -> int:
 
     add_options(audit_parser)
     train_parser = commands.add_parser("train", help="prepare and fit the offline model")
-    train_parser.add_argument("--output", type=Path, default=Path("reports/phase2"))
+    train_parser.add_argument(
+        "--recipe",
+        choices=("phase2", "final"),
+        default="phase2",
+        help="use the frozen submission model with 'final'",
+    )
+    train_parser.add_argument("--output", type=Path, help="override the model output directory")
     dlq = commands.add_parser("dlq", help="replay durable dead-lettered calls")
     actions = dlq.add_subparsers(dest="dlq_action", required=True)
     retry_parser = actions.add_parser("retry")
@@ -50,6 +56,7 @@ def main() -> int:
     serve.add_argument("--port", type=int, default=8763)
     serve.add_argument("--demo", action="store_true")
     serve.add_argument("--policy", type=Path)
+    serve.add_argument("--model", type=Path, help="load a trained Tier 1 model JSON")
     offline = commands.add_parser("run", help="fit the offline model and audit a sample")
     offline.add_argument("--output", type=Path, default=Path("reports/phase3"))
     benchmark = commands.add_parser("bench", help="compare paced hybrid workloads")
@@ -68,7 +75,7 @@ def main() -> int:
         return service_command(args)
     if args.command == "train":
         try:
-            return training(args.output)
+            return training(args.output, recipe=args.recipe)
         except (OSError, ValueError, RuntimeError):
             print("offline training failed", file=sys.stderr)
             return 2

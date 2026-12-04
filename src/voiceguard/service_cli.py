@@ -3,13 +3,13 @@
 import argparse
 import logging
 import sys
+from pathlib import Path
 
 import uvicorn
 
 from .cli import select_policy
 from .config import ServiceConfig, load_config
 from .operations import replay
-from .phase3_tasks import bench, demo
 from .runtime import Runtime
 from .service import create_app
 from .store import Store
@@ -22,9 +22,18 @@ def service_command(args: argparse.Namespace) -> int:
         if args.command == "serve":
             if args.demo and args.host not in ("127.0.0.1", "::1", "localhost"):
                 raise ValueError("demo requires loopback")
-            config = load_config(args.config, demo=args.demo, database=args.db)
-            from pathlib import Path
-
+            config = load_config(
+                args.config,
+                demo=args.demo,
+                database=args.db,
+                model=str(args.model) if args.model is not None else None,
+            )
+            if config.model and not Path(config.model).is_file():
+                print(
+                    "Tier 1 model file is missing. Run voiceguard train --recipe final.",
+                    file=sys.stderr,
+                )
+                return 2
             policy = select_policy(args.policy or (Path(config.policy) if config.policy else None))
             service_log = logging.getLogger("voiceguard.service")
             service_log.setLevel(logging.INFO)
@@ -42,14 +51,16 @@ def service_command(args: argparse.Namespace) -> int:
             )
             return 0
         if args.command == "run":
+            from .phase3_tasks import demo
+
             result = demo(args.output)
         elif args.command == "bench":
+            from .phase3_tasks import bench
+
             if not 20 <= args.calls <= 2000:
                 raise ValueError("invalid benchmark count")
             result = bench(args.output, args.calls)
         else:
-            from pathlib import Path
-
             policy = select_policy(getattr(args, "policy", None))
             store = Store(Path(args.db))
             try:

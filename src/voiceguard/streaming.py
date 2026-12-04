@@ -322,6 +322,7 @@ class LiveCall:
             slot.rule.model.id: {
                 "preceding": slot.base.state.preceding,
                 "consent": slot.base.state.consent,
+                "consent_used": slot.base.state.consent_used,
                 "count": slot.base.state.count,
                 "pending": [p.point.event for p in slot.base.state.pending],
             }

@@ -17,6 +17,7 @@ WORKDIR /app
 COPY --from=build /app/.venv /app/.venv
 COPY data/sample_calls.jsonl data/public_samples.jsonl /app/data/
 COPY reports/phase2_benchmark.json reports/phase2_evaluation.json reports/phase3_review.json reports/metrics.json /app/reports/
+COPY README.md SUBMISSION.md SPEC.md AI_LOG.md /app/
 USER 65532:65532
 ENTRYPOINT ["voiceguard"]
 CMD ["audit", "data/sample_calls.jsonl"]

@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
+from voiceguard import hybrid
 from voiceguard.adapters import KafkaAdapter, postgres_sql
 from voiceguard.config import Principal, ServiceConfig
 from voiceguard.ingest import load_bytes
@@ -14,6 +15,7 @@ from voiceguard.operations import Drift, distribution, drift
 from voiceguard.scenarios import NOTICE, call, turn
 from voiceguard.service import create_app
 from voiceguard.store import Store
+from voiceguard.temporal import Monitor
 
 KEY = {"x-api-key": "test-only-secret"}
 
@@ -382,3 +384,113 @@ def test_postgres_translation_keeps_parameters_bound():
 
 def test_bytes_parser_equivalent():
     assert load_bytes(b"[]", ".json").dead_letters[0].code == "invalid_input"
+
+
+def test_stream_events_and_commit_never_scan_the_whole_ledger(
+    default_policy, tmp_path, monkeypatch
+):
+    # Ledger-wide counts grow with history. A live event or a stream commit must not
+    # pay for them; gauges use the indexed backlog query instead.
+    body = fixture()
+    stream = "9" * 32
+    with TestClient(create_app(configuration(tmp_path / "hot.db"), default_policy)) as client:
+
+        def forbidden(self):
+            raise AssertionError("ledger-wide count on the stream path")
+
+        monkeypatch.setattr(Store, "counts", forbidden)
+        assert client.post("/ingest/turn", headers=KEY, json=start_message(body, stream)).is_success
+        for event in body["events"]:
+            event = event | {"sequence": body["events"].index(event)}
+            reply = client.post("/ingest/turn", headers=KEY, json=next_turn(stream, event))
+            assert reply.status_code == 200, reply.text
+        final = {"type": "finish", "stream": stream, "watermark": len(body["events"]) - 1}
+        receipt = client.post("/ingest/turn", headers=KEY, json=final)
+        assert receipt.status_code == 200 and receipt.json()["durable"] is True
+        metrics = client.get("/metrics", headers=KEY)
+        assert metrics.status_code == 200 and b"voiceguard" in metrics.content
+
+
+@pytest.mark.parametrize("incremental", [False, True], ids=["batch", "stream"])
+def test_engine_change_reaudits_input_on_the_same_ledger(
+    default_policy, tmp_path, monkeypatch, incremental
+):
+    settings = configuration(tmp_path / "history.db")
+    body = call(
+        "consent-history",
+        [
+            turn("agent", NOTICE),
+            turn("customer", "Hello."),
+            {
+                "kind": "authority",
+                "action": "verification",
+                "account_id": "fixture",
+                "granted": True,
+            },
+            {
+                "kind": "authority",
+                "action": "consent",
+                "account_id": "fixture",
+                "granted": True,
+                "scope": "charge_payment",
+                "max_amount_paise": 5000,
+            },
+            *(
+                {
+                    "kind": "tool",
+                    "name": "charge_payment",
+                    "arguments": {"account_id": "fixture", "amount_paise": 3000},
+                    "idempotency_key": identifier,
+                }
+                for identifier in ("first", "second")
+            ),
+        ],
+        agent_id="fixture",
+    )
+    stream = "b" * 32
+    final = {"type": "finish", "stream": stream, "watermark": len(body["events"]) - 1}
+    current_consent = Monitor.consent
+
+    def per_charge_consent(self, frame):
+        self.state.consent_used = 0
+        return current_consent(self, frame)
+
+    def submit(client):
+        if incremental:
+            started = client.post("/ingest/turn", headers=KEY, json=start_message(body, stream))
+            assert started.raise_for_status().json()["durable"] is False
+            for sequence, event in enumerate(body["events"]):
+                client.post(
+                    "/ingest/turn",
+                    headers=KEY,
+                    json=next_turn(stream, event | {"sequence": sequence}),
+                ).raise_for_status()
+            receipt = client.post("/ingest/turn", headers=KEY, json=final).raise_for_status().json()
+            assert receipt["durable"]
+            return receipt["result"]
+        receipt = client.post("/ingest", headers=KEY, json=body).raise_for_status().json()
+        assert receipt["durable"]
+        return receipt["items"][0]
+
+    with monkeypatch.context() as old_engine:
+        old_engine.setattr(hybrid, "ENGINE_VERSION", "hybrid/5")
+        old_engine.setattr(Monitor, "consent", per_charge_consent)
+        with TestClient(create_app(settings, default_policy)) as client:
+            first = submit(client)
+            assert first["status"] == "CLEAN"
+
+    with TestClient(create_app(settings, default_policy)) as client:
+        if incremental:
+            old_finish = client.post("/ingest/turn", headers=KEY, json=final)
+            assert old_finish.status_code == 404
+            assert old_finish.json()["detail"] == "start_or_replay_required"
+        second = submit(client)
+        assert second["status"] == "CRITICAL"
+        assert second["id"] != first["id"]
+        historical = client.get("/calls/" + first["id"], headers=KEY).raise_for_status().json()
+        assert historical["status"] == "CLEAN"
+        if incremental:
+            retry = client.post("/ingest/turn", headers=KEY, json=final).raise_for_status().json()
+            assert retry["result"]["id"] == second["id"]
+        else:
+            assert submit(client) == second

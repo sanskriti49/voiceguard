@@ -129,7 +129,13 @@ def create_app(cfg: ServiceConfig, policy: Policy) -> FastAPI:
                 emit("startup_failed")
                 raise RuntimeError("service_startup_failed") from None
             app.state.runtime = clockwork
-            emit("started", policy=policy.sha256)
+            model_version = clockwork.cpu.model_version
+            emit(
+                "started",
+                policy=policy.sha256,
+                model_version=model_version,
+                audit_tier="tier1" if model_version else "tier0",
+            )
             yield
             emit("stopping")
 

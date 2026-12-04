@@ -1,6 +1,6 @@
 # AI assistance log
 
-Codex (GPT-6) assisted with implementation, test authoring, debugging and documentation. The regression tests use scenario inputs with explicit expected outcomes.
+Codex (GPT-6) assisted with implementation, test authoring, debugging and documentation. Claude assisted with the independent pre-submission review, fixes and regression tests described below. The regression tests use scenario inputs with explicit expected outcomes.
 
 | Observed error | Diagnosis and fix |
 | --- | --- |
@@ -80,3 +80,23 @@ Browser verification used a local synthetic file upload, redacted evidence highl
 - Kafka spool envelopes now reject duplicate keys and invalid checksum shape before file access. Permanent input errors and unavailable storage retain their different acknowledgement paths.
 - The historical 1.73 s peak p99 coincided with 1.41 s p99 offer-to-worker wait. Matched 90-second trials with identical synthetic partitions returned 140–185 ms before Phase 5 and 150–165 ms on Phase 5. The recorded spike did not reproduce, and the benchmark provides no basis for a scheduling or durability change. The cause of the individual queue spike remains unverified.
 - The Windows timer sometimes woke a producer a few milliseconds before the nominal offer. The benchmark retains nominal offer timestamps across every arm for comparability. This resolution limits precise interpretation of near-zero queue waits.
+
+## Independent pre-submission review
+
+Claude reviewed the implementation against the challenge brief and reproduced each finding before changing code.
+
+- `require_consent_before` compared each charge with the consent cap separately. Ten 5,000-paise charges under a 5,000-paise grant audited CLEAN. The monitor now tracks the cumulative amount drawn per grant; a repeated idempotency key draws once and a fresh grant resets the budget. `tests/test_consent_budget.py` checks batch and streaming and fails on the previous code.
+- Every streamed event and stream commit refreshed Prometheus gauges with ledger-wide `SUM`/`GROUP BY` scans. At 0.7M and 3M jobs one refresh took 62 ms and 228 ms on the event loop. Gauges now use indexed pending and dead-letter counts (0.01 ms at 3M jobs) and refresh only in the expiry loop and on scrape.
+- Receipts counted per-call issue diagnostics as rejected records, so one accepted call with three issues produced `received=4, rejected=3`. Only records that yield no accepted call are counted as rejected; diagnostics are still stored.
+- Measured but not changed: the Tier 1 thresholds route almost every synthetic call, including benign long calls, to review (`scripts/review_load.py`). The submission reports this as a limitation instead of retuning thresholds on the evaluation panels.
+
+## Reproducibility and regression verification
+
+- An earlier audit version survived the cumulative consent change in the job ID, causing a replay to return a prior CLEAN result. Bumping the engine version now invalidates batch reuse and selects a separate stream receipt namespace. Tests reuse the same ledger and inputs across versions, read the historical records, and confirm idempotency within the newer version.
+- Dropping the review ambiguity band looked promising on short development calls. On the longer benign set it removed only one route, and in development it lost three anchored violations, including one injection target. The runtime keeps the frozen settings. The fixed comparison on the held-out panel is documented in [SPEC.md](SPEC.md#tier-1-review-routing-validation).
+
+## Final submission review
+
+- Codex tested an off-path refit of four noisy heads with 16 authored training negatives and 10 separate calibration negatives. It reduced some false alerts but routed 134 of 144 long benign calls and missed extra development targets. The candidate was rejected on development data alone. No candidate weights were written or evaluated on the final holdouts.
+- The previous container smoke command exercised the Phase 2 training recipe. The CI smoke now builds and loads the same final recipe as the documented Tier 1 deployment. The runtime image still operates offline as an unprivileged user.
+- The container declared console documentation routes but omitted their files from the runtime stage. The review added the four Markdown assets to the image and checked that the existing routes serve them.
