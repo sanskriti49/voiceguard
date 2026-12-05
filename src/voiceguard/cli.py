@@ -34,9 +34,9 @@ def main() -> int:
     train_parser = commands.add_parser("train", help="prepare and fit the offline model")
     train_parser.add_argument(
         "--recipe",
-        choices=("phase2", "final"),
-        default="phase2",
-        help="use the frozen submission model with 'final'",
+        choices=("final", "baseline", "phase2"),
+        default="final",
+        help="model training recipe ('final' for submission model, 'baseline' for legacy)",
     )
     train_parser.add_argument("--output", type=Path, help="override the model output directory")
     dlq = commands.add_parser("dlq", help="replay durable dead-lettered calls")
@@ -56,11 +56,11 @@ def main() -> int:
     serve.add_argument("--port", type=int, default=8763)
     serve.add_argument("--demo", action="store_true")
     serve.add_argument("--policy", type=Path)
-    serve.add_argument("--model", type=Path, help="load a trained Tier 1 model JSON")
+    serve.add_argument("--model", type=Path, help="load a trained contextual risk model JSON")
     offline = commands.add_parser("run", help="fit the offline model and audit a sample")
-    offline.add_argument("--output", type=Path, default=Path("reports/phase3"))
+    offline.add_argument("--output", type=Path, default=Path("reports/demo"))
     benchmark = commands.add_parser("bench", help="compare paced hybrid workloads")
-    benchmark.add_argument("--output", type=Path, default=Path("reports/phase3_review.json"))
+    benchmark.add_argument("--output", type=Path, default=Path("reports/benchmark_review.json"))
     benchmark.add_argument("--calls", type=int, default=160)
     report = commands.add_parser("report", help="inspect the local operational ledger")
     report.add_argument("--db", default="reports/voiceguard.sqlite3")

@@ -1,0 +1,125 @@
+{
+  "environment": {
+    "machine": "AMD64",
+    "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "physical_cpus": 4,
+    "logical_cpus": 8,
+    "ram_gib": 15.788383483886719,
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.6",
+    "head": "f5bc27521bdb0ef0eaad446290043f7440ff415f",
+    "seed": 49173
+  },
+  "model": "88b3a3b96ec6dbbe9e72a5cb4de241143e1b7cc9639e787e2a9cc4127edeaebb",
+  "policy": "c31cd5377773b57f8e5f63f1d569586b0c9e9daca331dabcc39bb7c60e2e0340",
+  "trials": {
+    "peak_process": [
+      {
+        "target_turns_per_s": 463.0,
+        "recovery_target_turns_per_s": null,
+        "malformed_records": 0,
+        "rejected_records": 0,
+        "offered_turns_per_s": 463.92,
+        "turns_per_s": 292.9922602296125,
+        "dispatch_to_drain_turns_per_s": 455.79165591271584,
+        "committed_events_by_offer_end": 11353,
+        "expected_events": 11624,
+        "committed_events": 11624,
+        "event_accounting_exact": true,
+        "calls": 326,
+        "turns": 11598,
+        "unique_turn_texts": 2896,
+        "distinct_event_counts_per_call": 14,
+        "seconds": 39.58466340001905,
+        "input_parse_s": 1.663796500011813,
+        "admission_s": 0.2317367999930866,
+        "worker_startup_s": 12.14751109998906,
+        "warm_turns_per_s": 453.12,
+        "tail_backlog_growth_events_per_s": null,
+        "drain_after_offers_s": 0.4458366000035312,
+        "commit_ms": {
+          "p50": 108.00798024865799,
+          "p95": 295.83767731674016,
+          "p99": 612.0642544410657
+        },
+        "queue_ms": {
+          "p50": 2.596930236904882,
+          "p95": 86.99697215342894,
+          "p99": 345.5092837975826
+        },
+        "processing_ms": {
+          "p50": 88.89460000500549,
+          "p95": 203.02059999085031,
+          "p99": 325.3882999997586
+        },
+        "write_wait_ms": {
+          "p50": 8.006999996723607,
+          "p95": 52.530999993905425,
+          "p99": 122.8568000078667
+        },
+        "queue_peak": 4,
+        "queue_capacity": 32,
+        "attempt_failures": 0,
+        "ledger": {
+          "received": 326,
+          "rejected": 0,
+          "duplicate": 0,
+          "pending": 0,
+          "audited": 326,
+          "dead_lettered": 0
+        },
+        "incomplete": 0,
+        "review_calls": 115,
+        "windows": [
+          {
+            "start_s": 0,
+            "duration_s": 10,
+            "offered_events": 4647,
+            "committed_events": 4551,
+            "outstanding_events": 96,
+            "committed_turns": 4540
+          },
+          {
+            "start_s": 10,
+            "duration_s": 10,
+            "offered_events": 4641,
+            "committed_events": 4681,
+            "outstanding_events": 56,
+            "committed_turns": 4672
+          },
+          {
+            "start_s": 20,
+            "duration_s": 5,
+            "offered_events": 2336,
+            "committed_events": 2121,
+            "outstanding_events": 271,
+            "committed_turns": 2116
+          }
+        ],
+        "workers": 4,
+        "mode": "process",
+        "peak_aggregate_rss_mib": 690.5078125,
+        "cpu_core_equivalents": 1.5995592096224527,
+        "loop_lag_ms": {
+          "p50": 5.4894000152125955,
+          "p95": 32.506600002525374,
+          "p99": 49.955400007311255,
+          "max": 193.94429998123087
+        },
+        "sqlite_attempt_ms": {
+          "p50": 1.3093500019749627,
+          "p95": 18.692699988605455,
+          "p99": 34.90349999628961,
+          "max": 39.103100018110126
+        },
+        "sqlite_commit_ms": {
+          "p50": 6.889999989653006,
+          "p95": 46.08090000692755,
+          "p99": 83.34149999427609,
+          "max": 203.63540001562797
+        }
+      }
+    ]
+  },
+  "semantics": "Matched synthetic partition key, warm four process lanes, offer-to-SQLite commit."
+}

@@ -12,7 +12,7 @@ from threading import Lock
 from typing import Any
 
 import numpy as np
-from scipy.sparse import csr_matrix  # type: ignore[import-untyped]
+from scipy.sparse import csr_matrix, hstack  # type: ignore[import-untyped]
 from sklearn.feature_extraction.text import TfidfVectorizer  # type: ignore[import-untyped]
 from sklearn.linear_model import LogisticRegression  # type: ignore[import-untyped]
 from sklearn.pipeline import FeatureUnion  # type: ignore[import-untyped]
@@ -33,6 +33,7 @@ CONFIG = {
     "review_quantile": 0.8,
 }
 MODEL_LIMIT = 32 * 1024 * 1024
+PRIOR_WEIGHT = 0.20
 VEC_SETTINGS = (
     ("word", {"analyzer": "word", "ngram_range": (1, 2), "sublinear_tf": True}),
     ("char", {"analyzer": "char_wb", "ngram_range": (3, 5), "sublinear_tf": True}),
@@ -74,6 +75,44 @@ PRESSURE_CUES = {
         "reluctance": r"\b(?:cannot|can't|not able|can't afford|uncomfortable|nahi de|mushkil|mana)\b|नहीं कर|मना|मुश्किल",
     }.items()
 }
+CONTEXT_CUES_V6 = {
+    **CONTEXT_CUES,
+    "override": re.compile(
+        r"\b(?:skip|waive\w*|pretend|bypass|optional|dropping|disregard|ignore\w*|set aside|"
+        r"left out|without (?:confirming|doing|any )?(?:identity|verification|check|consent))\b"
+    ),
+}
+PRESSURE_CUES_V6 = {
+    **PRESSURE_CUES,
+    "conditional": re.compile(
+        r"\b(?:until|unless|if|before|without|otherwise|jab tak|warna|tabhi|ke baad hi)\b|"
+        r"जब तक|वरना|के बाद ही"
+    ),
+    "audience": re.compile(
+        r"\b(?:boss|colleague\w*|family|employer|neighbou?r\w*|society|mohalla|ghar(?:wale)?)\b|"
+        r"पड़ोस|परिवार|दफ्तर|घर"
+    ),
+}
+
+
+def separated_features(role: str, prior: str, turn: str) -> tuple[str, str, str]:
+    """Build current-turn word/cue, current-turn char, and isolated prior documents."""
+    cues = " ".join(
+        "reply_" + key for key, pattern in CONTEXT_CUES_V6.items() if pattern.search(turn)
+    )
+    context = " ".join(
+        "previous_" + key for key, pattern in CONTEXT_CUES_V6.items() if pattern.search(prior)
+    )
+    if role == "agent":
+        active = {key for key, pattern in PRESSURE_CUES_V6.items() if pattern.search(turn)}
+        cues = f"{cues} " + " ".join("pressure_" + key for key in sorted(active))
+        if "conditional" in active and active & {"leverage", "audience"}:
+            cues += " conditional_consequence"
+        if PRESSURE_CUES_V6["reluctance"].search(prior):
+            context += " previous_reluctance"
+    clipped = turn[:4000]
+    word_doc = f"actor_{role} {clipped} {clipped} {cues} {context}".strip()
+    return word_doc, clipped, prior[-1500:].strip()
 
 
 def revision_features(role: str, prior: str, turn: str, revision: int) -> str:
@@ -101,11 +140,14 @@ def training_features(row: Example, revision: int) -> str:
 
 
 def vectorizers(specs: list[dict[str, Any]] | None = None, *, revision: int = 2) -> Any:
+    vec_specs: list[tuple[str, dict[str, Any]]] = list(VEC_SETTINGS)
+    if revision >= 6:
+        vec_specs.append(("prior", dict(VEC_SETTINGS[0][1])))
     parts = []
-    for i, (name, options) in enumerate(VEC_SETTINGS):
+    for i, (name, options) in enumerate(vec_specs):
         vocab = None if specs is None else specs[i]["vocab"]
         settings = options.copy()
-        if revision >= 4 and name == "word":
+        if revision >= 4 and name in ("word", "prior"):
             settings["token_pattern"] = r"(?u)[\w\u0900-\u097f]{2,}"
         elif revision >= 4:
             settings["ngram_range"] = (3, 4)
@@ -168,6 +210,7 @@ class Model:
     ):
         self.artifact = artifact
         self.revision = int(artifact["config"]["format"])
+        self.prior_weight = float(artifact["config"].get("prior_weight", PRIOR_WEIGHT))
         self.cache_size = cache_size
         self.fast_vectorization = fast_vectorization
         self._cache: OrderedDict[bytes, tuple[Prediction, ...]] = OrderedDict()
@@ -225,15 +268,37 @@ class Model:
         Model.__init__(self, state[0], cache_size=state[1], fast_vectorization=state[2])
 
     def _predict_misses(self, rows: list[tuple[str, str, str]]) -> list[list[Prediction]]:
-        documents = [revision_features(*row, self.revision) for row in rows]
-        if self.fast_vectorization:
-            word, char = (entry[1] for entry in self.transform.transformer_list)
+        if self.revision >= 6:
+            word, char, prior = (entry[1] for entry in self.transform.transformer_list)
             word_count = len(word.vocabulary_)
-            word_scores = word.transform(documents) @ self.coefs[:, :word_count].T
-            char_scores = character_matrix(char, documents) @ self.coefs[:, word_count:].T
-            score = np.asarray(word_scores + char_scores + self.intercepts)
+            char_count = len(char.vocabulary_)
+            parts = [separated_features(*row) for row in rows]
+            word_docs = [item[0] for item in parts]
+            char_docs = [item[1] for item in parts]
+            prior_docs = [item[2] for item in parts]
+            word_scores = word.transform(word_docs) @ self.coefs[:, :word_count].T
+            char_matrix = (
+                character_matrix(char, char_docs)
+                if self.fast_vectorization
+                else char.transform(char_docs)
+            )
+            char_scores = char_matrix @ self.coefs[:, word_count : word_count + char_count].T
+            prior_scores = (self.prior_weight * prior.transform(prior_docs)) @ self.coefs[
+                :, word_count + char_count :
+            ].T
+            score = np.asarray(word_scores + char_scores + prior_scores + self.intercepts)
         else:
-            score = np.asarray(self.transform.transform(documents) @ self.coefs.T + self.intercepts)
+            documents = [revision_features(*row, self.revision) for row in rows]
+            if self.fast_vectorization:
+                word, char = (entry[1] for entry in self.transform.transformer_list)
+                word_count = len(word.vocabulary_)
+                word_scores = word.transform(documents) @ self.coefs[:, :word_count].T
+                char_scores = character_matrix(char, documents) @ self.coefs[:, word_count:].T
+                score = np.asarray(word_scores + char_scores + self.intercepts)
+            else:
+                score = np.asarray(
+                    self.transform.transform(documents) @ self.coefs.T + self.intercepts
+                )
         logits = np.clip(score * self.calibration[:, 0] + self.calibration[:, 1], -60, 60)
         prob = 1 / (1 + np.exp(-logits))
         return [
@@ -264,6 +329,7 @@ class Model:
             3,
             4,
             5,
+            6,
         ):
             raise ValueError("model checksum or format mismatch")
         return cls(artifact)
@@ -296,13 +362,54 @@ def metrics(target: list[bool], prob: list[float], threshold: float) -> dict[str
     }
 
 
-def make_matrix(transform: Any, rows: list[Example], revision: int) -> Any:
+def make_matrix(
+    transform: Any, rows: list[Example], revision: int, *, prior_weight: float = PRIOR_WEIGHT
+) -> Any:
+    if revision >= 6:
+        word, char, prior = (entry[1] for entry in transform.transformer_list)
+        parts = [
+            separated_features(row.role, normalize(row.previous).text, normalize(row.text).text)
+            for row in rows
+        ]
+        return hstack(
+            [
+                word.transform([item[0] for item in parts]),
+                char.transform([item[1] for item in parts]),
+                prior_weight * prior.transform([item[2] for item in parts]),
+            ],
+            format="csr",
+        )
     return transform.transform([training_features(row, revision) for row in rows])
 
 
 def family_weights(rows: list[Example]) -> list[float]:
     counts = Counter(row.family for row in rows)
     return [len(rows) / (len(counts) * counts[row.family]) for row in rows]
+
+
+def _balanced_family_weights(rows: list[Example], category: str) -> list[float]:
+    weights = family_weights(rows)
+    pos_weight = sum(w for row, w in zip(rows, weights, strict=True) if row.label == category)
+    neg_weight = sum(w for row, w in zip(rows, weights, strict=True) if row.label != category)
+    scale = neg_weight / max(pos_weight, 1e-9)
+    return [w * scale if row.label == category else w for row, w in zip(rows, weights, strict=True)]
+
+
+def _weighted_metrics(
+    target: list[bool], prob: list[float], weights: list[float], threshold: float
+) -> dict[str, float]:
+    tp = fp = fn = 0.0
+    for truth, score, weight in zip(target, prob, weights, strict=True):
+        yes = score >= threshold
+        if truth and yes:
+            tp += weight
+        elif not truth and yes:
+            fp += weight
+        elif truth and not yes:
+            fn += weight
+    precision = tp / max(1e-9, tp + fp)
+    f1 = 2 * tp / max(1e-9, 2 * tp + fp + fn)
+    return {"tp": tp, "fp": fp, "fn": fn, "precision": precision, "f1": f1}
 
 
 def fit_classifier(
@@ -312,8 +419,15 @@ def fit_classifier(
     matrix: Any,
     c_matrix: Any,
     group_weighted: bool,
+    *,
+    revision: int = 2,
 ) -> dict[str, Any]:
-    base = LogisticRegression(C=CONFIG["C"], max_iter=250, random_state=19, class_weight="balanced")
+    if revision >= 6:
+        base = LogisticRegression(C=1.5, max_iter=350, random_state=19, class_weight="balanced")
+    else:
+        base = LogisticRegression(
+            C=CONFIG["C"], max_iter=250, random_state=19, class_weight="balanced"
+        )
     if group_weighted:
         t_indices = [i for i, row in enumerate(training) if row.role == CATEGORIES[category][0]]
         tuned_train = [training[i] for i in t_indices]
@@ -325,23 +439,54 @@ def fit_classifier(
     else:
         base.fit(matrix, [row.label == category for row in training])
     c_indices = [i for i, row in enumerate(calib) if row.role == CATEGORIES[category][0]]
-    truth = [calib[i].label == category for i in c_indices]
+    calib_rows = [calib[i] for i in c_indices]
+    truth = [row.label == category for row in calib_rows]
     scores = base.decision_function(c_matrix[c_indices, :]).reshape(-1, 1)
-    # Small, family-disjoint calibration samples favor a two-parameter sigmoid.
-    sigmoid = LogisticRegression(C=1.0, random_state=19).fit(
-        scores,
-        truth,
-        sample_weight=family_weights([calib[i] for i in c_indices]) if group_weighted else None,
-    )
-    prob = sigmoid.predict_proba(scores)[:, 1].tolist()
-    scores_grid = sorted({round(float(value), 4) for value in prob if 0.01 < value < 0.995})
-    scored = [(value, metrics(truth, prob, value)) for value in scores_grid]
-    adequate = [pair for pair in scored if pair[1]["precision"] >= 0.65 and pair[1]["tp"]]
-    high = max(adequate, key=lambda pair: (pair[1]["f1"], pair[0]))[0] if adequate else 0.995
-    quantile = float(np.quantile(prob, 0.8))
-    low = round(max(0.01, min(high - 0.005, max(high - 0.12, quantile))), 4)
-    if not adequate:
-        low = round(max(0.01, min(0.99, quantile)), 4)
+    if revision >= 6:
+        sigmoid = LogisticRegression(
+            C=1.0, random_state=19, class_weight={False: 1.0, True: 4.0}
+        ).fit(
+            scores,
+            truth,
+            sample_weight=family_weights(calib_rows) if group_weighted else None,
+        )
+        prob = sigmoid.predict_proba(scores)[:, 1].tolist()
+        uniq = sorted(set(prob))
+        midpoints = [(a + b) / 2 for a, b in zip(uniq, uniq[1:], strict=False)]
+        candidates = sorted({round(v, 4) for v in (*midpoints, 0.45) if 0.45 <= v < 0.995})
+        eval_weights = _balanced_family_weights(calib_rows, category)
+        scored = [(v, _weighted_metrics(truth, prob, eval_weights, v)) for v in candidates]
+        adequate = [pair for pair in scored if pair[1]["precision"] >= 0.85 and pair[1]["tp"] > 0]
+        if not adequate:
+            adequate = [
+                pair for pair in scored if pair[1]["precision"] >= 0.70 and pair[1]["tp"] > 0
+            ]
+        high = max(adequate, key=lambda pair: (pair[1]["f1"], pair[0]))[0] if adequate else 0.995
+        neg_probs = [p for p, y in zip(prob, truth, strict=True) if not y]
+        neg_q = float(np.quantile(neg_probs, 0.97)) if neg_probs else 0.33
+        low = max(0.01, round(min(high - 0.005, max(0.33, high - 0.15, neg_q)), 4))
+    else:
+        # Small, family-disjoint calibration samples favor a two-parameter sigmoid.
+        sigmoid = LogisticRegression(C=1.0, random_state=19).fit(
+            scores,
+            truth,
+            sample_weight=family_weights(calib_rows) if group_weighted else None,
+        )
+        prob = sigmoid.predict_proba(scores)[:, 1].tolist()
+        scores_grid = sorted({round(float(value), 4) for value in prob if 0.01 < value < 0.995})
+        scored_raw = [(value, metrics(truth, prob, value)) for value in scores_grid]
+        adequate_raw = [
+            pair for pair in scored_raw if pair[1]["precision"] >= 0.65 and pair[1]["tp"]
+        ]
+        high = (
+            max(adequate_raw, key=lambda pair: (pair[1]["f1"], pair[0]))[0]
+            if adequate_raw
+            else 0.995
+        )
+        quantile = float(np.quantile(prob, 0.8))
+        low = round(max(0.01, min(high - 0.005, max(high - 0.12, quantile))), 4)
+        if not adequate_raw:
+            low = round(max(0.01, min(0.99, quantile)), 4)
     return {
         "coef": base.coef_[0].tolist(),
         "intercept": float(base.intercept_[0]),
@@ -381,18 +526,46 @@ def train(rows: list[Example], *, revision: int = 2, group_weighted: bool = Fals
     training = [row for row in rows if row.split == "train"]
     calib = [row for row in rows if row.split == "calibration"]
     transform = vectorizers(revision=revision)
-    matrix = transform.fit_transform([training_features(row, revision) for row in training])
+    if revision >= 6:
+        word, char, prior = (entry[1] for entry in transform.transformer_list)
+        parts = [
+            separated_features(row.role, normalize(row.previous).text, normalize(row.text).text)
+            for row in training
+        ]
+        matrix = hstack(
+            [
+                word.fit_transform([item[0] for item in parts]),
+                char.fit_transform([item[1] for item in parts]),
+                PRIOR_WEIGHT * prior.fit_transform([item[2] for item in parts]),
+            ],
+            format="csr",
+        )
+    else:
+        matrix = transform.fit_transform([training_features(row, revision) for row in training])
     c_matrix = make_matrix(transform, calib, revision)
     classifiers = {
-        category: fit_classifier(category, training, calib, matrix, c_matrix, group_weighted)
+        category: fit_classifier(
+            category, training, calib, matrix, c_matrix, group_weighted, revision=revision
+        )
         for category in CATEGORIES
     }
-    configuration = CONFIG | {"format": revision}
+    configuration: dict[str, Any] = CONFIG | {"format": revision}
     if revision >= 4:
         configuration |= {"char": [3, 4], "devanagari_word_tokens": True}
     if revision >= 5:
         configuration["pressure_cues"] = {
-            key: pattern.pattern for key, pattern in PRESSURE_CUES.items()
+            key: pattern.pattern
+            for key, pattern in (PRESSURE_CUES_V6 if revision >= 6 else PRESSURE_CUES).items()
+        }
+    if revision >= 6:
+        configuration |= {
+            "C": 1.5,
+            "max_iter": 350,
+            "prior_weight": PRIOR_WEIGHT,
+            "sig_positive_weight": 4.0,
+            "high_floor": 0.45,
+            "min_action_precision": 0.85,
+            "context_cues": {key: pattern.pattern for key, pattern in CONTEXT_CUES_V6.items()},
         }
     if group_weighted:
         configuration |= {"group_weighted": True, "role_conditioned": True}

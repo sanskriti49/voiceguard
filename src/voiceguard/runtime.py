@@ -3,12 +3,13 @@
 import asyncio
 import json
 import logging
-from collections import Counter, deque
+from collections import Counter, OrderedDict, deque
 from contextlib import AbstractContextManager, AsyncExitStack, nullcontext
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from functools import cached_property
 from pathlib import Path
-from time import monotonic, perf_counter
+from threading import Lock
+from time import monotonic, perf_counter, time
 from typing import Any
 
 from prometheus_client import CollectorRegistry, Gauge, Histogram, generate_latest
@@ -16,16 +17,86 @@ from prometheus_client import Counter as PromCounter
 
 from .config import ServiceConfig
 from .hybrid import CpuAudit, with_judge
-from .ingest import load_bytes
+from .ingest import CallInput, load_bytes
 from .judge import Decision, HttpJudge, Judge, Question
 from .learning import Model
-from .operations import drift, review_queue, summary
+from .models import Turn
+from .normalize import Normalized, normalize
+from .operations import detail, drift, review_queue, summary
 from .policy import Policy
+from .privacy import Span, redact_mapped, split_pii
 from .processing import Settings, latency_summary, process
 from .store import Finished, Store, coordinator
 from .streaming import FinishMessage, LiveCall, Message, Start, StreamError
 
 log = logging.getLogger("voiceguard.service")
+TRANSIENT_TTL_SECONDS = 900.0
+TRANSIENT_MAX_CALLS = 128
+
+
+@dataclass(frozen=True, slots=True)
+class RedactedTurn:
+    text: str
+    merged_spans: tuple[tuple[int, int], ...]
+    pii_redacted_count: int
+    fail_closed: bool = False
+
+    def map_span(self, start: int, end: int) -> tuple[int, int] | None:
+        if self.fail_closed:
+            return (0, len(self.text)) if self.text else None
+        mapped_start = _map_redacted_offset(start, self.merged_spans, is_end=False)
+        mapped_end = _map_redacted_offset(end, self.merged_spans, is_end=True)
+        lo = max(0, min(len(self.text), mapped_start))
+        hi = max(0, min(len(self.text), mapped_end))
+        return (lo, hi) if hi > lo else None
+
+
+def _map_redacted_offset(position: int, spans: tuple[tuple[int, int], ...], *, is_end: bool) -> int:
+    shift = 0
+    for start, end in spans:
+        if position <= start:
+            return position + shift
+        if position < end or (is_end and position == end):
+            return (start + shift + 10) if is_end else (start + shift)
+        shift += 10 - (end - start)
+    return position + shift
+
+
+def build_transient_turns(item: CallInput) -> dict[int, RedactedTurn]:
+    """Create a volatile, PII-scrubbed turn map that fails closed per turn on scan errors."""
+    turn_entries: list[tuple[int, str, Turn]] = [
+        (ordinal, event.role, event)
+        for ordinal, event in enumerate(item.call.events, 1)
+        if isinstance(event, Turn)
+    ]
+    if not turn_entries:
+        return {}
+    normalized: dict[int, Normalized] = {}
+    split_input: list[tuple[int, str, Normalized]] = []
+    for ordinal, role, event in turn_entries:
+        norm = normalize(event.text)
+        normalized[ordinal] = norm
+        split_input.append((ordinal, role, norm))
+    cross_pii: dict[int, list[Span]] | None = None
+    try:
+        cross_pii = split_pii(split_input)
+    except (TimeoutError, RuntimeError):
+        cross_pii = None
+    redacted: dict[int, RedactedTurn] = {}
+    for ordinal, _, event in turn_entries:
+        norm = normalized[ordinal]
+        extra = tuple(cross_pii.get(ordinal, ())) if cross_pii is not None else ()
+        try:
+            text, merged = redact_mapped(event.text, norm, extra)
+        except (TimeoutError, RuntimeError):
+            redacted[ordinal] = RedactedTurn("[redacted]", (), 1, True)
+            continue
+        if cross_pii is None and not merged:
+            # Fail closed if cross-turn PII linking did not complete cleanly.
+            redacted[ordinal] = RedactedTurn("[redacted]", (), 1, True)
+        else:
+            redacted[ordinal] = RedactedTurn(text, tuple(merged), len(merged), False)
+    return redacted
 
 
 def emit(code: str, **fields: object) -> None:
@@ -103,6 +174,125 @@ class Runtime:
         self.redis: Any = None
         self.kafka: Any = None
         self.ws = 0
+        self._transient: OrderedDict[str, tuple[float, float, dict[int, RedactedTurn]]] = (
+            OrderedDict()
+        )
+        self._transient_lock = Lock()
+        self._transient_ttl = TRANSIENT_TTL_SECONDS
+        self._transient_max = TRANSIENT_MAX_CALLS
+
+    def _prune_transient_locked(self, now_mono: float) -> None:
+        while self._transient:
+            oldest_key, (deadline, _, _) = next(iter(self._transient.items()))
+            if deadline <= now_mono or len(self._transient) > self._transient_max:
+                self._transient.pop(oldest_key, None)
+            else:
+                break
+        expired = [k for k, (deadline, _, _) in self._transient.items() if deadline <= now_mono]
+        for key in expired:
+            self._transient.pop(key, None)
+
+    def _remember_transient(self, job_id: str, item: CallInput) -> None:
+        turns = build_transient_turns(item)
+        now_mono = monotonic()
+        now_wall = time()
+        with self._transient_lock:
+            self._transient.pop(job_id, None)
+            self._transient[job_id] = (
+                now_mono + self._transient_ttl,
+                now_wall + self._transient_ttl,
+                turns,
+            )
+            self._prune_transient_locked(now_mono)
+
+    def transient_status(self, job_id: str) -> tuple[bool, int | None]:
+        now_mono = monotonic()
+        with self._transient_lock:
+            self._prune_transient_locked(now_mono)
+            entry = self._transient.get(job_id)
+            if entry is None:
+                return False, None
+            return True, max(0, int(entry[0] - now_mono))
+
+    def clear_transient(self, job_id: str) -> bool:
+        with self._transient_lock:
+            return self._transient.pop(job_id, None) is not None
+
+    def transient_evidence(
+        self,
+        job_id: str,
+        *,
+        source_blob: bytes | None = None,
+        source_format: str = "json",
+    ) -> dict[str, Any] | None:
+        call_detail = detail(self.store, job_id)
+        if call_detail is None:
+            return None
+        expires_at: float | None = None
+        ttl_remaining: int | None = None
+        if source_blob is not None:
+            try:
+                batch = load_bytes(source_blob, "." + source_format)
+            except (ValueError, UnicodeDecodeError):
+                raise StreamError("invalid_source_call", 422) from None
+            if batch.dead_letters or len(batch.calls) != 1:
+                raise StreamError("invalid_source_call", 422)
+            item = batch.calls[0]
+            candidate_versions = (
+                self.cpu.version(self.judge, False),
+                self.cpu.version(self.judge, True),
+                self.cpu.version(None, False),
+                self.stream_version,
+            )
+            if not any(self.store.job(item, ver).id == job_id for ver in candidate_versions):
+                raise StreamError("source_call_mismatch", 409)
+            turns = build_transient_turns(item)
+            source_kind = "verified_source"
+        else:
+            now_mono = monotonic()
+            with self._transient_lock:
+                self._prune_transient_locked(now_mono)
+                entry = self._transient.get(job_id)
+                if entry is None:
+                    raise StreamError("transient_evidence_unavailable", 404)
+                deadline, expires_at, turns = entry
+                ttl_remaining = max(0, int(deadline - now_mono))
+                source_kind = "transient_cache"
+        offsets: dict[str, list[tuple[str, int, int]]] = {}
+        for finding in call_detail["findings"]:
+            ev = finding["evidence"]
+            ref = ev.get("event_ref")
+            if ref and ev.get("start") is not None and ev.get("end") is not None:
+                offsets.setdefault(ref, []).append((finding["id"], ev["start"], ev["end"]))
+        events = []
+        for event in call_detail["events"]:
+            row = dict(event)
+            if row.get("kind") == "turn":
+                redacted = turns.get(int(row["ordinal"]))
+                if redacted is None:
+                    row["pii_redacted"] = True
+                    row["fail_closed"] = True
+                else:
+                    row["text"] = redacted.text
+                    row["pii_redacted"] = True
+                    row["redacted_spans"] = redacted.pii_redacted_count
+                    row["fail_closed"] = redacted.fail_closed
+                    highlights = []
+                    for fid, start, end in offsets.get(f"event-{row['ordinal']}", ()):
+                        span = redacted.map_span(start, end)
+                        if span is not None:
+                            highlights.append({"finding": fid, "start": span[0], "end": span[1]})
+                    row["highlights"] = highlights
+            events.append(row)
+        return {
+            "call_id": job_id,
+            "source": source_kind,
+            "persistent_storage": False,
+            "pii_redacted": True,
+            "expires_at": expires_at,
+            "ttl_remaining": ttl_remaining,
+            "events": events,
+        }
 
     async def open(self, stack: AsyncExitStack) -> None:
         lock: AbstractContextManager[None] = nullcontext()
@@ -187,9 +377,11 @@ class Runtime:
             version = self.cpu.version(self.judge, False)
             entries = []
             for item, result in zip(batch.calls, actual.results, strict=True):
+                job_id = self.store.job(item, version).id
+                self._remember_transient(job_id, item)
                 entries.append(
                     {
-                        "id": self.store.job(item, version).id,
+                        "id": job_id,
                         "status": result.status.value,
                         "complete": result.complete,
                         "findings": len(result.findings),
@@ -350,6 +542,7 @@ class Runtime:
                 "INSERT INTO stream_receipts VALUES(?,?,?)", (key, job.id, live.watermark)
             )
         self.streams.pop(key, None)
+        self._remember_transient(job.id, item)
         if waiting:
             self.metrics.events.inc(len(item.call.events))
             self.metrics.calls.labels(result.status.value).inc()

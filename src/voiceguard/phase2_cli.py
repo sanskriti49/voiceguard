@@ -35,8 +35,8 @@ def add_options(parser: argparse.ArgumentParser) -> None:
 
 
 def training(path: Path | None, *, recipe: str) -> int:
-    if recipe == "phase2":
-        card = prepare(path or Path("reports/phase2"))
+    if recipe in ("baseline", "phase2"):
+        card = prepare(path or Path("reports/baseline"))
         print(
             json.dumps({"model_sha256": card["model_sha256"], "split_counts": card["split_counts"]})
         )

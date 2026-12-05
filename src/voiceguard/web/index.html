@@ -5,6 +5,7 @@
 		<meta name="viewport" content="width=device-width,initial-scale=1" />
 		<meta name="color-scheme" content="light dark" />
 		<title>VoiceGuard — AI call compliance</title>
+		<link rel="icon" type="image/png" href="/assets/favicon.png" />
 		<link
 			rel="preload"
 			as="font"
@@ -30,8 +31,8 @@
 		<div class="shell">
 			<aside class="rail">
 				<div class="brand">
-					<strong class="brand-name">VoiceGuard</strong>
-					<span class="brand-sub">Call compliance</span>
+					<strong class="brand-name">VoiceGuard<span aria-hidden="true">.</span></strong>
+					<span class="brand-sub">Audit workspace</span>
 				</div>
 				<nav aria-label="Workspace">
 					<button
@@ -49,7 +50,7 @@
 						Run an audit
 					</button>
 					<button type="button" data-view="violations" class="nav-locked">
-						Violations
+						Findings
 					</button>
 					<button type="button" data-view="reviews" class="nav-locked">
 						Review queue
@@ -116,8 +117,7 @@
 							<div class="login-main">
 								<h1>Sign in to VoiceGuard</h1>
 								<p class="muted">
-									VoiceGuard checks your AI agent's calls for broken rules. Sign
-									in to get started, or use the demo key to look around.
+									Audit transcripts, trace policy evidence and review uncertain findings.
 								</p>
 								<form id="login-form">
 									<label for="key">API key</label>
@@ -136,29 +136,10 @@
 									</div>
 								</form>
 							</div>
-							<aside class="login-aside" aria-label="Ledger posture">
-								<h2 class="login-aside-title">What you'll get</h2>
-								<div class="compact">
-									<div class="compact-row">
-										<span>Checks</span><strong>Every line of every call</strong>
-									</div>
-									<div class="compact-row">
-										<span>Privacy</span
-										><strong>Card numbers and OTPs are masked</strong>
-									</div>
-									<div class="compact-row">
-										<span>If unsure</span
-										><strong>Flags the call, never passes it</strong>
-									</div>
-									<div class="compact-row">
-										<span>Demo key</span><strong>voiceguard-local-demo</strong>
-									</div>
-								</div>
-							</aside>
 						</div>
 					</section>
 					<p id="feedback" class="feedback" role="status" hidden></p>
-					<section id="view" aria-live="polite"></section>
+					<section id="view"></section>
 				</main>
 			</div>
 		</div>

@@ -212,7 +212,10 @@ def split_pii(turns: list[tuple[int, str, Normalized]]) -> dict[int, list[Span]]
     return found
 
 
-def redact(original: str, norm: Normalized | None = None, extra: tuple[Span, ...] = ()) -> str:
+def redact_mapped(
+    original: str, norm: Normalized | None = None, extra: tuple[Span, ...] = ()
+) -> tuple[str, list[tuple[int, int]]]:
+    """Scrub sensitive spans from original text and return sorted merged source intervals."""
     norm = norm if norm is not None else normalize(original)
     spans = sorted(norm.original_span(span.start, span.end) for span in (*find_pii(norm), *extra))
     merged: list[tuple[int, int]] = []
@@ -223,4 +226,9 @@ def redact(original: str, norm: Normalized | None = None, extra: tuple[Span, ...
             merged.append((start, end))
     for start, end in reversed(merged):
         original = original[:start] + "[REDACTED]" + original[end:]
-    return original
+    return original, merged
+
+
+def redact(original: str, norm: Normalized | None = None, extra: tuple[Span, ...] = ()) -> str:
+    redacted, _ = redact_mapped(original, norm, extra)
+    return redacted

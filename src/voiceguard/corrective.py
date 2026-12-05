@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from .cli import select_policy
+from .conversational_data import conversational_examples
 from .corpus import Example, dataset_version
 from .hybrid import CpuAudit
 from .ingest import canonical, digest, load_bytes
@@ -32,6 +33,7 @@ def inputs() -> tuple[list[Example], list[Example], list[Case]]:
         *prior,
         *(row.example(calibration=False) for row in read_panel("corrective-train")),
         *(row.example(calibration=True) for row in read_panel("corrective-calibration")),
+        *conversational_examples(),
     ]
     dev = [*read_panel("development"), *read_panel("corrective-development")]
     leakage([(e.previous, e.text) for e in augmented], dev)
@@ -46,6 +48,7 @@ def select() -> dict[str, Any]:
         "diverse": train(augmented, revision=4, group_weighted=True),
         "diverse_cues": train(augmented, revision=5, group_weighted=True),
         "coercion_head": retune_coercion(baseline, augmented),
+        "separated_calibrated": train(augmented, revision=6, group_weighted=True),
     }
     cards = {key: ml_quality(model, dev, bootstrap=False) for key, model in alternatives.items()}
     counts = {key: value["by_category"] for key, value in cards.items()}
@@ -57,7 +60,7 @@ def select() -> dict[str, Any]:
     chosen = min(
         eligible,
         key=lambda key: (
-            2 * counts[key]["coercion"]["fn"] + counts[key]["coercion"]["fp"],
+            sum(2 * row["fn"] + row["fp"] for row in counts[key].values()),
             -cards[key]["macro_f1"],
         ),
     )
@@ -68,7 +71,10 @@ def select() -> dict[str, Any]:
             key: {"macro_f1": card["macro_f1"], "by_category": counts[key]}
             for key, card in cards.items()
         },
-        "criterion": "At most one added non-coercion miss. Minimize twice coercion misses plus false alerts.",
+        "criterion": (
+            "At most one added non-coercion miss; minimize twice total misses plus false "
+            "alerts across all categories, then maximize macro_f1."
+        ),
         "training_sha256": dataset_version(prior if chosen == "phase4" else augmented),
     }
 
@@ -158,12 +164,14 @@ def frozen_models() -> tuple[Model, Model, dict[str, Any]]:
         files("voiceguard").joinpath("evaluation_data/corrective-selection.json").read_text("utf-8")
     )
     prior, augmented, _ = inputs()
-    if selection["selected"] != "coercion_head" or selection["training_sha256"] != dataset_version(
-        augmented
-    ):
+    if selection["selected"] not in ("coercion_head", "separated_calibrated") or selection[
+        "training_sha256"
+    ] != dataset_version(augmented):
         raise ValueError("invalid frozen corrective selection")
     baseline = train(prior, revision=4, group_weighted=True)
-    return retune_coercion(baseline, augmented), baseline, selection
+    if selection["selected"] == "coercion_head":
+        return retune_coercion(baseline, augmented), baseline, selection
+    return train(augmented, revision=6, group_weighted=True), baseline, selection
 
 
 def fit() -> tuple[Model, Model, dict[str, Any]]:

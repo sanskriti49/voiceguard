@@ -190,8 +190,11 @@ def review_queue(
       FROM jobs j LEFT JOIN audit_meta m ON m.job_id=j.id
       WHERE json_extract(j.result,'$.complete') IN (0,'false')
     ), filtered AS (
-      SELECT *, CASE WHEN severity='critical' THEN 4 WHEN rule_id='AUDIT_INCOMPLETE' THEN 3
-                     WHEN severity='high' THEN 2 ELSE 1 END AS priority
+      SELECT *, CASE
+        WHEN severity='critical' AND CAST(json_extract(payload,'$.confirmed') AS TEXT)
+          IN ('1','true') THEN 4
+        WHEN decision='escalate' OR rule_id='AUDIT_INCOMPLETE' THEN 3
+        WHEN severity IN ('critical','high') THEN 2 ELSE 1 END AS priority
       FROM candidates WHERE """
     if status is None:
         source += "decision IN ('open','escalate')"
@@ -241,6 +244,7 @@ def review_queue(
                 "call_id": job_id,
                 "rule_id": rid,
                 "severity": level,
+                "confirmed": bool(json.loads(raw)["confirmed"]) if raw is not None else False,
                 "evidence": {"reason": "audit_incomplete"}
                 if raw is None
                 else json.loads(raw)["evidence"],

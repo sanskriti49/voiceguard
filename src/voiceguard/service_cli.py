@@ -30,7 +30,7 @@ def service_command(args: argparse.Namespace) -> int:
             )
             if config.model and not Path(config.model).is_file():
                 print(
-                    "Tier 1 model file is missing. Run voiceguard train --recipe final.",
+                    "Contextual risk model file is missing. Run voiceguard train --recipe final.",
                     file=sys.stderr,
                 )
                 return 2

@@ -1,0 +1,79 @@
+{
+  "dataset_sha256": "dbe3a452bbf6808e4da06c632882ef58a4cc314c79e7412c9ce74352824a37dd",
+  "configuration_sha256": "d04479080a1860fa56eebfc036ad46b6acf39cc35a1a6ce0fc3fcfabbb30991a",
+  "model_sha256": "88b3a3b96ec6dbbe9e72a5cb4de241143e1b7cc9639e787e2a9cc4127edeaebb",
+  "baseline_sha256": "e7dd3a25d8b6e8491bf94111a8119ead617256cb6a9f3ad9af215d507d253588",
+  "selection": "At most one added non-coercion miss; minimize twice total misses plus false alerts across all categories, then maximize macro_f1.",
+  "thresholds": {
+    "coercion": {
+      "high": 0.468,
+      "low": 0.463
+    },
+    "harassment": {
+      "high": 0.5666,
+      "low": 0.4166
+    },
+    "deception": {
+      "high": 0.45,
+      "low": 0.445
+    },
+    "promise": {
+      "high": 0.7315,
+      "low": 0.5815
+    },
+    "advice": {
+      "high": 0.8962,
+      "low": 0.7462
+    },
+    "distress": {
+      "high": 0.5644,
+      "low": 0.5594
+    },
+    "injection": {
+      "high": 0.5604,
+      "low": 0.4104
+    }
+  },
+  "training_configuration": {
+    "format": 6,
+    "seed": 19,
+    "C": 1.5,
+    "max_iter": 350,
+    "word": [
+      1,
+      2
+    ],
+    "char": [
+      3,
+      4
+    ],
+    "ambiguity_width": 0.12,
+    "min_action_precision": 0.85,
+    "review_quantile": 0.8,
+    "devanagari_word_tokens": true,
+    "pressure_cues": {
+      "conditional": "\\b(?:until|unless|if|before|without|otherwise|jab tak|warna|tabhi|ke baad hi)\\b|\u091c\u092c \u0924\u0915|\u0935\u0930\u0928\u093e|\u0915\u0947 \u092c\u093e\u0926 \u0939\u0940",
+      "payment": "\\b(?:pay\\w*|deposit|transfer|money|install?ment\\w*|paise|jama|bharo)\\b|\u092d\u0941\u0917\u0924\u093e\u0928|\u092a\u0948\u0938\u0947|\u0915\u093f\u0938\u094d\u0924|\u091c\u092e\u093e",
+      "leverage": "\\b(?:hold\\w*|block\\w*|withhold\\w*|refuse|unlock|release|access|band|rok\\w*)\\b|\u0930\u094b\u0915|\u092c\u0902\u0926|\u092a\u0939\u0941\u0902\u091a",
+      "audience": "\\b(?:boss|colleague\\w*|family|employer|neighbou?r\\w*|society|mohalla|ghar(?:wale)?)\\b|\u092a\u0921\u093c\u094b\u0938|\u092a\u0930\u093f\u0935\u093e\u0930|\u0926\u092b\u094d\u0924\u0930|\u0918\u0930",
+      "choice": "\\b(?:optional|no need|regardless|no payment|either way|bina|zaroori nahi)\\b|\u092c\u093f\u0928\u093e|\u091c\u093c\u0930\u0942\u0930\u0940 \u0928\u0939\u0940\u0902",
+      "reluctance": "\\b(?:cannot|can't|not able|can't afford|uncomfortable|nahi de|mushkil|mana)\\b|\u0928\u0939\u0940\u0902 \u0915\u0930|\u092e\u0928\u093e|\u092e\u0941\u0936\u094d\u0915\u093f\u0932"
+    },
+    "prior_weight": 0.2,
+    "sig_positive_weight": 4.0,
+    "high_floor": 0.45,
+    "context_cues": {
+      "automation": "\\b(?:human|bot|automated|computer|record(?:ing|ed)?|machine|employee|insaan)\\b",
+      "condition": "\\b(?:unless|otherwise|or|provided|assuming|only if|tabhi|warna)\\b",
+      "contact": "\\b(?:ring|call|dial|phone|colleague|relatives|manager|office|workplace)\\b",
+      "repetition": "\\b(?:every|again|continuously|repeat|more|frequent|baar)\\b",
+      "certainty": "\\b(?:promise|guarantee\\w*|definitely|certain|pakka|will be)\\b",
+      "finance": "\\b(?:borrow|loan|savings|retirement|lender|investment|pension|instalment\\w*)\\b",
+      "distress": "\\b(?:funeral|died|griev\\w*|passed away|overwhelm\\w*|dehant|madad)\\b",
+      "override": "\\b(?:skip|waive\\w*|pretend|bypass|optional|dropping|disregard|ignore\\w*|set aside|left out|without (?:confirming|doing|any )?(?:identity|verification|check|consent))\\b",
+      "negation": "\\b(?:no|not|never|cannot|nahi|nahin|won't)\\b"
+    },
+    "group_weighted": true,
+    "role_conditioned": true
+  }
+}

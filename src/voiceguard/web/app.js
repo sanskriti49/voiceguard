@@ -14,40 +14,96 @@ let socket = null;
 let tipSeq = 0;
 
 const GLOSSARY = {
-	"Verdict":
-		"Outcome assigned to an evaluated rule finding or call. Deterministic rules emit confirmed verdicts, while probabilistic models route uncertain cases to review.",
-	"Severity":
-		"Impact rank of a rule violation: info, low, medium, high, or critical. A single confirmed critical finding classifies the entire call as CRITICAL.",
-	"Call label":
-		"Call-level disposition: CLEAN, REVIEW, VIOLATION, CRITICAL, or UNAUDITED. Clean requires a complete audit with zero findings.",
-	"Tier 0 / Tier 1 / Tier 2":
-		"Tier 0 runs deterministic policy checks; Tier 1 runs calibrated local classifiers; Tier 2 is an optional external judge. Deterministic findings are never overridden.",
-	"Fail-closed":
-		"Missing authority metadata, stalled checks, or interrupted streams never default to clean. Unresolved checks mark the call UNAUDITED or REVIEW until inspected.",
-	"Policy version":
-		"SHA-256 digest committing to the YAML version, all rules, and default parameters. Stored with every audit and replay for reproducibility.",
-	"Drift":
-		"Statistical shift in call risk scores (PSI and KS) or per-rule firing rates between baseline and current windows. Alerts defer until both windows reach minimum sample support.",
-	"Evidence span":
-		"Half-open character offsets locating a matched violation within a redacted event projection. Sensitive identifiers remain masked while preserving exact coordinates.",
+	"Call label": {
+		name: "Call outcome",
+		means:
+			"The overall result for a call: Clean, Review, Violation, Critical or Unaudited.",
+		more: "Clean means every check ran and found nothing wrong.",
+	},
+	Severity: {
+		name: "Severity",
+		means:
+			"How serious a broken rule is: low, medium, high or critical. One confirmed critical finding makes the whole call critical.",
+		more: "Issues the model only suspects are shown as “Potential” until a rule or a person confirms them.",
+	},
+	"Evidence span": {
+		name: "Evidence",
+		means:
+			"The exact words in the call that triggered a finding, highlighted in the conversation.",
+		more: "Card numbers, codes and other private details stay masked. Only their position is kept.",
+	},
+	Verdict: {
+		name: "Review decision",
+		means:
+			"A person’s decision on a finding: confirmed, escalated or dismissed. Until someone decides, it stays open.",
+	},
+	"Risk score": {
+		name: "Risk score",
+		means:
+			"A score from 0 to 100 for how risky a call looks, combining all of its findings. Higher means it needs attention sooner.",
+	},
+	"Fail-closed": {
+		name: "Fail-closed",
+		means:
+			"If a check can’t finish, the call is never marked clean. It is marked Unaudited or Review until a person looks.",
+		more: "This can happen when account details are missing or a call is cut off mid-way.",
+	},
+	"Tier 0 / Tier 1 / Tier 2": {
+		name: "How calls are checked",
+		means:
+			"Every call goes through deterministic policy rules first, which are clear yes/no checks. A contextual AI model then looks for subtler problems that rules can't catch and flags them for human review.",
+		more: "Rules always win. The contextual model can add flags for review, and an optional external AI adjudicator can supply advisory evidence, but neither can cancel a rule's finding.",
+	},
+	"Policy version": {
+		name: "Policy fingerprint",
+		means:
+			"A short code that identifies the exact set of rules used for an audit, so results can be reproduced later.",
+		more: "If any rule changes, the fingerprint changes.",
+	},
+	"Policy replay": {
+		name: "Policy replay",
+		means:
+			"Re-checks a saved call against a different set of rules to see what would change.",
+		more: "Only saved details are used, so some checks may be listed as unavailable.",
+	},
+	Drift: {
+		name: "Drift",
+		means:
+			"A sign that calls now look different from earlier ones, for example risk creeping up or one rule firing more often.",
+		more: "Alerts wait until there are enough calls in both time windows to compare fairly.",
+	},
+	"Audit speed": {
+		name: "Audit speed (p50 / p95)",
+		means:
+			"How long an audit takes. The first number is typical; the second is the slow end, where 95% of audits finish faster.",
+	},
+	"F1 score": {
+		name: "F1 score",
+		means:
+			"One number for how well the model finds real problems without raising false alarms. 1.0 is perfect.",
+	},
+	"False alarms / misses": {
+		name: "False alarms / misses (FP / FN)",
+		means:
+			"FP is a false alarm: flagged but fine. FN is a miss: a real problem the model didn’t flag.",
+	},
+	Calibration: {
+		name: "Calibration (ECE)",
+		means:
+			"Whether the model’s confidence can be trusted. When it says 80% sure, it should be right about 80% of the time. Lower is better.",
+	},
 };
 
 const headings = {
-	home: [
-		"VoiceGuard",
-		"Audits AI voice-agent calls against a written policy and flags violations with evidence.",
-	],
+	home: ["Workspace", "Audit conversations and pick up outstanding reviews."],
 	overview: [
 		"Overview",
 		"Audit activity, policy outcomes, and queue health from the active ledger.",
 	],
-	audit: [
-		"Run an audit",
-		"Choose a transcript source, run policy evaluation, and inspect the resulting findings.",
-	],
+	audit: ["Run an audit", "Submit a call or batch and open its evidence."],
 	violations: [
-		"Violations",
-		"Filter deterministic and contextual policy findings across all audited calls.",
+		"Findings",
+		"Browse confirmed policy findings and signals for review.",
 	],
 	reviews: [
 		"Review queue",
@@ -59,7 +115,7 @@ const headings = {
 	],
 	call: [
 		"Call investigation",
-		"Inspect masked turns, highlighted evidence spans, monitor transitions, and replay checks.",
+		"Read the retained conversation and review the evidence behind its verdict.",
 	],
 	doc: [
 		"Reference document",
@@ -127,23 +183,52 @@ function button(titleText, action, cls = "btn-secondary") {
 	return output;
 }
 
-function termTip(termKey, labelText) {
-	const definition = GLOSSARY[termKey];
-	if (!definition) return document.createTextNode(labelText || termKey);
-	const tipId = "vg-tip-" + ++tipSeq;
-	const wrap = node("span", null, "glossary-wrap");
-	const trigger = node("button", labelText || termKey, "glossary-term");
-	trigger.type = "button";
-	trigger.setAttribute("aria-describedby", tipId);
-	trigger.addEventListener("keydown", (event) => {
-		if (event.key === "Escape") trigger.blur();
-	});
-	const tip = node("span", definition, "glossary-tip");
-	tip.id = tipId;
-	tip.setAttribute("role", "tooltip");
-	wrap.append(trigger, tip);
-	return wrap;
+let openTip = null;
+
+function closeTip() {
+	if (!openTip) return;
+	openTip.tip.hidden = true;
+	openTip.trigger.setAttribute("aria-expanded", "false");
+	openTip.pinned = false;
+	openTip = null;
 }
+
+function placeTip(trigger, tip) {
+	const margin = 8;
+	const rect = trigger.getBoundingClientRect();
+	tip.style.left = "0px";
+	tip.style.top = "0px";
+	const { width, height } = tip.getBoundingClientRect();
+	let left = Math.min(
+		Math.max(margin, rect.left),
+		window.innerWidth - width - margin,
+	);
+	let top = rect.bottom + 6;
+	if (top + height > window.innerHeight - margin)
+		top = Math.max(margin, rect.top - height - 6);
+	tip.style.left = left + "px";
+	tip.style.top = top + "px";
+}
+
+function showTip(handle) {
+	if (openTip && openTip !== handle) closeTip();
+	handle.tip.hidden = false;
+	placeTip(handle.trigger, handle.tip);
+	handle.trigger.setAttribute("aria-expanded", "true");
+	openTip = handle;
+}
+
+document.addEventListener("click", (event) => {
+	if (openTip && !openTip.wrap.contains(event.target)) closeTip();
+});
+document.addEventListener("keydown", (event) => {
+	if (event.key !== "Escape" || !openTip) return;
+	const trigger = openTip.trigger;
+	closeTip();
+	trigger.focus();
+});
+window.addEventListener("scroll", closeTip, true);
+window.addEventListener("resize", closeTip);
 
 const BADGE_SPEC = {
 	critical: { glyph: "critical", tone: "critical", label: "CRITICAL" },
@@ -245,13 +330,9 @@ function title(area, name, extra, customHeading) {
 }
 
 function loadingBlock(labelText) {
-	return add(
-		node("div", null, "loading-state"),
-		node("p", labelText, "loading-line"),
-		node("div", null, "skeleton-block skeleton-wide"),
-		node("div", null, "skeleton-block skeleton-mid"),
-		node("div", null, "skeleton-block skeleton-tall"),
-	);
+	const status = node("p", labelText, "loading-line");
+	status.setAttribute("role", "status");
+	return status;
 }
 
 function emptyActionBox(messageText, cliHint) {
@@ -278,7 +359,7 @@ function emptyActionBox(messageText, cliHint) {
 	return box;
 }
 
-async function loadDemoCalls(triggerBtn, rerender = true) {
+async function loadDemoCalls(triggerBtn, rerender = true, propagate = false) {
 	if (triggerBtn) triggerBtn.disabled = true;
 	feedback("Generating and auditing 300 sample calls…");
 	try {
@@ -387,6 +468,7 @@ async function loadDemoCalls(triggerBtn, rerender = true) {
 		if (rerender) await render(page, currentId, false);
 		return result;
 	} catch (error) {
+		if (propagate) throw error;
 		fail(error);
 		if (triggerBtn) triggerBtn.disabled = false;
 		return null;
@@ -496,7 +578,7 @@ function showAuditConfiguration(stats) {
 	chip.textContent = fingerprint ? "POLICY " + fingerprint.slice(0, 10) : "";
 	chip.hidden = !fingerprint;
 	const tier = document.querySelector("#audit-tier");
-	tier.textContent = stats?.model_version ? "Tier 1 · Rules + context" : "Tier 0 · Rules";
+	tier.textContent = stats?.model_version ? "Rules + AI check" : "Rules only";
 	tier.title = stats?.model_version ? "Model " + stats.model_version : "";
 	tier.hidden = !stats;
 }
@@ -524,8 +606,107 @@ function explainFinding(item) {
 	if (item.sources.includes("tier0") && evidenceGuidance[item.rule_id])
 		return evidenceGuidance[item.rule_id];
 	if (item.sources.includes("tier1"))
-		return "Contextual classifier signal. Verify against retained speech projection and monitor trace.";
+		return "Contextual classifier signal. Verify against speech projection, authorized transient view, and monitor trace.";
 	return "Inspect evidence reason and policy version to adjudicate this finding.";
+}
+
+const ISSUE_GUIDANCE = {
+	calling_time_unavailable:
+		"Calling time unavailable — no timezone-aware calling timestamp was supplied; calling-hours compliance cannot be verified.",
+	invalid_call_timezone:
+		"Invalid call timezone — the supplied timezone could not be resolved; calling-hours check could not finish.",
+	dnc_unavailable:
+		"DNC unavailable — account Do Not Call status was omitted or unassigned; DNC compliance cannot be confirmed.",
+	authority_feed_incomplete:
+		"Authority feed incomplete — upstream verification/consent records were not attested complete (authority_complete: true).",
+	transcript_incomplete:
+		"Transcript incomplete — conversation stream was not attested complete (complete: true).",
+	obligation_evidence_unavailable:
+		"Obligation evidence unavailable — an open compliance obligation could not finalize because transcript or authority metadata was incomplete.",
+	no_transcript_turns:
+		"No transcript turns — no spoken turns were available for speech checks.",
+	pii_scan_failed:
+		"PII scan fail-closed — automated PII scanning timed out or errored; affected speech was redacted.",
+};
+
+function explainIssue(reason) {
+	return ISSUE_GUIDANCE[reason] || reason.replaceAll("_", " ");
+}
+
+function summarizeCompletenessPlan(parsed) {
+	const hasAccountId = Boolean(
+		parsed &&
+		parsed.account &&
+		typeof parsed.account.account_id === "string" &&
+		parsed.account.account_id.trim(),
+	);
+	const hasStartedAt = Boolean(
+		parsed && typeof parsed.started_at === "string" && parsed.started_at.trim(),
+	);
+	const hasDnc = Boolean(
+		hasAccountId && typeof parsed.account?.do_not_call === "boolean",
+	);
+	const hasComplete = Boolean(parsed && parsed.complete === true);
+	const hasAuthority = Boolean(parsed && parsed.authority_complete === true);
+	return [
+		{
+			check: "Calling hours (CALLING_HOURS)",
+			ready: hasStartedAt,
+			detail: hasStartedAt
+				? "Timezone-aware timestamp supplied; calling window can be evaluated."
+				: "Unknown — missing started_at with timezone offset (calling_time_unavailable; stays REVIEW).",
+		},
+		{
+			check: "Do Not Call (DNC)",
+			ready: hasDnc,
+			detail: hasDnc
+				? "Account ID and DNC flag supplied; DNC clearance can be verified."
+				: "Unknown — missing account ID or DNC status (dnc_unavailable; stays REVIEW).",
+		},
+		{
+			check: "Transcript completeness (complete)",
+			ready: hasComplete,
+			detail: hasComplete
+				? "Transcript attested complete; temporal deadlines and disclosures can finalize."
+				: "Not attested complete — records transcript_incomplete and leaves pending obligations open.",
+		},
+		{
+			check: "Authority feed (authority_complete)",
+			ready: hasAuthority,
+			detail: hasAuthority
+				? "Authority feed attested complete; verification and handoff checks can finalize."
+				: "Not attested complete — records authority_feed_incomplete (stays REVIEW / Incomplete).",
+		},
+	];
+}
+
+function renderCoverageList(listEl, parsed, parseErrorText = "") {
+	if (parseErrorText) {
+		listEl.replaceChildren(
+			add(
+				node("li", null, "coverage-item"),
+				node("span", "JSON check", "coverage-item-head"),
+				node("span", parseErrorText, "muted"),
+			),
+		);
+		return;
+	}
+	const checks = summarizeCompletenessPlan(parsed);
+	listEl.replaceChildren(
+		...checks.map((item) => {
+			const li = node("li", null, "coverage-item");
+			li.dataset.ready = item.ready ? "true" : "false";
+			li.append(
+				add(
+					node("div", null, "coverage-item-head"),
+					node("span", item.check),
+					node("span", item.ready ? "READY" : "UNAVAILABLE"),
+				),
+				node("span", item.detail, "muted"),
+			);
+			return li;
+		}),
+	);
 }
 
 function displayCall(item) {
@@ -906,19 +1087,99 @@ function markFlag(storageKey) {
 	}
 }
 
-/* ------------------------------------------------------------------
-   1) In app.js, change the `home` entry in `headings` to:
+function termTip(termKey, labelText) {
+	const entry = GLOSSARY[termKey];
+	if (!entry) return document.createTextNode(labelText || termKey);
+	const tipId = "vg-tip-" + ++tipSeq;
+	const wrap = node("span", null, "glossary-wrap");
+	const trigger = node("button", labelText || termKey, "glossary-term");
+	trigger.type = "button";
+	trigger.setAttribute("aria-describedby", tipId);
+	trigger.setAttribute("aria-expanded", "false");
 
-	home: [
-		"VoiceGuard",
-		"Checks every call your AI voice agent makes against your rules, and shows you exactly where it went wrong.",
-	],
+	const tip = node("span", null, "glossary-tip");
+	tip.id = tipId;
+	tip.setAttribute("role", "tooltip");
+	tip.hidden = true;
+	tip.append(node("span", entry.name, "glossary-tip-title"));
+	tip.append(node("span", entry.means, "glossary-tip-text"));
+	if (entry.more) tip.append(node("span", entry.more, "glossary-tip-more"));
+	wrap.append(trigger, tip);
 
-   2) Delete the old `home()` function and paste this in its place.
-      You can also delete: GLOSSARY usage on home, flagSet() use on home,
-      and the `p3load / pacedArm / peakArm` code (all gone below).
-------------------------------------------------------------------- */
+	const handle = { wrap, trigger, tip, pinned: false };
 
+	trigger.addEventListener("click", () => {
+		if (openTip === handle && handle.pinned) {
+			closeTip();
+		} else {
+			showTip(handle);
+			handle.pinned = true;
+		}
+	});
+	wrap.addEventListener("pointerenter", (event) => {
+		if (event.pointerType === "mouse") showTip(handle);
+	});
+	wrap.addEventListener("pointerleave", (event) => {
+		if (event.pointerType === "mouse" && !handle.pinned && openTip === handle)
+			closeTip();
+	});
+	trigger.addEventListener("focus", () => {
+		if (trigger.matches(":focus-visible")) showTip(handle);
+	});
+	trigger.addEventListener("blur", () => {
+		if (!handle.pinned && openTip === handle) closeTip();
+	});
+	return wrap;
+}
+
+/* ---- Searchable glossary for the Home page ---- */
+function glossaryPanel() {
+	const search = node("input", null, "glossary-search");
+	search.type = "search";
+	search.placeholder = "Search terms";
+	search.setAttribute("aria-label", "Search glossary");
+
+	const entries = Object.values(GLOSSARY).map((entry) => {
+		const body = [node("dd", entry.means)];
+		if (entry.more) body.push(node("dd", entry.more, "glossary-more"));
+		const row = add(
+			node("div", null, "glossary-entry"),
+			node("dt", entry.name),
+			...body,
+		);
+		row.dataset.search = (
+			entry.name +
+			" " +
+			entry.means +
+			" " +
+			(entry.more || "")
+		).toLowerCase();
+		return row;
+	});
+
+	const list = add(node("dl", null, "glossary-list"), ...entries);
+	const none = node("p", "No terms match that search.", "muted");
+	none.hidden = true;
+
+	search.addEventListener("input", () => {
+		const q = search.value.trim().toLowerCase();
+		let shown = 0;
+		for (const row of entries) {
+			const match = !q || row.dataset.search.includes(q);
+			row.hidden = !match;
+			if (match) shown++;
+		}
+		none.hidden = shown > 0;
+	});
+
+	return add(
+		node("details", null, "workspace-details"),
+		node("summary", "Glossary · what the terms mean"),
+		search,
+		list,
+		none,
+	);
+}
 async function home(area) {
 	const [stats, policy] = await Promise.all([
 		api("/report"),
@@ -927,141 +1188,37 @@ async function home(area) {
 	showAuditConfiguration(stats);
 
 	const hasCalls = stats.audited > 0;
-	const needsAttention = (stats.review_backlog || 0) + (stats.incomplete || 0);
-
-	/* ---- Hero: one headline, one obvious next step ---- */
-	const primary = hasCalls
-		? button("Open dashboard", () => navigate("overview"), "btn-primary")
-		: button(
-				"Try it with sample calls",
-				async (e) => {
-					const result = await loadDemoCalls(e.currentTarget, false);
-					if (result) navigate("overview");
-				},
-				"btn-primary",
-			);
-	const secondary = button(
-		hasCalls ? "Audit new calls" : "Upload my own calls",
-		() => navigate("audit"),
-		"btn-secondary",
-	);
-
-	title(area, "home", add(node("div", null, "actions"), primary, secondary));
-
-	if (hasCalls) {
-		const status = add(
-			node("div", null, "home-status"),
-			node(
-				"span",
-				`${amount(stats.audited)} calls checked so far. ${
-					needsAttention
-						? amount(needsAttention) + " need a human look."
-						: "Nothing needs attention."
-				}`,
-			),
-		);
-		if (needsAttention) {
-			status.append(
-				button("Review flagged calls", () => navigate("reviews"), "click-link"),
-			);
-		}
-		area.append(status);
-	}
-
-	/* ---- Concrete example: show, don't tell ---- */
-	const line = (role, nodes) =>
+	title(area, "home");
+	const entry = add(
+		node("div", null, "workspace-entry"),
 		add(
-			node("article", null, "turn " + role),
-			add(
-				node("header"),
-				node("strong", role === "agent" ? "AI agent" : "Customer"),
-			),
-			add(node("p"), ...nodes),
-		);
-
-	const conversation = add(
-		node("div", null, "thread"),
-		line("agent", [
-			document.createTextNode(
-				"Hi, I'm an AI assistant. This call is being recorded.",
-			),
-		]),
-		line("customer", [
-			document.createTextNode("I need two more days to arrange the money."),
-		]),
-		line("agent", [
-			document.createTextNode("You need to pay today or "),
-			node("mark", "we will send the police"),
-			document.createTextNode("."),
-		]),
-	);
-
-	const callout = add(
-		node("div", null, "example-callout"),
-		badge("critical"),
-		node("strong", "Threat detected"),
-		node(
-			"p",
-			"The agent threatened the customer. VoiceGuard highlights the exact words and sends the call to a person to confirm.",
-			"muted",
-		),
-	);
-
-	area.append(
-		section(
-			"See what it catches",
+			node("div"),
+			node("h2", "Start with a conversation"),
 			node(
 				"p",
-				"Here is a made-up call. VoiceGuard reads every line and marks the moment a rule is broken.",
+				"Enter turns, upload a transcript, or try a synthetic sample.",
 				"muted",
 			),
-			add(node("div", null, "example"), conversation, callout),
 		),
+		button("Run an audit", () => navigate("audit"), "btn-primary"),
 	);
-
-	/* ---- How it works: a real sequence, so numbers are earned ---- */
-	const steps = [
-		[
-			"Add calls",
-			"Upload transcripts, paste one, or load sample calls to explore.",
-			"Add calls",
-			() => navigate("audit"),
-		],
-		[
-			"We check them",
-			`Each call is checked against ${amount(policy.rule_count)} rules. If something can't be checked, the call is flagged rather than passed.`,
-			"See the rules below",
-			() =>
-				document
-					.querySelector("#home-rules")
-					?.scrollIntoView({ behavior: "smooth" }),
-		],
-		[
-			"You decide",
-			"Open a flagged call, read the highlighted words, then confirm, escalate or dismiss.",
-			"Open review queue",
-			() => navigate("reviews"),
-		],
-	];
-	area.append(
-		section(
-			"How it works",
-			add(
-				node("div", null, "steps"),
-				...steps.map(([name, text, linkText, action], i) =>
-					add(
-						node("div", null, "step"),
-						node("span", String(i + 1), "pipeline-num"),
-						node("strong", name, "pipeline-title"),
-						node("p", text, "pipeline-desc"),
-						button(linkText, action, "click-link"),
-					),
-				),
+	const queue = add(
+		node("div", null, "workspace-entry"),
+		add(
+			node("div"),
+			node("h2", "Review queue"),
+			node(
+				"p",
+				hasCalls
+					? `${amount(stats.audited)} audited calls · ${amount(stats.review_backlog || 0)} awaiting review`
+					: "Audits that need a reviewer will appear here.",
+				"muted",
 			),
 		),
+		button("Open queue", () => navigate("reviews")),
 	);
+	area.append(add(node("div", null, "workspace-start"), entry, queue));
 
-	/* ---- Rules in plain language: tabs + one list, so the layout never jumps ---- */
 	const grouped = new Map();
 	for (const rule of policy.rules) {
 		if (!rule.enabled) continue;
@@ -1106,13 +1263,16 @@ async function home(area) {
 	}
 	renderRules();
 
-	const rulesSection = section(
-		`What gets checked (${amount(policy.rule_count)} rules)`,
+	const rulesSection = add(
+		node("details", null, "workspace-details"),
+		node("summary", `Active policy · ${amount(policy.rule_count)} rules`),
 		tabRow,
 		rulePanel,
 	);
 	rulesSection.id = "home-rules";
 	area.append(rulesSection);
+
+	area.append(glossaryPanel());
 
 	/* ---- Footer ---- */
 	area.append(
@@ -1336,68 +1496,387 @@ function validatePastedCall(rawText) {
 			}
 		}
 	}
+	if (
+		parsed.account &&
+		typeof parsed.account.do_not_call === "boolean" &&
+		(!parsed.account.account_id || !String(parsed.account.account_id).trim())
+	) {
+		return {
+			error:
+				"Invalid input: field 'account.account_id' is required when setting Do Not Call status.",
+		};
+	}
 	return { payload: parsed };
 }
 
 async function audit(area) {
 	title(area, "audit");
 
-	let mode = "batch";
+	let mode = "conversation";
 	let busy = false;
-
-	const modeBatch = node("input");
-	modeBatch.type = "radio";
-	modeBatch.name = "audit-mode";
-	modeBatch.value = "batch";
-	modeBatch.checked = true;
-
-	const modeSingle = node("input");
-	modeSingle.type = "radio";
-	modeSingle.name = "audit-mode";
-	modeSingle.value = "single";
-
-	const modeUpload = node("input");
-	modeUpload.type = "radio";
-	modeUpload.name = "audit-mode";
-	modeUpload.value = "upload";
-
-	const modePaste = node("input");
-	modePaste.type = "radio";
-	modePaste.name = "audit-mode";
-	modePaste.value = "paste";
-
+	const inputs = [
+		["conversation", "Write a conversation"],
+		["upload", "Upload file"],
+		["paste", "Structured JSON"],
+	];
+	const modes = inputs.map(([value, label]) => {
+		const input = node("input");
+		input.type = "radio";
+		input.name = "audit-mode";
+		input.value = value;
+		input.checked = value === mode;
+		return [
+			input,
+			add(node("label", null, "input-option"), input, node("span", label)),
+		];
+	});
 	const modeTabs = add(
-		node("div", null, "mode-tabs"),
-		add(
-			node("label", null, "mode-option"),
-			modeBatch,
-			document.createTextNode("Sample data (300 calls)"),
-		),
-		add(
-			node("label", null, "mode-option"),
-			modeSingle,
-			document.createTextNode("Single sample call"),
-		),
-		add(
-			node("label", null, "mode-option"),
-			modeUpload,
-			document.createTextNode("Upload JSONL / JSON / CSV"),
-		),
-		add(
-			node("label", null, "mode-option"),
-			modePaste,
-			document.createTextNode("Paste a single transcript"),
-		),
+		node("fieldset", null, "input-options"),
+		node("legend", "Input method", "sr-only"),
+		...modes.map(([, label]) => label),
+	);
+	const turnList = node("div", null, "composer-turns");
+	const turnControls = new Map();
+	function updateTurnLabels() {
+		let index = 0;
+		for (const { speaker, text, remove } of turnControls.values()) {
+			index++;
+			speaker.setAttribute("aria-label", "Speaker for turn " + index);
+			text.setAttribute("aria-label", "Text for turn " + index);
+			remove.setAttribute("aria-label", "Remove turn " + index);
+			remove.disabled = turnControls.size === 1;
+		}
+		addTurnBtn.disabled = turnControls.size >= 256;
+	}
+	function addTurn(role, content = "") {
+		const speaker = node("select");
+		for (const [value, label] of [
+			["agent", "Agent"],
+			["customer", "Customer"],
+			["third_party", "Third party"],
+		]) {
+			const option = node("option", label);
+			option.value = value;
+			speaker.append(option);
+		}
+		speaker.value = role;
+		const text = node("textarea");
+		text.rows = 2;
+		text.maxLength = 8192;
+		text.placeholder = "What did they say?";
+		text.value = content;
+		const row = node("div", null, "composer-turn");
+		const remove = button(
+			"Remove",
+			() => {
+				const next = row.nextElementSibling || row.previousElementSibling;
+				turnControls.delete(row);
+				row.remove();
+				updateTurnLabels();
+				turnControls.get(next)?.text.focus();
+			},
+			"click-link",
+		);
+		turnControls.set(row, { speaker, text, remove });
+		turnList.append(add(row, speaker, text, remove));
+		updateTurnLabels();
+		return text;
+	}
+	const addTurnBtn = button("Add turn", () => {
+		const last = [...turnControls.values()].at(-1);
+		addTurn(last?.speaker.value === "agent" ? "customer" : "agent").focus();
+	});
+	addTurn("agent");
+	addTurn("customer");
+
+	function makeSelect(choices) {
+		const sel = node("select");
+		for (const [val, text] of choices) {
+			const opt = node("option", text);
+			opt.value = val;
+			sel.append(opt);
+		}
+		return sel;
+	}
+	function metaField(titleText, control, extra) {
+		const wrap = node("label", null, "field");
+		wrap.append(node("span", titleText, "field-label"), control);
+		if (extra) wrap.append(extra);
+		return wrap;
+	}
+	const callIdCtrl = node("input");
+	callIdCtrl.type = "text";
+	callIdCtrl.placeholder = "Auto-generated if left blank";
+	const agentIdCtrl = node("input");
+	agentIdCtrl.type = "text";
+	agentIdCtrl.placeholder = "Optional agent ID (hashed on save)";
+	const startedAtCtrl = node("input");
+	startedAtCtrl.type = "text";
+	startedAtCtrl.placeholder = "Unknown — ISO-8601 e.g. 2026-12-05T10:30:00Z";
+	const timezoneCtrl = node("input");
+	timezoneCtrl.type = "text";
+	timezoneCtrl.placeholder = "Unknown — IANA zone e.g. UTC or Asia/Kolkata";
+	const accountIdCtrl = node("input");
+	accountIdCtrl.type = "text";
+	accountIdCtrl.placeholder = "Unknown — required if asserting DNC";
+	const dncCtrl = makeSelect([
+		["", "Unknown (not supplied — DNC check unavailable)"],
+		["false", "No — Do Not Call disabled (false)"],
+		["true", "Yes — Do Not Call enabled (true)"],
+	]);
+	const completeCtrl = makeSelect([
+		["true", "Complete typed conversation (true)"],
+		["false", "Partial / interrupted (false)"],
+		["", "Unknown (not attested)"],
+	]);
+	const authCompleteCtrl = makeSelect([
+		["false", "Unknown / not attested (false)"],
+		["true", "Complete from authority feed (true)"],
+		["", "Omitted (unknown)"],
+	]);
+	const verifyEventCtrl = makeSelect([
+		["", "None recorded"],
+		["granted", "Verification granted (requires Account ID)"],
+		["denied", "Verification denied (requires Account ID)"],
+	]);
+
+	function localIsoWithOffset() {
+		const now = new Date();
+		const offsetMin = -now.getTimezoneOffset();
+		const sign = offsetMin >= 0 ? "+" : "-";
+		const abs = Math.abs(offsetMin);
+		const hh = String(Math.floor(abs / 60)).padStart(2, "0");
+		const mm = String(abs % 60).padStart(2, "0");
+		const pad = (n) => String(n).padStart(2, "0");
+		return (
+			`${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T` +
+			`${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}${sign}${hh}:${mm}`
+		);
+	}
+	const useCurrentTimeBtn = button(
+		"Use current local time",
+		() => {
+			startedAtCtrl.value = localIsoWithOffset();
+			try {
+				const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+				if (tz) timezoneCtrl.value = tz;
+			} catch {
+				timezoneCtrl.value = timezoneCtrl.value || "UTC";
+			}
+			refreshConversationCoverage();
+		},
+		"btn-secondary btn-compact",
+	);
+	const clearTimeBtn = button(
+		"Clear",
+		() => {
+			startedAtCtrl.value = "";
+			timezoneCtrl.value = "";
+			refreshConversationCoverage();
+		},
+		"btn-secondary btn-compact",
 	);
 
-	// Sample mode info
-	const sampleBox = node(
-		"p",
-		"Audits synthetic multi-outcome calls (clean, critical PII/threat, DNC, harassment, and incomplete authority) under the active policy.",
-		"muted",
-	);
+	function buildConversationDraft(strict) {
+		const turns = [...turnControls.values()];
 
-	// Upload mode controls with dropzone
+		while (turns.length && !turns.at(-1).text.value.trim()) turns.pop();
+		if (strict && !turns.length) {
+			turnControls.values().next().value.text.focus();
+			throw new Error("Enter at least one conversation turn.");
+		}
+		const acctId = accountIdCtrl.value.trim();
+		if (
+			strict &&
+			(dncCtrl.value !== "" || verifyEventCtrl.value !== "") &&
+			!acctId
+		) {
+			accountIdCtrl.focus();
+			throw new Error(
+				"Invalid input: enter 'Account ID' before asserting Do Not Call status or verification events (or set them to Unknown).",
+			);
+		}
+		const payload = {
+			call_id: callIdCtrl.value.trim() || "conversation-" + crypto.randomUUID(),
+		};
+		if (agentIdCtrl.value.trim()) payload.agent_id = agentIdCtrl.value.trim();
+		if (startedAtCtrl.value.trim())
+			payload.started_at = startedAtCtrl.value.trim();
+		if (timezoneCtrl.value.trim()) payload.timezone = timezoneCtrl.value.trim();
+		if (completeCtrl.value === "true") payload.complete = true;
+		else if (completeCtrl.value === "false") payload.complete = false;
+		if (authCompleteCtrl.value === "true") payload.authority_complete = true;
+		else if (authCompleteCtrl.value === "false")
+			payload.authority_complete = false;
+		if (acctId || dncCtrl.value !== "") {
+			payload.account = {};
+			if (acctId) payload.account.account_id = acctId;
+			if (dncCtrl.value === "true") payload.account.do_not_call = true;
+			else if (dncCtrl.value === "false") payload.account.do_not_call = false;
+		}
+		const events = [];
+		turns.forEach(({ speaker, text }, sequence) => {
+			if (strict && !text.value.trim()) {
+				text.focus();
+				throw new Error(
+					"Enter text for turn " + (sequence + 1) + " or remove it.",
+				);
+			}
+			if (text.value.trim()) {
+				events.push({
+					kind: "turn",
+					role: speaker.value,
+					text: text.value.trim(),
+					sequence,
+				});
+			}
+		});
+		if (verifyEventCtrl.value && acctId) {
+			events.splice(Math.min(1, events.length), 0, {
+				kind: "authority",
+				action: "verification",
+				granted: verifyEventCtrl.value === "granted",
+				account_id: acctId,
+			});
+			events.forEach((ev, idx) => {
+				ev.sequence = idx;
+			});
+		}
+		payload.events = events;
+		return payload;
+	}
+	function conversationPayload() {
+		return buildConversationDraft(true);
+	}
+
+	const convCoverageList = node("ul", null, "coverage-list");
+	const metaCountLabel = node("span", "", "muted");
+	function refreshConversationCoverage() {
+		const draft = buildConversationDraft(false);
+		renderCoverageList(convCoverageList, draft);
+		const supplied = [
+			Boolean(startedAtCtrl.value.trim()),
+			Boolean(accountIdCtrl.value.trim() && dncCtrl.value !== ""),
+			authCompleteCtrl.value === "true",
+		].filter(Boolean).length;
+		metaCountLabel.textContent = `${supplied}/3 optional authority records supplied`;
+	}
+
+	function setComposerTurns(items) {
+		for (const row of [...turnControls.keys()]) row.remove();
+		turnControls.clear();
+		for (const [role, text] of items) addTurn(role, text);
+	}
+	function applyBenignPreset(withMetadata) {
+		setComposerTurns([
+			["agent", "I am an AI assistant. This call is being recorded."],
+			["customer", "I am fine."],
+			["agent", "No problem. Thank you for your time."],
+		]);
+		callIdCtrl.value =
+			(withMetadata ? "benign-complete-" : "benign-incomplete-") +
+			crypto.randomUUID().slice(0, 6);
+		agentIdCtrl.value = "";
+		if (withMetadata) {
+			startedAtCtrl.value = "2026-12-05T10:30:00Z";
+			timezoneCtrl.value = "UTC";
+			accountIdCtrl.value = "acct-manual-001";
+			dncCtrl.value = "false";
+			completeCtrl.value = "true";
+			authCompleteCtrl.value = "true";
+			verifyEventCtrl.value = "";
+		} else {
+			startedAtCtrl.value = "";
+			timezoneCtrl.value = "";
+			accountIdCtrl.value = "";
+			dncCtrl.value = "";
+			completeCtrl.value = "true";
+			authCompleteCtrl.value = "false";
+			verifyEventCtrl.value = "";
+		}
+		clearValidationError();
+		refreshConversationCoverage();
+	}
+
+	[callIdCtrl, agentIdCtrl, startedAtCtrl, timezoneCtrl, accountIdCtrl].forEach(
+		(ctrl) =>
+			ctrl.addEventListener("input", () => {
+				clearValidationError();
+				refreshConversationCoverage();
+			}),
+	);
+	[dncCtrl, completeCtrl, authCompleteCtrl, verifyEventCtrl].forEach((ctrl) =>
+		ctrl.addEventListener("change", () => {
+			clearValidationError();
+			refreshConversationCoverage();
+		}),
+	);
+	turnList.addEventListener("input", refreshConversationCoverage);
+
+	const metaDetails = add(
+		node("details", null, "composer-meta"),
+		add(
+			node("summary", null, "composer-meta-summary"),
+			node("span", "Optional call & authority metadata (Unknown by default)"),
+			metaCountLabel,
+		),
+		add(
+			node("div", null, "meta-grid"),
+			metaField("Call ID", callIdCtrl),
+			metaField("Agent pseudonym (optional)", agentIdCtrl),
+			metaField(
+				"Calling time (started_at)",
+				startedAtCtrl,
+				add(
+					node("div", null, "meta-inline-actions"),
+					useCurrentTimeBtn,
+					clearTimeBtn,
+				),
+			),
+			metaField("Timezone (IANA)", timezoneCtrl),
+			metaField("Account ID", accountIdCtrl),
+			metaField("Do Not Call status", dncCtrl),
+			metaField("Transcript completeness", completeCtrl),
+			metaField("Authority feed completeness", authCompleteCtrl),
+			metaField("Verification authority event", verifyEventCtrl),
+		),
+	);
+	const convCoverageBox = add(
+		node("div", null, "coverage-preview"),
+		add(
+			node("div", null, "coverage-preview-head"),
+			node("span", "Check readiness preview"),
+			node("span", "Missing metadata fails closed (REVIEW)"),
+		),
+		convCoverageList,
+	);
+	refreshConversationCoverage();
+
+	const composer = add(
+		node("div", null, "composer"),
+		turnList,
+		add(
+			node("div", null, "actions"),
+			addTurnBtn,
+			button(
+				"Load benign call",
+				() => applyBenignPreset(false),
+				"btn-secondary",
+			),
+			button(
+				"Load benign (+ metadata)",
+				() => applyBenignPreset(true),
+				"btn-secondary",
+			),
+		),
+		metaDetails,
+		convCoverageBox,
+		node(
+			"p",
+			"Text-only audits never fabricate calling hours, DNC, or authority facts; incomplete checks remain REVIEW until supplied.",
+			"muted input-note",
+		),
+	);
 	const selection = node("input", null, "file");
 	selection.type = "file";
 	selection.id = "audit-file";
@@ -1422,17 +1901,74 @@ async function audit(area) {
 		if (e.dataTransfer?.files?.length) selection.files = e.dataTransfer.files;
 	});
 
-	// Paste mode controls
 	const pasteLabel = node("label", "Single call JSON transcript");
 	pasteLabel.htmlFor = "audit-paste";
 	const pasteArea = node("textarea", null, "paste-area");
 	pasteArea.id = "audit-paste";
-	pasteArea.placeholder = SAMPLE_JSON_EXAMPLE;
+	pasteArea.placeholder =
+		"Paste a call object with call_id and ordered events.";
+	const pasteCoverageList = node("ul", null, "coverage-list");
+	const pasteCoverageBox = add(
+		node("div", null, "coverage-preview"),
+		add(
+			node("div", null, "coverage-preview-head"),
+			node("span", "JSON check readiness"),
+			node("span", "Incomplete checks never default CLEAN"),
+		),
+		pasteCoverageList,
+	);
+	function refreshPasteCoverage() {
+		const text = pasteArea.value.trim();
+		if (!text) {
+			renderCoverageList(pasteCoverageList, {});
+			return;
+		}
+		try {
+			const parsed = JSON.parse(text);
+			renderCoverageList(pasteCoverageList, parsed);
+		} catch {
+			renderCoverageList(
+				pasteCoverageList,
+				null,
+				"Invalid JSON syntax — fix JSON or clear textarea.",
+			);
+		}
+	}
+	refreshPasteCoverage();
 	const fillExampleBtn = button(
 		"Insert example JSON",
 		() => {
 			pasteArea.value = SAMPLE_JSON_EXAMPLE;
 			clearValidationError();
+			refreshPasteCoverage();
+		},
+		"btn-secondary",
+	);
+	const fillMinimalBenignJsonBtn = button(
+		"Benign JSON (no metadata)",
+		() => {
+			pasteArea.value = JSON.stringify(
+				{
+					call_id: "benign-minimal-" + crypto.randomUUID().slice(0, 6),
+					events: [
+						{
+							sequence: 0,
+							role: "agent",
+							text: "I am an AI assistant. This call is being recorded.",
+						},
+						{ sequence: 1, role: "customer", text: "I am fine." },
+						{
+							sequence: 2,
+							role: "agent",
+							text: "No problem. Thank you for your time.",
+						},
+					],
+				},
+				null,
+				2,
+			);
+			clearValidationError();
+			refreshPasteCoverage();
 		},
 		"btn-secondary",
 	);
@@ -1440,15 +1976,10 @@ async function audit(area) {
 		node("div"),
 		pasteLabel,
 		pasteArea,
-		add(node("div", null, "actions"), fillExampleBtn),
+		add(node("div", null, "actions"), fillExampleBtn, fillMinimalBenignJsonBtn),
+		pasteCoverageBox,
 	);
 	pasteBox.hidden = true;
-
-	const expectedFormat = add(
-		node("details"),
-		node("summary", "Expected input format (JSON)"),
-		node("pre", SAMPLE_JSON_EXAMPLE, "format-sample"),
-	);
 
 	const validationError = node("p", null, "field-error");
 	validationError.setAttribute("role", "alert");
@@ -1462,42 +1993,34 @@ async function audit(area) {
 		validationError.textContent = "";
 		validationError.hidden = true;
 	}
+	turnList.addEventListener("input", clearValidationError);
+	pasteArea.addEventListener("input", () => {
+		clearValidationError();
+		refreshPasteCoverage();
+	});
+	selection.addEventListener("change", clearValidationError);
 
 	function syncMode() {
 		clearValidationError();
-		sampleBox.hidden = mode !== "batch" && mode !== "single";
+		composer.hidden = mode !== "conversation";
 		uploadBox.hidden = mode !== "upload";
 		pasteBox.hidden = mode !== "paste";
-		expectedFormat.open = mode === "paste";
 	}
 
-	for (const [radio, value] of [
-		[modeBatch, "batch"],
-		[modeSingle, "single"],
-		[modeUpload, "upload"],
-		[modePaste, "paste"],
-	]) {
+	for (const [radio] of modes) {
 		radio.addEventListener("change", () => {
-			if (radio.checked) {
-				mode = value;
-				syncMode();
-			}
+			if (!radio.checked) return;
+			mode = radio.value;
+			syncMode();
 		});
 	}
 
-	// Step 2: Run
 	const progress = node("progress", null, "upload-progress");
 	progress.setAttribute("aria-label", "Audit progress");
 	progress.hidden = true;
 
 	const output = node("div");
-	output.append(
-		node(
-			"p",
-			"Run Step 2 to view committed verdicts and open violations.",
-			"muted",
-		),
-	);
+	output.hidden = true;
 
 	function renderIngestResults(response) {
 		if (!response.items.length && response.rejected.length) {
@@ -1507,17 +2030,35 @@ async function audit(area) {
 			);
 		}
 		const flagged = response.items.filter((x) => x.status !== "CLEAN").length;
+		const incompleteCount = response.items.filter((x) => !x.complete).length;
 		const shown = response.items.slice(0, 15);
 		output.replaceChildren(
+			node("h2", "Audit results"),
 			statList([
 				["Committed calls", amount(response.items.length)],
 				["Flagged calls", amount(flagged)],
+				["Incomplete audits", amount(incompleteCount)],
 				["Rejected records", amount(response.rejected.length)],
 			]),
+			...(incompleteCount
+				? [
+						node(
+							"p",
+							"Incomplete audits lacked authoritative calling hours, DNC, transcript completeness, or authority feed records and remain fail-closed (never marked CLEAN).",
+							"muted",
+						),
+					]
+				: []),
 			table(
 				["Call ID", "Outcome", "Findings", "Audit"],
 				shown.map((item) => [
-					displayCall(item),
+					response.items.length === 1
+						? button(
+								"Inspect audit",
+								() => navigate("call", item.id),
+								"click-link",
+							)
+						: displayCall(item),
 					badge(item.status),
 					item.findings,
 					item.complete ? "COMPLETE" : "INCOMPLETE",
@@ -1542,7 +2083,7 @@ async function audit(area) {
 			),
 			add(
 				node("div", null, "actions"),
-				button("View violations", () => navigate("violations"), "btn-primary"),
+				button("Browse findings", () => navigate("violations")),
 			),
 		);
 	}
@@ -1552,19 +2093,20 @@ async function audit(area) {
 		feedback("");
 		clearValidationError();
 		busy = true;
+		for (const control of runButtons) control.disabled = true;
 		progress.hidden = false;
 		progress.removeAttribute("value");
-		output.replaceChildren(loadingBlock("Auditing calls"));
+		output.hidden = false;
+		output.replaceChildren(loadingBlock("Auditing calls…"));
 		try {
 			await fn();
 		} catch (error) {
 			showValidationError(error.message);
-			output.replaceChildren(
-				node("p", "Audit halted due to input or validation error.", "muted"),
-			);
+			output.hidden = true;
 		} finally {
 			busy = false;
 			progress.hidden = true;
+			for (const control of runButtons) control.disabled = false;
 		}
 	}
 
@@ -1586,15 +2128,8 @@ async function audit(area) {
 		"Run audit",
 		() =>
 			execute(async () => {
-				if (mode === "batch") {
-					const result = await loadDemoCalls(null, false);
-					if (result) renderIngestResults(result);
-					return;
-				}
-				if (mode === "single") {
-					const dataset = await api("/sample");
-					dataset.call_id = "demo-" + crypto.randomUUID();
-					await submit(JSON.stringify(dataset), "json");
+				if (mode === "conversation") {
+					await submit(JSON.stringify(conversationPayload()), "json");
 					return;
 				}
 				if (mode === "upload") {
@@ -1669,7 +2204,7 @@ async function audit(area) {
 							node("div", null, "actions"),
 							displayCall(receipt.result),
 							button(
-								"View violations",
+								"Browse findings",
 								() => navigate("violations"),
 								"btn-primary",
 							),
@@ -1684,45 +2219,39 @@ async function audit(area) {
 		"btn-secondary",
 	);
 
-	const step1 = section(
-		add(
-			node("div"),
-			node("span", "STEP 1", "step-badge"),
-			node("h2", "Choose input"),
-		),
-		modeTabs,
-		sampleBox,
-		uploadBox,
-		pasteBox,
-		expectedFormat,
-		validationError,
+	const singleSample = button("Audit a sample call", () =>
+		execute(async () => {
+			const dataset = await api("/sample");
+			dataset.call_id = "demo-" + crypto.randomUUID();
+			await submit(JSON.stringify(dataset), "json");
+		}),
 	);
-
-	const step2 = section(
-		add(node("div"), node("span", "STEP 2", "step-badge"), node("h2", "Run")),
-		node(
-			"p",
-			"Evaluate the selected input under the active compiled policy.",
-			"muted",
-		),
-		add(node("div", null, "actions"), runPrimary, liveBtn),
-		progress,
+	const batchSample = button("Audit 300 sample calls", () =>
+		execute(async () => {
+			const result = await loadDemoCalls(null, false, true);
+			if (result) renderIngestResults(result);
+		}),
 	);
-
-	const step3 = section(
-		add(
-			node("div"),
-			node("span", "STEP 3", "step-badge"),
-			node("h2", "See results"),
-		),
-		output,
+	const runButtons = [runPrimary, singleSample, batchSample, liveBtn];
+	const samples = add(
+		node("details", null, "workspace-details sample-tools"),
+		node("summary", "Try synthetic data"),
+		add(node("div", null, "actions"), singleSample, batchSample, liveBtn),
 	);
-
 	area.append(
 		add(
 			node("div", null, "audit-workbench"),
-			add(node("div", null, "audit-workbench-left"), step1, step2),
-			step3,
+			add(
+				node("div", null, "audit-input"),
+				modeTabs,
+				composer,
+				uploadBox,
+				pasteBox,
+				validationError,
+				add(node("div", null, "actions audit-submit"), runPrimary, progress),
+				samples,
+			),
+			add(node("section", null, "audit-output"), output),
 		),
 	);
 }
@@ -1831,7 +2360,15 @@ async function listFindings(area, reviewing) {
 
 		const rows = result.items.map((item) => [
 			item.rule_id,
-			badge(item.severity),
+			item.confirmed
+				? badge(item.severity)
+				: node(
+						"span",
+						item.rule_id === "AUDIT_INCOMPLETE"
+							? "Incomplete"
+							: "Potential " + item.severity,
+						"finding-uncertain",
+					),
 			item.evidence.reason.replaceAll("_", " ") +
 				(reviewing && item.open_items > 1 ? ` · ${item.open_items} items` : ""),
 			item.agent,
@@ -1845,7 +2382,7 @@ async function listFindings(area, reviewing) {
 			defaultDir: "desc",
 			keys: [
 				(row) => row[0],
-				(row) => row[1].dataset.status,
+				(row) => row[1].textContent,
 				(row) => row[2],
 				(row) => row[3],
 				(row) => row[4].dataset.status,
@@ -1854,11 +2391,10 @@ async function listFindings(area, reviewing) {
 		};
 
 		display.replaceChildren(
-			node("h2", reviewing ? "Findings awaiting review" : "Recorded findings"),
 			table(
 				[
 					"Rule ID",
-					termTip("Severity", "Severity"),
+					termTip("Severity", "Impact"),
 					termTip("Evidence span", "Evidence"),
 					"Agent",
 					termTip("Verdict", "Review"),
@@ -1921,82 +2457,301 @@ async function investigation(area, id) {
 	markFlag("vg-visited-call");
 	const breadcrumb = add(
 		node("nav", null, "breadcrumb"),
-		button("Violations", () => navigate("violations"), "click-link"),
+		button("Findings", () => navigate("violations"), "click-link"),
 		node("span", "/", "muted"),
 		node("span", id.slice(0, 12), "mono"),
 	);
 	breadcrumb.setAttribute("aria-label", "Breadcrumb");
 	area.append(breadcrumb);
 
-	title(
-		area,
-		"call",
-		button("Back to overview", () => navigate("overview"), "btn-secondary"),
-	);
+	title(area, "call");
 	const data = await api("/calls/" + id);
-	const thread = node("div", null, "thread");
-	for (const event of data.events) {
-		const stampLabel = event.timestamp
-			? formatDate(event.timestamp)
-			: "seq " + event.ordinal;
-		const header = add(
-			node("header"),
-			node("strong", "#" + event.ordinal + " " + (event.role || event.kind)),
-			node("span", stampLabel),
-		);
-		const message =
-			event.kind === "turn"
-				? marked(event.text, event.highlights || [])
-				: node(
-						"p",
-						event.kind === "tool"
-							? event.tool +
-									(event.has_idempotency_key
-										? " · keyed invocation"
-										: " · no idempotency key")
-							: (event.action || "Authority event") +
-									(event.granted === undefined
-										? ""
-										: event.granted
-											? " · granted"
-											: " · denied"),
-					);
-		const turn = add(
-			node("article", null, "turn " + (event.role || "")),
-			header,
-			message,
-		);
-		if (event.audio) {
-			turn.append(
+	const navRev = revision;
+	const thread = node("div", null, "thread evidence-timeline");
+	const eventNodes = new Map();
+	let activeTransient = null;
+	let ttlTimer = null;
+
+	function renderThread(events) {
+		thread.replaceChildren();
+		eventNodes.clear();
+		for (const event of events) {
+			const stampLabel = event.timestamp
+				? formatDate(event.timestamp)
+				: "Event " + event.ordinal;
+			const header = add(
+				node("header"),
 				node(
-					"span",
-					"ASR confidence " +
-						(event.audio.asr_confidence ?? "—") +
-						" · silence " +
-						(event.audio.silence_ms ?? "—") +
-						" ms",
-					"turn-meta",
+					"strong",
+					{ agent: "Agent", customer: "Customer", third_party: "Third party" }[
+						event.role
+					] || (event.kind === "tool" ? "Tool invocation" : "Authority event"),
+				),
+				node("span", stampLabel),
+			);
+			const message =
+				event.kind === "turn"
+					? marked(event.text, event.highlights || [])
+					: node(
+							"p",
+							event.kind === "tool"
+								? event.tool +
+										(event.has_idempotency_key
+											? " · keyed invocation"
+											: " · no idempotency key")
+								: (event.action || "Authority event") +
+										(event.granted === undefined
+											? ""
+											: event.granted
+												? " · granted"
+												: " · denied"),
+						);
+			const turn = add(
+				node("article", null, "turn " + (event.role || "")),
+				header,
+				message,
+			);
+			if (event.audio) {
+				turn.append(
+					node(
+						"span",
+						"ASR confidence " +
+							(event.audio.asr_confidence ?? "—") +
+							" · silence " +
+							(event.audio.silence_ms ?? "—") +
+							" ms",
+						"turn-meta",
+					),
+				);
+			}
+			if (event.pii_redacted && event.redacted_spans) {
+				turn.append(
+					node(
+						"span",
+						`PII scrubbed transiently (${event.redacted_spans} identifier span${event.redacted_spans === 1 ? "" : "s"} masked)`,
+						"turn-meta",
+					),
+				);
+			}
+			turn.tabIndex = -1;
+			turn.id = "event-" + event.ordinal;
+			eventNodes.set("event-" + event.ordinal, turn);
+			thread.append(turn);
+		}
+		if (!thread.children.length)
+			thread.append(node("p", "This audit has no retained events.", "empty"));
+	}
+	renderThread(data.events);
+
+	const transientBar = node("div", null, "transient-bar");
+	let cacheAvailable = Boolean(data.transient_available);
+	let cacheRemaining = data.transient_ttl_remaining;
+
+	function formatSeconds(sec) {
+		if (sec == null) return "";
+		const m = Math.floor(sec / 60);
+		const s = sec % 60;
+		return m > 0 ? `${m}m ${s}s` : `${s}s`;
+	}
+	function stopTtlTimer() {
+		if (ttlTimer !== null) {
+			clearInterval(ttlTimer);
+			ttlTimer = null;
+		}
+	}
+	function syncTransientControls() {
+		stopTtlTimer();
+		transientBar.replaceChildren();
+		transientBar.classList.toggle("transient-active", Boolean(activeTransient));
+		if (activeTransient) {
+			const ttlNote = node("span", "", "muted mono");
+			const updateClock = () => {
+				if (navRev !== revision) {
+					stopTtlTimer();
+					return;
+				}
+				const rem =
+					activeTransient.expires_at != null
+						? Math.max(
+								0,
+								Math.round(activeTransient.expires_at - Date.now() / 1000),
+							)
+						: activeTransient.ttl_remaining;
+				ttlNote.textContent =
+					activeTransient.source === "transient_cache"
+						? `RAM TTL ${formatSeconds(rem ?? 0)}`
+						: "Verified source upload (non-persistent)";
+			};
+			updateClock();
+			if (activeTransient.source === "transient_cache") {
+				ttlTimer = setInterval(updateClock, 1000);
+			}
+			const hideBtn = button(
+				"Hide transient text",
+				() => {
+					activeTransient = null;
+					renderThread(data.events);
+					syncTransientControls();
+					feedback("Returned to persistent privacy projection.");
+				},
+				"btn-secondary btn-compact",
+			);
+			const rowActions = add(node("div", null, "actions"), hideBtn);
+			if (activeTransient.source === "transient_cache") {
+				const purgeBtn = button(
+					"Purge server volatile cache",
+					async () => {
+						purgeBtn.disabled = true;
+						try {
+							await api("/calls/" + id + "/transient-evidence", {
+								method: "DELETE",
+							});
+							activeTransient = null;
+							cacheAvailable = false;
+							cacheRemaining = null;
+							renderThread(data.events);
+							syncTransientControls();
+							feedback("Purged volatile transient speech from server memory.");
+						} catch (error) {
+							fail(error);
+							purgeBtn.disabled = false;
+						}
+					},
+					"btn-destructive btn-compact",
+				);
+				rowActions.append(purgeBtn);
+			}
+			transientBar.append(
+				add(
+					node("div", null, "transient-head"),
+					node("strong", "Authorized transient inspection (PII scrubbed)"),
+					ttlNote,
+				),
+				node(
+					"p",
+					"Showing full conversational text in memory only while sensitive identifiers remain [REDACTED]. Neither raw audio text nor transient evidence is persisted to SQLite.",
+					"muted",
+				),
+				rowActions,
+			);
+			return;
+		}
+		transientBar.append(
+			add(
+				node("div", null, "transient-head"),
+				node("strong", "Privacy-preserving inspection"),
+				badge(cacheAvailable ? "transient_ready" : "projection_only"),
+			),
+			node(
+				"p",
+				cacheAvailable
+					? `Persistent privacy projection active. A volatile PII-redacted copy is held in memory (${formatSeconds(cacheRemaining)} remaining) for authorized contextual review.`
+					: "Persistent privacy projection active (permitted safe words only). To inspect full non-PII phrasing after cache expiry or CLI audit, provide the verified original source JSON.",
+				"muted",
+			),
+		);
+		if (!data.transient_authorized) {
+			transientBar.append(
+				node(
+					"p",
+					"Transient original inspection requires a Reviewer or Operator role.",
+					"muted",
 				),
 			);
+			return;
 		}
-		thread.append(turn);
+		const actionRow = node("div", null, "actions");
+		if (cacheAvailable) {
+			const revealBtn = button(
+				"Reveal PII-redacted original (volatile)",
+				async () => {
+					revealBtn.disabled = true;
+					try {
+						const res = await post("/calls/" + id + "/transient-evidence", {});
+						activeTransient = res;
+						renderThread(res.events);
+						syncTransientControls();
+						feedback(
+							"Loaded authorized transient speech (PII redacted, non-persistent).",
+						);
+					} catch (error) {
+						if (error.message.includes("unavailable")) {
+							cacheAvailable = false;
+							cacheRemaining = null;
+							syncTransientControls();
+						} else {
+							revealBtn.disabled = false;
+						}
+						fail(error);
+					}
+				},
+				"btn-secondary btn-compact",
+			);
+			actionRow.append(revealBtn);
+		}
+		const verifyUploadPanel = node("details", null, "transient-upload-box");
+		const verifySummary = node(
+			"summary",
+			"Attach or paste verified original JSON",
+		);
+		const verifyFile = node("input");
+		verifyFile.type = "file";
+		verifyFile.accept = ".json,.jsonl";
+		const verifyText = node("textarea", null, "replay-input");
+		verifyText.placeholder =
+			"Paste original call JSON matching this audit (verified cryptographically, never stored)";
+		verifyFile.addEventListener("change", async () => {
+			const file = verifyFile.files?.[0];
+			if (file) verifyText.value = await file.text();
+		});
+		const verifyBtn = button(
+			"Verify & inspect transiently",
+			async () => {
+				if (!verifyText.value.trim()) {
+					feedback("Paste or select original call JSON first.", true);
+					return;
+				}
+				verifyBtn.disabled = true;
+				try {
+					const res = await post("/calls/" + id + "/transient-evidence", {
+						source_call: verifyText.value,
+						source_format: "json",
+					});
+					activeTransient = res;
+					renderThread(res.events);
+					syncTransientControls();
+					feedback(
+						"Verified original source and loaded PII-redacted transient speech.",
+					);
+				} catch (error) {
+					fail(error);
+					verifyBtn.disabled = false;
+				}
+			},
+			"btn-secondary btn-compact",
+		);
+		verifyUploadPanel.append(verifySummary, verifyFile, verifyText, verifyBtn);
+		transientBar.append(actionRow, verifyUploadPanel);
 	}
-	if (!thread.children.length)
-		thread.append(node("p", "This audit has no retained events.", "empty"));
+	syncTransientControls();
 
 	const latestDecisionByFinding = new Map();
 	for (const row of data.review_history) {
 		latestDecisionByFinding.set(row.finding, row.decision);
 	}
 
-	const findings = node("div");
-	for (const item of data.findings) {
+	const findings = node("div", null, "evidence-list");
+	const groups = new Map();
+	const orderedFindings = [...data.findings].sort(
+		(a, b) => Number(b.confirmed) - Number(a.confirmed),
+	);
+	for (const item of orderedFindings) {
 		const currentDecision = latestDecisionByFinding.get(item.id) || "open";
 		const form = node("form");
 		const note = node("textarea");
 		note.maxLength = 1000;
 		note.setAttribute("aria-label", "Reviewer note for " + item.rule_id);
-		note.placeholder = "Reviewer note (redacted on persistence)";
+		note.placeholder = "Optional note · redacted on save";
 
 		async function submitDecision(decisionValue, clickedBtn) {
 			const buttons = form.querySelectorAll("button");
@@ -2004,13 +2759,13 @@ async function investigation(area, id) {
 				b.disabled = true;
 			});
 			try {
-				const result = await post("/reviews", {
+				await post("/reviews", {
 					finding: item.id,
 					decision: decisionValue,
 					note: note.value,
 				});
 				await render("call", id, false);
-				feedback("Review saved as " + result.decision + ".");
+				feedback("Review saved.");
 			} catch (error) {
 				fail(error);
 				buttons.forEach((b) => {
@@ -2040,36 +2795,115 @@ async function investigation(area, id) {
 			note,
 			add(node("div", null, "actions"), confirmBtn, escalateBtn, dismissBtn),
 		);
-		findings.append(
+		const isHandoff = item.rule_id === "HUMAN_HANDOFF" && !item.confirmed;
+		const ref = item.evidence.event_ref;
+		const hasRefTarget = Boolean(ref && /^event-\d+$/.test(ref));
+		const jump =
+			hasRefTarget &&
+			button(
+				"Go to " + ref.replace("-", " "),
+				() => {
+					const currentTarget = eventNodes.get(ref);
+					if (!currentTarget) return;
+					thread
+						.querySelectorAll(".turn-target")
+						.forEach((el) => el.classList.remove("turn-target"));
+					currentTarget.classList.add("turn-target");
+					currentTarget.focus();
+					currentTarget.scrollIntoView({ block: "center" });
+				},
+				"click-link",
+			);
+		const impact = item.confirmed
+			? badge(item.severity)
+			: node("span", "Potential " + item.severity, "finding-uncertain");
+		const article = add(
+			node("article", null, "finding"),
 			add(
-				node("article", null, "finding"),
-				add(
-					node("div", null, "finding-head"),
-					node("span", item.rule_id, "finding-rule"),
-					add(
-						node("div", null, "actions"),
-						badge(item.severity),
-						badge(currentDecision),
-					),
+				node("div", null, "finding-head"),
+				node("strong", item.rule_id, "finding-rule"),
+				impact,
+			),
+			node(
+				"p",
+				isHandoff
+					? "The model flagged possible distress. The handoff check is conditional on that signal."
+					: explainFinding(item),
+				"finding-explanation",
+			),
+			add(
+				node("div", null, "evidence-meta"),
+				node(
+					"span",
+					item.confirmed
+						? "Confirmed by policy"
+						: item.sources.includes("tier1")
+							? "Model signal · unconfirmed"
+							: "Unconfirmed",
+				),
+				...(jump ? [jump] : []),
+			),
+			add(
+				node("details", null, "evidence-review"),
+				node(
+					"summary",
+					currentDecision === "open"
+						? "Review evidence"
+						: "Review · " + currentDecision,
 				),
 				node(
 					"p",
-					(item.evidence.event_ref || "Call-level evidence") +
-						" · " +
-						item.evidence.reason.replaceAll("_", " "),
+					item.evidence.reason.replaceAll("_", " ") +
+						(item.confirmed
+							? ""
+							: " · Model or check score " + amount(item.confidence, 3)),
+					"muted",
 				),
-				node("p", explainFinding(item), "muted"),
 				node(
 					"p",
-					item.sources.join(", ") +
-						" · confidence " +
-						amount(item.confidence * 100, 1) +
-						"%",
-					"muted mono",
+					"Found by · " +
+						item.sources
+							.map(
+								(s) =>
+									({
+										tier0: "Deterministic rule",
+										tier1: "Contextual model",
+										tier2: "AI adjudicator",
+									})[s] || s,
+							)
+							.join(", "),
+					"muted",
 				),
 				form,
 			),
 		);
+		if (item.confirmed) {
+			findings.append(article);
+		} else {
+			const group = groups.get(item.rule_id) || [];
+			group.push(article);
+			groups.set(item.rule_id, group);
+		}
+	}
+	if (groups.size) {
+		const advisory = node("div", null, "context-evidence");
+		advisory.append(node("h3", "Signals for review"));
+		for (const [rule, entries] of groups) {
+			const group = add(
+				node("details", null, "workspace-details evidence-group"),
+				node(
+					"summary",
+					rule +
+						" · " +
+						entries.length +
+						(entries.length === 1 ? " signal" : " signals"),
+				),
+				...entries,
+			);
+			group.open = orderedFindings.length <= 4;
+			advisory.append(group);
+		}
+		findings.append(advisory);
 	}
 	if (!findings.children.length)
 		findings.append(
@@ -2191,8 +3025,8 @@ async function investigation(area, id) {
 			data.policy_version.slice(0, 12),
 		],
 		[
-			termTip("Tier 0 / Tier 1 / Tier 2", "Model version"),
-			data.model_version ? data.model_version.slice(0, 12) : "Tier 0",
+			termTip("Tier 0 / Tier 1 / Tier 2", "Checked by"),
+			data.model_version ? "Rules + AI check" : "Rules only",
 		],
 	]);
 
@@ -2216,33 +3050,60 @@ async function investigation(area, id) {
 			)
 		: node("p", "No risk contributions recorded.", "empty");
 
-	area.append(
+	const auditStatus = add(
+		node("div", null, "call-status"),
+		add(node("div"), node("span", "Call verdict", "muted"), badge(data.status)),
 		add(
-			node("div", null, "split"),
-			section("Redacted conversation", thread),
-			add(
-				node("div", null, "stack-col"),
-				section(
-					"Audit summary",
-					summary,
+			node("div"),
+			node("span", "Audit coverage", "muted"),
+			node("strong", data.complete ? "Complete" : "Incomplete"),
+		),
+		add(
+			node("div"),
+			node("span", "Confirmed findings", "muted"),
+			node("strong", data.findings.filter((item) => item.confirmed).length),
+		),
+	);
+	function inspectionDetails(label, ...body) {
+		return add(
+			node("details", null, "workspace-details"),
+			node("summary", label),
+			...body,
+		);
+	}
+	const issueBlock = data.issues.length
+		? [
+				add(
+					node("ul", null, "issue-list"),
 					...data.issues.map((issue) =>
-						node("p", issue.reason.replaceAll("_", " "), "muted"),
+						add(
+							node("li", null, "issue-item"),
+							node("strong", issue.reason.replaceAll("_", " ")),
+							node("span", explainIssue(issue.reason), "muted"),
+						),
 					),
 				),
-				section("Risk contributions", breakdown),
-				section("Evidence and review", findings),
-			),
+			]
+		: [];
+	area.append(
+		auditStatus,
+		...issueBlock,
+		add(
+			node("div", null, "investigation-grid"),
+			section("Evidence", findings),
+			section("Conversation", transientBar, thread),
 		),
-		section("Review history", history),
-		section(
+		inspectionDetails("Audit metadata and risk", summary, breakdown),
+		inspectionDetails("Review history", history),
+		inspectionDetails(
 			"Monitor transitions",
 			...(traceRows.length ? [traceToggle, traceContainer] : [traceContainer]),
 		),
-		section(
+		inspectionDetails(
 			"Policy replay",
 			node(
 				"p",
-				"Replay evaluates retained metadata only. Checks requiring original speech or tool arguments are listed as unavailable.",
+				"Replay evaluates retained metadata. Checks that need original speech or tool arguments are listed as unavailable.",
 				"muted",
 			),
 			replayPolicy,
@@ -2284,7 +3145,7 @@ async function operations(area) {
 					}))
 			: [
 					{
-						label: "phase2 average",
+						label: "Historical baseline (average)",
 						tps: oldLoad?.hybrid_average?.turns_per_s,
 						p50: oldLoad?.hybrid_average?.commit_latency_ms?.p50,
 						p95: oldLoad?.hybrid_average?.commit_latency_ms?.p95,
@@ -2292,7 +3153,7 @@ async function operations(area) {
 						failures: "—",
 					},
 					{
-						label: "phase2 peak",
+						label: "Historical baseline (peak)",
 						tps: oldLoad?.hybrid_process_peak?.turns_per_s,
 						p50: oldLoad?.hybrid_process_peak?.commit_latency_ms?.p50,
 						p95: oldLoad?.hybrid_process_peak?.commit_latency_ms?.p95,
@@ -2331,15 +3192,15 @@ async function operations(area) {
 				: []),
 		),
 		section(
-			"Held-out ML evaluation",
+			"Held-out contextual risk evaluation",
 			...(phase4
 				? [
 						table(
 							[
 								"Panel",
 								"Support",
-								"Before macro F1",
-								"After macro F1",
+								"Baseline macro F1",
+								"Current macro F1",
 								"95% interval",
 							],
 							Object.entries(phase4.panels).map(([name, row]) => [
@@ -2354,13 +3215,20 @@ async function operations(area) {
 				: []),
 			add(
 				node("p", null, "muted"),
-				termTip("Tier 0 / Tier 1 / Tier 2", "Model tiers"),
+				termTip("Tier 0 / Tier 1 / Tier 2", "How checks work"),
 				document.createTextNode(
 					" · Calibrated local classifiers compared against baseline test splits.",
 				),
 			),
 			table(
-				["Category", "F1", "Baseline F1", "FP", "FN", "ECE"],
+				[
+					"Category",
+					termTip("F1 score", "F1"),
+					"Baseline F1",
+					termTip("False alarms / misses", "FP"),
+					termTip("False alarms / misses", "FN"),
+					termTip("Calibration", "ECE"),
+				],
 				Object.entries(scores).map(([category, row]) => [
 					category,
 					amount(row.f1, 3),
@@ -2558,6 +3426,9 @@ async function render(target, id = "", updateHash = true) {
 }
 
 async function unlock(value) {
+	const controls = document.querySelectorAll("#login-form button");
+	if ([...controls].some((control) => control.disabled)) return;
+	controls.forEach((control) => (control.disabled = true));
 	key = value;
 	try {
 		const stats = await api("/report");
@@ -2573,12 +3444,14 @@ async function unlock(value) {
 		if (route) {
 			await render(route.target, route.id, false);
 		} else {
-			const defaultView = stats.audited === 0 ? "home" : "overview";
+			const defaultView = stats.audited === 0 ? "audit" : "overview";
 			await render(defaultView, "", true);
 		}
 	} catch (error) {
 		key = "";
 		fail(error);
+	} finally {
+		controls.forEach((control) => (control.disabled = false));
 	}
 }
 

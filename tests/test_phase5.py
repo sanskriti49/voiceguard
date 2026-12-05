@@ -4,9 +4,11 @@ from threading import Event
 
 import httpx
 from fastapi.testclient import TestClient
+from test_phase2 import Distress
 from test_service import KEY, configuration, next_turn, start_message
 
 from voiceguard import audit
+from voiceguard.hybrid import CpuAudit
 from voiceguard.ingest import canonical, load_bytes
 from voiceguard.models import Evidence
 from voiceguard.operations import review_queue, violations
@@ -14,7 +16,7 @@ from voiceguard.runtime import Runtime
 from voiceguard.scenarios import NOTICE, call, turn
 from voiceguard.service import create_app
 from voiceguard.store import Finished, Store
-from voiceguard.streaming import MESSAGES, LiveCall
+from voiceguard.streaming import MESSAGES, LiveCall, Start
 from voiceguard.verdict import Outcome, Signal, aggregate
 
 
@@ -72,18 +74,61 @@ def test_queue_groups_prioritizes_and_preserves_all_records(tmp_path):
                 [],
             ),
             ("incomplete", [], [Evidence(reason="missing_fixture")]),
+            ("possible", [signal("possible", severity="critical")], []),
         ):
             source = load_bytes(canonical(call(key, [turn("agent", NOTICE)])).encode(), ".json")
             job = store.job(source.calls[0], "fixture")
             store.register(key, [job], [])
             store.finish([Finished(job, aggregate(key, "policy", None, records, issues))])
         result = review_queue(store, limit=10, offset=0)
-        assert [row["rule_id"] for row in result["items"]] == ["critical", "AUDIT_INCOMPLETE"]
-        assert result["items"][0]["open_items"] == 2 and result["total"] == 2
-        assert violations(store, limit=10, offset=0)["total"] == 3
+        assert [row["rule_id"] for row in result["items"]] == [
+            "critical",
+            "AUDIT_INCOMPLETE",
+            "possible",
+        ]
+        assert result["items"][0]["open_items"] == 2 and result["total"] == 3
+        assert result["items"][0]["confirmed"]
+        assert not result["items"][2]["confirmed"]
+        assert violations(store, limit=10, offset=0)["total"] == 4
         assert review_queue(store, rule="recorded", limit=10, offset=0)["total"] == 0
     finally:
         store.close()
+
+
+def test_model_only_handoff_is_conditional_with_promotion_enabled(default_policy):
+    cpu = CpuAudit(default_policy, Distress(), promote_contextual=True)
+    for granted in (False, True):
+        events = [turn("agent", NOTICE), turn("customer", "Can we move the appointment?")]
+        if granted:
+            events.append(
+                {"kind": "authority", "action": "handoff", "granted": True, "account_id": "fixture"}
+            )
+        raw = call("conditional", events, authority_complete=True)
+        item = load_bytes(canonical(raw).encode(), ".json").calls[0]
+        live = LiveCall(
+            Start(
+                type="start",
+                stream="c" * 32,
+                call_id=item.call.call_id,
+                account=item.call.account,
+                started_at=item.call.started_at,
+                authority_complete=True,
+            ),
+            cpu,
+            12,
+        )
+        for event in item.call.events:
+            live.offer(event)
+        _, work = live.finish(live.watermark)
+        for result in (cpu(item).result(), work.result()):
+            findings = [f for f in result.findings if f.rule_id == "HUMAN_HANDOFF"]
+            if granted:
+                assert not findings
+            else:
+                (finding,) = findings
+                assert not finding.confirmed and finding.actionable
+                assert finding.sources == ("tier1",)
+                assert result.status is Outcome.VIOLATION
 
 
 def test_stream_projection_fail_closed_and_retry(default_policy, tmp_path, monkeypatch):

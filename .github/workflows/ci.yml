@@ -28,8 +28,8 @@ jobs:
           voiceguard audit data/sample_calls.jsonl --db /tmp/audit.db --model /tmp/model/model.json'
       - run: >-
           docker run --rm --network none --read-only --tmpfs /tmp:mode=1777
-          voiceguard:ci run --output /tmp/voiceguard-phase3
+          voiceguard:ci run --output /tmp/voiceguard-demo
       - run: >-
           docker run --rm --network none --read-only --tmpfs /tmp:mode=1777
           --entrypoint /app/.venv/bin/python voiceguard:ci
-          -m voiceguard.phase4_report --output /tmp/voiceguard-phase4
+          -m voiceguard.evaluate --output /tmp/voiceguard-eval

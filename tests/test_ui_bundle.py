@@ -84,12 +84,16 @@ def test_ui_glossary_and_no_cli_only_empty_states():
     )
     glossary_block = app_js.split("const GLOSSARY = {", 1)[1].split("};", 1)[0]
     for term in required_terms:
-        assert f'"{term}"' in glossary_block, f"Missing glossary definition for {term}"
+        assert f'"{term}"' in glossary_block or re.search(
+            rf"\b{re.escape(term)}\s*:", glossary_block
+        ), f"Missing glossary definition for {term}"
 
     used_tips = set(re.findall(r'termTip\(\s*"([^"]+)"', app_js))
     assert used_tips, "Expected jargon tooltips in app.js"
     for tip_term in used_tips:
-        assert f'"{tip_term}"' in glossary_block, f"Tooltip term {tip_term!r} missing from GLOSSARY"
+        assert f'"{tip_term}"' in glossary_block or re.search(
+            rf"\b{re.escape(tip_term)}\s*:", glossary_block
+        ), f"Tooltip term {tip_term!r} missing from GLOSSARY"
 
     assert "run voiceguard" not in app_js.lower()
 
@@ -149,6 +153,7 @@ def test_ui_static_assets_policy_summary_and_docs_served(default_policy, tmp_pat
             "/assets/app.js",
             "/assets/theme.js",
             "/assets/icons.js",
+            "/assets/favicon.png",
             "/assets/README.md",
             "/assets/SUBMISSION.md",
             "/static/fonts/ibm-plex-sans-latin-400-normal.woff2",

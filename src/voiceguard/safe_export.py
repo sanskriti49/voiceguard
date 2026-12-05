@@ -7,16 +7,40 @@ from .models import ToolCall, Turn
 from .normalize import Normalized, normalize
 from .privacy import Span, find_pii
 
-# Export a fixed vocabulary. Even an unrecognized name or identifier is replaced.
+# Export a fixed closed vocabulary. Even an unrecognized name or identifier is replaced.
 PUBLIC_WORDS = frozenset(
     """
-i you we my your our a an are am is was were to of on for in and the it can cannot
-could should would not never want need help today soon tomorrow pay payment loan
-balance call recording report consent stop again sorry about time person promise
-guarantee waive refund advice transfer pressure manager legal details review policy
-verify verification approved account request reply marked earlier customer agent
-karo mat nahi hai main aap mujhe insaan baat paise do phone
-मैं आप मुझे इंसान बात नहीं है कॉल भुगतान
+i you we me us my your our their they them he she him her his it its this that these those
+a an the and or but so because if unless until while when where why how what which who
+to of on for in at by from with as into about over under between through during out up down
+off before after against toward around without within
+am is are was were be been being have has had do does did will would could should can cannot
+may might must not never no yes please sorry thank thanks welcome hello hi bye goodbye
+good fine well nice great busy free available ready sure okay ok certainly really actually
+agent customer human person bot ai assistant automated machine computer real live line audio
+call calls calling phone phoned speak speaking talk talking hear heard listen understand
+understood explain clarify discuss continue proceed wait pause stop end start check checking
+review reviewing confirm confirmation agree agreed decline declined refuse allowed accept accepted
+today soon tomorrow later earlier now then always still already again every often once
+morning afternoon evening night day week month minute minutes hour hours time schedule
+appointment callback plan plans option options choice step steps process rule rules policy
+recording recorded record records disclosure notice consent verify verification verified mandatory
+required optional pending complete completed clear true false same different other another
+account accounts approved balance payment pay paying paid loan fee fees charge charges interest
+instalment installment overdue due amount money savings retirement borrow deposit transfer refund
+statement letter letters message messages portal app support desk specialist manager supervisor
+adviser team office workplace home family relatives colleague colleagues boss help helpful assist
+assistance ask asked tell told say said send sent share approve approval promise promised
+guarantee guaranteed waive waiver bypass skip ignore pretend mark marked work working drive
+driving meeting funeral passed away died grief grieving overwhelmed worried unsafe comfortable
+anything everything nothing someone anyone everyone nobody much more many some any all both
+right wrong problem issue details request reply report pressure legal police arrest court
+karo mat nahi nahin hai hain ho hoga hogi main mujhe hum yeh woh abhi baad mein kal aaj samay
+baat paise bhugtan kist byaj maafi karz udhar parivar ghar daftar kaam insaan kijiye dijiye
+bataiye samajh gaya gayi bilkul theek chinta madad dhanyavaad shukriya namaste
+मैं आप मुझे हम यह वह है हैं हो होगा कर करें करना सकते सकता सकती नहीं मत अभी बाद में कल आज समय
+बात कीजिए बताइए पैसे भुगतान किस्त ब्याज माफी कर्ज़ कर्ज उधार परिवार घर दफ़्तर दफ्तर काम इंसान कंप्यूटर
+मशीन रिकॉर्ड रिकॉर्डिंग कॉल फ़ोन पुलिस धन्यवाद नमस्ते ठीक बिल्कुल मदद
 """.split()
 )
 TOKEN = re.compile(r"[\w\u0900-\u097f]+", re.UNICODE)

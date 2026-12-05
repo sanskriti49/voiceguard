@@ -15,4 +15,13 @@ reports/*
 !reports/metrics.json
 !reports/submission_validation.json
 !reports/report.html
+!reports/final/
+reports/final/*
+!reports/final/final.json
+!reports/final/long.json
+!reports/final/peak1.json
+!reports/final/peak2.json
+!reports/final/metrics.json
+!reports/final/model_card.json
+!reports/final/report.html
 .coverage

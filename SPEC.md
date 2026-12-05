@@ -1,6 +1,6 @@
 # VoiceGuard implementation specification
 
-## Phase 1 deterministic contract
+## Deterministic Policy & Temporal Contract
 
 ## Input and trust
 
@@ -25,7 +25,7 @@ Each rule has an ID, severity, scope, detector, params, remediation and enabled 
 - The workload is 100,000 calls/day and 4 million turns/day, about 1.16 calls/s and 46.3 turns/s on average. The 10× design target is 11.57 calls/s and 463 turns/s. Calls have independent audit state, so a future dispatcher can partition work by call ID. The offline CLI bounds its batch by file size. See the submission note for the measured synthetic workload.
 
 
-## Phase 2 durability and ordering
+## Durability, Ordering & Concurrency
 
 - Admission is an atomic SQLite WAL transaction that records a receipt and pending checkpoints for normalized, canonical calls. Admission acknowledges a replay reference, which is valid only while the upstream operator retains the original immutable file. The DB stores a keyed source fingerprint, never file paths or raw input. A transaction failure leaves the preceding durable state intact.
 - A single local coordinator holds an OS lock for the life of an audit. Registration also has unique SQL constraints. HMAC job IDs include policy/model/judge version and the canonical call snapshot. Queue lanes partition on a stable keyed call ID and consume in order. Each audit uses the Tier 0 order contract above. The file parser itself remains a bounded batch. Queues bound in-flight work and apply backpressure.
@@ -34,7 +34,7 @@ Each rule has an ID, severity, scope, detector, params, remediation and enabled 
 - Receipt units are assembled call jobs and rejected input records. A sanitized diagnostic attached to an accepted call is stored but is not counted as a rejected record. `received = rejected + duplicate + pending + audited + dead_lettered` across the ledger. A replayed job is counted as duplicate even while its pending checkpoint is resumed. Event-level retransmissions within a call are normalized by Tier 0.
 - The ledger projects transcript text onto a short, fixed generic vocabulary and keeps tool kind and key presence. No raw account IDs, amounts, idempotency keys, arguments, source paths or full excerpts are persisted. Event and finding IDs are database-local stable HMACs. Distinct spans and reason codes remain distinct.
 
-## Phase 2 models, judges and outcomes
+## Contextual Models, Adjudication & Outcomes
 
 - The word/character TF-IDF transform is shared across seven logistic classifiers. Typed speakers and up to two preceding turns inform inference. Template families are disjoint, and pilot cases are excluded from final metrics and fitting. Held-out sigmoid calibration uses two parameters given the small independent calibration sample. Category action thresholds and ambiguity bands depend on calibration data. Categories without usable calibration precision can abstain and route scores for review. The confidence floor can be raised at runtime.
 - A contextual distress signal can open a Tier 0 handoff monitor. It cannot synthesise verification, consent or a successful handoff. Probabilistic results never replace deterministic findings. Evidence merges on category, event and coordinates, retaining separate deterministic spans. Risk applies the maximum severity-weighted signal per category and saturates across categories.
@@ -43,7 +43,7 @@ Each rule has an ID, severity, scope, detector, params, remediation and enabled 
 - The artifact is checksummed JSON containing vocabularies and numeric weights. The dataset, settings and model each have fingerprints. The model card separates held-out and adversarial synthetic metrics from the tiny masked Civil Comments auxiliary task. Production voice quality and calibration are still unvalidated.
 
 
-## Phase 3 service and stream contract
+## Service & Streaming Contract
 
 - SQLite is the default ledger. The service is a single coordinator with bounded batch workers, one admitted file batch at a time, bounded stream sessions and a separate bounded reorder window per stream. It returns HTTP 429 on admission pressure. Uploaded request bodies stay in bounded memory. HTTP and WebSocket authorization use named API-key principals. An operator supplies trusted authority events, and reviewers can record decisions without altering machine findings.
 - The stream identifier is 32 lowercase hexadecimal characters, scoped to the principal and effective audit version. A start envelope includes type, stream, call_id, optional agent_id, account, timezone, started_at and authority_complete. first_sequence defaults to 0. Event envelopes carry type=event, stream and an Event object with a unique sequence. The service evaluates each contiguous event once, keeping rolling conversation features, bounded split-identifier lookback and finite-state monitors. Acknowledged watermark means the highest contiguous sequence applied. The event response remains provisional and uses durable=false.
@@ -52,7 +52,7 @@ Each rule has an ID, severity, scope, detector, params, remediation and enabled 
 - Batch job IDs and stream receipts include the effective audit version. Bump the engine version when identical inputs and configuration can produce different audit results. To audit a historical call again after such a change, resubmit the original file or replay the stream from start. Historical audits remain readable by their original IDs. A finish without a matching current stream requires start and replay.
 - Batch and streaming use the same clause matching, rule evaluation, contextual scores and finite-state monitor transitions. Streaming equivalence applies to contiguous, non-conflicting input with comparable metadata. Unresolved checks fail closed on interrupted input. Finishing never re-runs the whole transcript. Projection offsets are computed from the original-to-display map at persistence time. Older Phase 2 records without display coordinates remain viewable without unsafe highlighting.
 
-## Phase 3 reviewer and integration contract
+## Reviewer Console & Integration Contract
 
 - Review actions create immutable history with the authenticated alias and a projected note. Calls store keyed agent pseudonyms, generic transcript tokens, safe tool metadata and monitor transitions. Model and judge information identify source and confidence. Raw audio is outside the API. Optional ASR confidence, interruption and silence flags are advisory metadata.
 - Policy replay is versioned and idempotent per call and policy. Calling hours and DNC can be rerun when metadata was retained. Text, authority, original tool arguments and other removed evidence are listed as unavailable. A replay difference is a scoped result, not a fresh verdict on the original conversation. Policy replay never mutates the original audit.
@@ -60,7 +60,7 @@ Each rule has an ID, severity, scope, detector, params, remediation and enabled 
 - PostgreSQL uses the same ledger operations with migrations, a session advisory coordinator lock, unique keys and transaction rollback. Redis stores an expiring, monotonic, versioned monitor projection. Kafka uses one immutable call per spool reference, keyed by an opaque call fingerprint, and checks the spool checksum. Offsets are committed only after an audit receipt or acknowledged DLQ publication. Broker failures preserve unresolved offsets. External adapters require opt-in configuration. This Kafka adapter is a replay-reference transport and the spool must be retained by upstream.
 - The Phase 3 benchmark compares the frozen Phase 2 model and a Phase 3 candidate on the same fresh synthetic families. Candidate development adds paired hard negatives and typed context cues before evaluation. The final set is tiny and excluded from fitting and calibration. The matched load test distinguishes repeated workloads (which benefit from the bounded fingerprint-based numeric inference cache) from distinct utterances. Results are documented in reports/phase3_review.json.
 
-## Phase 4 empirical validation
+## Empirical Validation & Capacity
 
 - The frozen standard and adversarial panels contain 140 and 112 labeled conversations across seven contextual categories, respectively. Each category has 10 or 8 paired positive/negative families. A separate 42-conversation development panel selects the candidate. Training and calibration remain on the earlier disjoint families. Exact normalized pairs and high-overlap trigram pairs are checked across partitions. Labels represent scenario intent from one authoring workflow.
 - The comparison uses identical held-out cases, stratified paired-family bootstrap intervals, anchored turn metrics, end-to-end call routing, calibration and review workload. Generic call routing counts any finding or incomplete audit as a route for attention. An orthogonal policy signal can therefore trigger routing even if it misses the labeled target. Public-text classification and deterministic mock judge exercises are reported separately.
@@ -76,7 +76,7 @@ Each rule has an ID, severity, scope, detector, params, remediation and enabled 
 - The model card records the frozen development selection. Only the coercion classifier is refitted, using disjoint training and calibration families with matched benign controls. The prior Phase 4 panels remain historical comparisons. The new holdout was written after model selection and uses varied introductions and closings. The two lexical safety cues were informed by missed cases on the historical panel.
 - Sustained capacity uses scheduled offers after subprocess handshakes. The benchmark includes the same inference, detector, queue and SQLite commit path as batch audits. Historical cold timings and warm offer-to-commit timings have different boundaries.
 
-## Phase 5
+## Decision Quality, Review Routing & Verification
 
 - The findings ledger records confirmed violations immediately. The review queue groups open or escalated work by call, using critical evidence, audit incompleteness, severity and risk for ordering. A noncritical deterministic finding needs no routine review. Unconfirmed evidence and explicit escalation remain reviewable. An incomplete audit stays on the queue for remediation even without findings. Human decisions remain individually recorded and do not change the audit.
 - Streaming uses bounded striped locks. Cancellation waits for an applying event to finish before releasing the stripe. Stream storage reuses incremental privacy projections, including split matches, and masks affected turns when privacy detection fails. A duplicate terminal receipt cannot inflate commit counters.

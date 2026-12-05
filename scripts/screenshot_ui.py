@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import socket
 import sys
@@ -31,6 +32,9 @@ def free_port() -> int:
 def verify_fonts_loaded(page: Page, context_label: str) -> None:
     loaded = page.evaluate(
         """async () => {
+            await document.fonts.load('400 14px "IBM Plex Sans"');
+            await document.fonts.load('400 14px "IBM Plex Mono"');
+            await document.fonts.load('400 14px "Source Serif 4"');
             await document.fonts.ready;
             return [...document.fonts].map(f => ({
                 family: f.family.replaceAll('"', ''),
@@ -45,88 +49,61 @@ def verify_fonts_loaded(page: Page, context_label: str) -> None:
             raise AssertionError(f"[{context_label}] Font {required!r} failed to load: {loaded}")
 
 
-def verify_behavioral_flows(base_url: str) -> None:
-    """Verify Home empty->demo->reviewed checklist, /policy/summary match, and Audit validation."""
-    import httpx
-
-    with httpx.Client(base_url=base_url, headers={"x-api-key": DEMO_KEY}, timeout=15.0) as client:
-        policy_summary = client.get("/policy/summary").json()
+def verify_behavioral_flows(base_url: str, channel: str | None) -> None:
+    """Exercise a first audit, authoritative-input validation and review."""
+    from playwright.sync_api import expect
 
     with sync_playwright() as p:
-        browser = p.chromium.launch()
-        context = browser.new_context(viewport={"width": 1440, "height": 900}, color_scheme="light")
-        page = context.new_page()
-        page.goto(base_url, wait_until="networkidle")
-        page.click("#demo-key")
-        page.wait_for_selector("#view h1", timeout=5000)
-        verify_fonts_loaded(page, "behavior/empty")
+        browser = p.chromium.launch(channel=channel)
+        page = browser.new_page(viewport={"width": 1440, "height": 900})
+        page.goto(base_url)
+        page.locator("#demo-key").click()
+        expect(page.locator("#view h1")).to_have_text("Run an audit")
+        verify_fonts_loaded(page, "first audit")
 
-        # Store has 0 calls -> Home must be default landing page
-        assert page.locator("#view h1").text_content() == "VoiceGuard"
-        states = page.locator(".checklist-state").all_text_contents()
-        assert len(states) == 4 and all(s.strip().upper() == "NOT DONE" for s in states), states
-
-        # Test Light / Dark / System toggle updates theme and computed background
-        page.click('[data-theme-choice="dark"]')
-        assert page.evaluate("document.documentElement.dataset.theme") == "dark"
-        dark_bg = page.evaluate("getComputedStyle(document.body).backgroundColor")
-        assert dark_bg == "rgb(14, 18, 22)", dark_bg
-        page.click('[data-theme-choice="light"]')
-        assert page.evaluate("document.documentElement.dataset.theme") == "light"
-        light_bg = page.evaluate("getComputedStyle(document.body).backgroundColor")
-        assert light_bg == "rgb(245, 242, 235)", light_bg
-
-        # Rule list matches /policy/summary (all rules present across category details)
-        rendered_rules = page.locator(".rule-item").count()
-        assert rendered_rules == policy_summary["rule_count"], (
-            f"Rule count mismatch: {rendered_rules} != {policy_summary['rule_count']}"
+        run = page.get_by_role("button", name="Run audit", exact=True)
+        run.click()
+        expect(page.get_by_role("alert")).to_contain_text("at least one conversation turn")
+        page.get_by_label("Text for turn 1").fill(
+            "I am an AI assistant. This call is being recorded."
         )
+        page.get_by_label("Text for turn 2").fill("Stop calling me.")
+        page.get_by_role("button", name="Add turn").click()
+        expect(page.get_by_label("Speaker for turn 3")).to_have_value("agent")
+        page.get_by_label("Text for turn 3").fill("Please pay today.")
+        with page.expect_response(lambda res: "/ingest?format=json" in res.url) as pending:
+            run.click()
+        response = pending.value
+        body = response.request.post_data_json
+        assert body["authority_complete"] is False and "account" not in body
+        assert all(event["kind"] == "turn" for event in body["events"])
+        assert response.json()["items"][0]["status"] == "VIOLATION"
+        page.get_by_role("button", name="Inspect audit", exact=True).click()
+        expect(page.locator(".call-status")).to_contain_text("Incomplete")
+        optout = page.locator(".finding").filter(has_text="HONOR_OPTOUT")
+        optout.get_by_role("button", name="Go to event 3").click()
+        expect(page.locator(".evidence-timeline article").nth(2)).to_be_focused()
+        page.get_by_text("Review evidence", exact=True).first.click()
+        page.get_by_role("button", name="Confirm violation", exact=True).click()
+        expect(page.locator("#feedback")).to_contain_text("Review saved")
 
-        # Load 300 sample calls via Home primary button
-        page.locator(".checklist-row button", has_text="Load 300 sample calls").click()
-        page.wait_for_selector('.checklist-state[data-done="true"]', timeout=20000)
-        states_after_load = page.locator(".checklist-state").all_text_contents()
-        assert states_after_load[0].strip().upper() == "DONE", states_after_load
+        page.locator('nav button[data-view="audit"]').click()
+        page.get_by_text("Structured JSON", exact=True).click()
+        page.locator("#audit-paste").fill('{"events": [{"role": "agent", "text": "hello"}]}')
+        run.click()
+        expect(page.get_by_role("alert")).to_contain_text("call_id")
+        page.get_by_text("Try synthetic data", exact=True).click()
+        page.get_by_role("button", name="Audit 300 sample calls").click()
+        expect(page.get_by_text("Committed calls", exact=True)).to_be_visible(timeout=90_000)
 
-        # Run an audit validation error names the bad field
-        page.click('nav button[data-view="audit"]')
-        page.wait_for_selector("#view input[name='audit-mode']", timeout=5000)
-        page.locator('input[name="audit-mode"][value="paste"]').check()
-        page.fill("#audit-paste", '{"events": [{"role": "agent", "text": "hello"}]}')
-        page.locator("#view button", has_text="Run audit").click()
-        err_text = page.locator(".field-error").text_content() or ""
-        assert "call_id" in err_text, f"Expected bad field 'call_id' in error: {err_text!r}"
-
-        # Overview KPI "What's this?" toggles inline explanation
-        page.click('nav button[data-view="overview"]')
-        page.wait_for_selector(".kpi-explain-btn", timeout=5000)
-        first_explain = page.locator(".kpi-explain").first
-        assert first_explain.is_hidden()
+        page.locator('nav button[data-view="overview"]').click()
         page.locator(".kpi-explain-btn").first.click()
-        assert not first_explain.is_hidden()
-
-        # Review one finding via Review queue -> Call investigation
-        page.click('nav button[data-view="reviews"]')
-        page.wait_for_selector("#view .click-link", timeout=5000)
-        page.locator("#view .click-link").first.click()
-        page.wait_for_selector(".breadcrumb", timeout=5000)
-        assert "Violations" in (page.locator(".breadcrumb").text_content() or "")
-        page.locator(".finding button", has_text="Confirm violation").first.click()
-        page.wait_for_selector("#feedback:not([hidden])", timeout=5000)
-
-        # Home checklist now shows Load demo calls, Open a flagged call, and Review one finding as Done
-        page.click('nav button[data-view="home"]')
-        page.wait_for_selector(".checklist-state", timeout=5000)
-        states_after_review = page.locator(".checklist-state").all_text_contents()
-        assert all(s.strip().upper() == "DONE" for s in states_after_review[:3]), (
-            states_after_review
-        )
-        context.close()
+        expect(page.locator(".kpi-explain").first).to_be_visible()
         browser.close()
 
 
-def run_screenshots() -> int:
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+def run_screenshots(output: Path, model: Path | None, channel: str | None) -> int:
+    output.mkdir(parents=True, exist_ok=True)
     port = free_port()
     base_url = f"http://127.0.0.1:{port}"
 
@@ -134,6 +111,7 @@ def run_screenshots() -> int:
         cfg = ServiceConfig.model_validate(
             {
                 "database": str(Path(tmp) / "screenshot.sqlite3"),
+                "model": str(model.resolve()) if model else None,
                 "principals": [
                     Principal.model_validate(
                         {"name": "demo-operator", "key": DEMO_KEY, "role": "operator"}
@@ -158,13 +136,13 @@ def run_screenshots() -> int:
             raise RuntimeError("Server failed to start")
 
         try:
-            verify_behavioral_flows(base_url)
+            verify_behavioral_flows(base_url, channel)
 
             errors: list[str] = []
             overflows: list[str] = []
 
             with sync_playwright() as p:
-                browser = p.chromium.launch()
+                browser = p.chromium.launch(channel=channel)
                 for viewport_width, viewport_height, vp_label in (
                     (1440, 900, "1440"),
                     (390, 844, "390"),
@@ -178,7 +156,9 @@ def run_screenshots() -> int:
                         page.on(
                             "console",
                             lambda msg, t=theme, v=vp_label: (
-                                errors.append(f"[{v}/{t}] console.{msg.type}: {msg.text}")
+                                errors.append(
+                                    f"[{v}/{t}] console.{msg.type} {msg.location['url']}: {msg.text}"
+                                )
                                 if msg.type == "error"
                                 else None
                             ),
@@ -215,7 +195,7 @@ def run_screenshots() -> int:
                             if overflow:
                                 overflows.append(f"{view_name}_{vp_label}_{theme}")
                             page.screenshot(
-                                path=str(OUT_DIR / f"{view_name}_{vp_label}_{theme}.png"),
+                                path=str(output / f"{view_name}_{vp_label}_{theme}.png"),
                                 full_page=True,
                             )
 
@@ -231,7 +211,7 @@ def run_screenshots() -> int:
                         if overflow:
                             overflows.append(f"call_{vp_label}_{theme}")
                         page.screenshot(
-                            path=str(OUT_DIR / f"call_{vp_label}_{theme}.png"),
+                            path=str(output / f"call_{vp_label}_{theme}.png"),
                             full_page=True,
                         )
 
@@ -241,10 +221,15 @@ def run_screenshots() -> int:
             server.should_exit = True
             thread.join(timeout=5)
 
-    summary = {"errors": errors, "overflows": overflows, "output_dir": str(OUT_DIR)}
+    summary = {"errors": errors, "overflows": overflows, "output_dir": str(output)}
     print(json.dumps(summary, indent=2))
     return 1 if errors or overflows else 0
 
 
 if __name__ == "__main__":
-    sys.exit(run_screenshots())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=OUT_DIR)
+    parser.add_argument("--model", type=Path)
+    parser.add_argument("--channel")
+    args = parser.parse_args()
+    sys.exit(run_screenshots(args.output, args.model, args.channel))

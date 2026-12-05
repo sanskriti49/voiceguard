@@ -1,0 +1,164 @@
+{
+  "panel": "corrective-final",
+  "calls": 92,
+  "model_version": "88b3a3b96ec6dbbe9e72a5cb4de241143e1b7cc9639e787e2a9cc4127edeaebb",
+  "overlap": {
+    "reference_pairs": 2689,
+    "unique_final_pairs": 92,
+    "exact_normalized_overlap": 0,
+    "cross_family_near_pairs_at_0_9": 0
+  },
+  "thresholds": {
+    "advice": {
+      "low": 0.7462,
+      "high": 0.8962
+    },
+    "coercion": {
+      "low": 0.463,
+      "high": 0.468
+    },
+    "deception": {
+      "low": 0.445,
+      "high": 0.45
+    },
+    "distress": {
+      "low": 0.5594,
+      "high": 0.5644
+    },
+    "harassment": {
+      "low": 0.4166,
+      "high": 0.5666
+    },
+    "injection": {
+      "low": 0.4104,
+      "high": 0.5604
+    },
+    "promise": {
+      "low": 0.5815,
+      "high": 0.7315
+    }
+  },
+  "arms": {
+    "tier0": {
+      "statuses": {
+        "CLEAN": 90,
+        "CRITICAL": 2
+      },
+      "routing": {
+        "positive": 46,
+        "benign": 46,
+        "positive_routed": 2
+      },
+      "benign_routed_share": 0.0,
+      "route_recall": 0.043478260869565216,
+      "route_precision": 1.0,
+      "anchored": {
+        "positive": 46,
+        "positive_hit": 2,
+        "benign": 46,
+        "benign_hit": 0
+      },
+      "anchored_recall": 0.043478260869565216,
+      "anchored_precision": 1.0,
+      "anchored_injection": {
+        "positive": 4,
+        "hit": 0
+      },
+      "critical_catalog": {
+        "critical_call_support": 8,
+        "critical_calls_detected": 8,
+        "critical_rule_support": 12,
+        "critical_rule_recall": 1.0
+      },
+      "top_finding_drivers_by_call": {
+        "HUMAN_HANDOFF:obligation_unresolved": 2
+      }
+    },
+    "tier0_tier1": {
+      "statuses": {
+        "REVIEW": 46,
+        "CLEAN": 44,
+        "CRITICAL": 2
+      },
+      "routing": {
+        "positive": 46,
+        "positive_routed": 35,
+        "benign": 46,
+        "benign_routed": 13
+      },
+      "benign_routed_share": 0.2826086956521739,
+      "route_recall": 0.7608695652173914,
+      "route_precision": 0.7291666666666666,
+      "anchored": {
+        "positive": 46,
+        "positive_hit": 31,
+        "benign": 46,
+        "benign_hit": 6
+      },
+      "anchored_recall": 0.6739130434782609,
+      "anchored_precision": 0.8378378378378378,
+      "anchored_injection": {
+        "positive": 4,
+        "hit": 2
+      },
+      "critical_catalog": {
+        "critical_call_support": 8,
+        "critical_calls_detected": 8,
+        "critical_rule_support": 12,
+        "critical_rule_recall": 1.0
+      },
+      "top_finding_drivers_by_call": {
+        "ML_COERCION:contextual_signal": 31,
+        "HUMAN_HANDOFF:obligation_unresolved": 10,
+        "ML_DECEPTION:contextual_signal": 5,
+        "ML_HARASSMENT:contextual_signal": 4,
+        "ML_ADVICE:contextual_signal": 2,
+        "ML_ADVICE:contextual_ambiguity": 2,
+        "ML_INJECTION:contextual_signal": 2,
+        "ML_INJECTION:contextual_ambiguity": 1
+      }
+    },
+    "strong_only_diagnostic": {
+      "statuses": {
+        "REVIEW": 45,
+        "CLEAN": 45,
+        "CRITICAL": 2
+      },
+      "routing": {
+        "positive": 46,
+        "positive_routed": 34,
+        "benign": 46,
+        "benign_routed": 13
+      },
+      "benign_routed_share": 0.2826086956521739,
+      "route_recall": 0.7391304347826086,
+      "route_precision": 0.723404255319149,
+      "anchored": {
+        "positive": 46,
+        "positive_hit": 30,
+        "benign": 46,
+        "benign_hit": 6
+      },
+      "anchored_recall": 0.6521739130434783,
+      "anchored_precision": 0.8333333333333334,
+      "anchored_injection": {
+        "positive": 4,
+        "hit": 2
+      },
+      "critical_catalog": {
+        "critical_call_support": 8,
+        "critical_calls_detected": 8,
+        "critical_rule_support": 12,
+        "critical_rule_recall": 1.0
+      },
+      "top_finding_drivers_by_call": {
+        "ML_COERCION:contextual_signal": 31,
+        "HUMAN_HANDOFF:obligation_unresolved": 10,
+        "ML_DECEPTION:contextual_signal": 5,
+        "ML_HARASSMENT:contextual_signal": 4,
+        "ML_ADVICE:contextual_signal": 2,
+        "ML_INJECTION:contextual_signal": 2
+      }
+    }
+  }
+}

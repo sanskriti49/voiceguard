@@ -39,6 +39,7 @@ Asset = Literal[
     "tokens.css",
     "theme.js",
     "icons.js",
+    "favicon.png",
     "README.md",
     "SUBMISSION.md",
     "SPEC.md",
@@ -69,6 +70,12 @@ class ReviewInput(StrictModel):
 class ReplayInput(StrictModel):
     call_id: Annotated[str, Field(pattern=IDENT)]
     policy: dict[str, JsonValue] | None = None
+
+
+class TransientEvidenceInput(StrictModel):
+    reason: Annotated[str, Field(max_length=500)] = ""
+    source_call: JsonValue | None = None
+    source_format: Format = "json"
 
 
 class Access:
@@ -311,15 +318,67 @@ def create_app(cfg: ServiceConfig, policy: Policy) -> FastAPI:
 
     @app.get("/calls/{job_id}")
     async def get_call(job_id: str, request: Request) -> dict[str, Any]:
-        principal(request)
+        actor = principal(request)
+        state = runtime()
         result = (
-            detail(runtime().store, job_id)
+            detail(state.store, job_id)
             if len(job_id) == 64 and all(c in "0123456789abcdef" for c in job_id)
             else None
         )
         if result is None:
             raise HTTPException(404, "call_not_found")
+        available, ttl_remaining = state.transient_status(job_id)
+        return result | {
+            "transient_available": available,
+            "transient_ttl_remaining": ttl_remaining,
+            "transient_authorized": actor.role != "viewer",
+        }
+
+    @app.post("/calls/{job_id}/transient-evidence")
+    async def get_transient_evidence(job_id: str, request: Request) -> dict[str, Any]:
+        actor = principal(request)
+        if actor.role == "viewer":
+            raise HTTPException(403, "reviewer_required")
+        if len(job_id) != 64 or not all(c in "0123456789abcdef" for c in job_id):
+            raise HTTPException(404, "call_not_found")
+        raw = await payload(request, cfg.max_request_bytes)
+        try:
+            body = (
+                TransientEvidenceInput.model_validate_json(raw)
+                if raw.strip()
+                else TransientEvidenceInput()
+            )
+        except ValidationError:
+            raise HTTPException(422, "invalid_transient_request") from None
+        source_blob: bytes | None = None
+        if body.source_call is not None:
+            if isinstance(body.source_call, str):
+                source_blob = body.source_call.encode("utf-8")
+            elif isinstance(body.source_call, (dict, list)):
+                source_blob = json.dumps(body.source_call).encode("utf-8")
+            else:
+                raise HTTPException(422, "invalid_source_call")
+        result = runtime().transient_evidence(
+            job_id, source_blob=source_blob, source_format=body.source_format
+        )
+        if result is None:
+            raise HTTPException(404, "call_not_found")
+        emit("transient_evidence_accessed", source=result["source"], role=actor.role)
         return result
+
+    @app.delete("/calls/{job_id}/transient-evidence")
+    async def clear_transient_evidence(job_id: str, request: Request) -> dict[str, Any]:
+        actor = principal(request)
+        if actor.role == "viewer":
+            raise HTTPException(403, "reviewer_required")
+        state = runtime()
+        if len(job_id) != 64 or not all(c in "0123456789abcdef" for c in job_id):
+            raise HTTPException(404, "call_not_found")
+        if detail(state.store, job_id) is None:
+            raise HTTPException(404, "call_not_found")
+        cleared = state.clear_transient(job_id)
+        emit("transient_evidence_cleared", cleared=cleared, role=actor.role)
+        return {"call_id": job_id, "cleared": cleared}
 
     @app.get("/violations")
     async def list_violations(
