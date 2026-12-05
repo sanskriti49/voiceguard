@@ -6,7 +6,9 @@
 
 **GitHub Repository Link:** https://github.com/sanskriti49/voiceguard
 
-**Target Commit Hash:** Pending final frozen commit
+**Target Commit Hash:** `ca9e3ccc725d69cbb4cd845673411be6ec761be5`
+
+This SHA identifies the frozen implementation. The final submission commit differs only in submission metadata; its exact SHA is provided separately to the coordinator.
 
 ## 1. Problem Definition
 
@@ -42,10 +44,10 @@ The suite passed 170 tests, Ruff, `mypy src`, and `uv lock --check` on Windows 1
 
 Two 25-second Windows trials (Intel i5-1135G7, 4 warm processes, SQLite WAL `synchronous=FULL`, caching disabled) each offered 463.92 turns/s and committed 11,624 events ([trial 1](reports/final/peak1.json), [trial 2](reports/final/peak2.json)):
 
-| Trial | Warm turns/s | p95 | p99 | Peak RSS |
-| --- | ---: | ---: | ---: | ---: |
-| 1 | 460.64 | 201 ms | 267 ms | 689 MiB |
-| 2 | 453.12 | 296 ms | 612 ms | 691 MiB |
+| Trial | Warm turns/s |    p95 |    p99 | Peak RSS |
+| ----- | -----------: | -----: | -----: | -------: |
+| 1     |       460.64 | 201 ms | 267 ms |  689 MiB |
+| 2     |       453.12 | 296 ms | 612 ms |  691 MiB |
 
 On 92 synthetic holdout calls ([final.json](reports/final/final.json)), deterministic rules detected 2/46 positives (0/46 benign routed). Adding Tier 1 achieved 31/46 anchored recall, 31/37 precision, and 13/46 benign routing; on 144 benign long calls ([long.json](reports/final/long.json)), Tier 1 routed 2/144. The critical-rule catalog scored 12/12. Historical revision `87d4770` is preserved in [submission_validation.json](reports/submission_validation.json).
 
