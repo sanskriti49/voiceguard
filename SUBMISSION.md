@@ -6,7 +6,7 @@
 
 **GitHub Repository Link:** https://github.com/sanskriti49/voiceguard
 
-**Target Commit Hash:** `ca9e3ccc725d69cbb4cd845673411be6ec761be5`
+**Target Commit Hash:** `ad324e49df35765b344f5e7392a0eb847d5f06db`
 
 This SHA identifies the frozen implementation. The final submission commit differs only in submission metadata; its exact SHA is provided separately to the coordinator.
 
@@ -52,10 +52,10 @@ All 185 tests, Ruff, strict mypy and `uv lock --check` pass. The one-command run
 
 Peak trials ([1](reports/final/peak1.json), [2](reports/final/peak2.json)): Windows 11, i5-1135G7, four warm processes, SQLite `synchronous=FULL`, 25 s at 463.92 offered turns/s; all 11,624 events committed.
 
-| Trial | Warm turns/s | p95 | p99 | Peak RSS |
-| --- | ---: | ---: | ---: | ---: |
-| 1 | 460.64 | 201 ms | 267 ms | 689 MiB |
-| 2 | 453.12 | 296 ms | 612 ms | 691 MiB |
+| Trial | Warm turns/s |    p95 |    p99 | Peak RSS |
+| ----- | -----------: | -----: | -----: | -------: |
+| 1     |       460.64 | 201 ms | 267 ms |  689 MiB |
+| 2     |       453.12 | 296 ms | 612 ms |  691 MiB |
 
 On a 92-call synthetic holdout ([final.json](reports/final/final.json)), rules alone caught 2/46 violations, flagging no innocent calls. With classifiers: 31/46 anchored recall, 31/37 precision, 13/46 innocent calls reviewed, but only 2/144 long ordinary calls ([long.json](reports/final/long.json)). Critical rules scored 12/12. An earlier model had seen this holdout. The threat cue kept these results identical, raised threat probes reaching review from 9/20 to 19/20 and added no latency ([threat_cue.json](reports/final/threat_cue.json)).
 
