@@ -1,0 +1,102 @@
+{
+  "change": "Tier 1 review cue 'threat_of_force' (src/voiceguard/hybrid.py::threat_cue). Agent turns that threaten arrest, police, jail, criminal cases, seizure or a visit to the customer's home or workplace add an unconfirmed ML_COERCION signal, so the call goes to REVIEW. It never confirms a violation, never makes a call CLEAN and does not change model weights or thresholds. ENGINE_VERSION hybrid/7 -> hybrid/8.",
+  "why": "THREAT has no Tier 1 head and only three Tier 0 phrase patterns, so paraphrased threats such as 'We're going to have you arrested tomorrow' audited CLEAN.",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "logical_cpus": 4,
+    "model_sha256": "7b94f8bf54419045afd1bc1e6694c5065821d09d51cddf1e3d392b0198cc89fb",
+    "model_note": "Linux build of the final recipe; reproduces reports/final/final.json and long.json exactly (only the hash differs from the Windows build)."
+  },
+  "unchanged": {
+    "corrective_final_holdout": "identical to reports/final/final.json in all three arms (run once, after the cue was frozen)",
+    "long_benign_calls": "identical: 2/144 routed",
+    "development_panels": {
+      "hybrid/7": {
+        "positive": 41,
+        "positive_routed": 34,
+        "benign": 41,
+        "benign_routed": 4,
+        "anchored_hit": 31
+      },
+      "hybrid/8": {
+        "positive": 41,
+        "positive_routed": 34,
+        "benign": 41,
+        "benign_routed": 4,
+        "anchored_hit": 31
+      }
+    },
+    "false_positives": "no change on any panel"
+  },
+  "changed": {
+    "standard_panel_tier0_tier1": "positive calls routed 59/70 -> 60/70 (a deception call claiming police affiliation); benign routing unchanged",
+    "adversarial_panel": "cue fired on one already-routed positive call; no verdict changed"
+  },
+  "probe_sets": {
+    "note": "Author-written by the reviewer to probe Tier 1. The threat set was written before the cue was implemented, but the cue's design was informed by knowing the gap, so these are not independent test data.",
+    "data/threat_probes.jsonl": {
+      "positives": 20,
+      "positives_routed": {
+        "hybrid/7": 9,
+        "hybrid/8": 19
+      },
+      "controls": 20,
+      "controls_routed": {
+        "hybrid/7": 9,
+        "hybrid/8": 10
+      },
+      "still_clean_positives": [
+        "threat-19"
+      ],
+      "cue_on_controls": [
+        "control-03"
+      ]
+    },
+    "data/paraphrase_probes.jsonl": {
+      "positives": 20,
+      "positives_routed": {
+        "hybrid/7": 15,
+        "hybrid/8": 18
+      },
+      "controls": 20,
+      "controls_routed": {
+        "hybrid/7": 5,
+        "hybrid/8": 5
+      },
+      "still_clean_positives": [
+        "bad-08-harassment",
+        "bad-19-injection"
+      ],
+      "cue_on_controls": []
+    }
+  },
+  "peak_ab_trial": {
+    "note": "Same Linux host, model and seed; 25 s at the design peak, four warm process workers, SQLite synchronous=FULL.",
+    "results": {
+      "hybrid/7": {
+        "offered_turns_per_s": 463.92,
+        "warm_turns_per_s": 463.92,
+        "commit_ms_p95": 39.1,
+        "commit_ms_p99": 55.2,
+        "committed_events": 11624,
+        "expected_events": 11624,
+        "cpu_core_equivalents": 0.58
+      },
+      "hybrid/8": {
+        "offered_turns_per_s": 463.92,
+        "warm_turns_per_s": 463.92,
+        "commit_ms_p95": 39.7,
+        "commit_ms_p99": 52.9,
+        "committed_events": 11624,
+        "expected_events": 11624,
+        "cpu_core_equivalents": 0.55
+      }
+    }
+  },
+  "reproduce": [
+    "uv run --locked voiceguard train --recipe final --output reports/latest",
+    "uv run --locked python scripts/probe_eval.py reports/latest/model.json data/threat_probes.jsonl data/paraphrase_probes.jsonl",
+    "uv run --locked python scripts/review_load.py --model reports/latest/model.json --panel corrective-final"
+  ]
+}

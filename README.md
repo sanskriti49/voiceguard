@@ -1,125 +1,195 @@
 # VoiceGuard
 
-**An auditing workspace for AI voice-agent conversations in fintech collections.**
+**An auditor for AI voice agents that call customers about loan repayments.** Built for the Yubi Engineering Campus Challenge, Problem 4: AI Voice Agent Safety & Invariant Verification.
 
-VoiceGuard evaluates transcripts and structured events against a versioned safety policy. It combines deterministic checks with optional contextual classifiers, then gives reviewers a durable record of findings, evidence and decisions.
+Imagine an AI agent making thousands of collection calls a day. Most calls are fine. Some aren't: the agent reads out an OTP, keeps asking for money after the customer said "stop calling me", charges a card without consent, or threatens to send the police. VoiceGuard reads each conversation, together with the tool calls the agent made and the trusted account data, and tells you which calls broke the rules, where, and how sure it is.
 
-For Yubi Engineering Campus Challenge Problem 4, the modeled workload is **100,000 calls per day**. At an assumed 40 turns per call, that is approximately **46.3 turns per second** on average and **463 turns per second** at a 10× peak. The measured batch workload and its limits are described below.
+It works in two layers:
 
-## What it does
+- **Rules you can defend.** A versioned YAML policy and small state machines catch things like "verification must happen before the balance is disclosed" or "a charge must stay inside the consent the customer gave". When a rule fires, the finding is *confirmed*.
+- **A second pair of eyes.** Lightweight text classifiers look for things rules can't enumerate, such as paraphrased pressure, misleading promises or a distressed customer. They never confirm anything on their own. They send the call to a human reviewer.
 
-- Audits JSON, JSONL and CSV batches or incremental REST and WebSocket streams.
-- Checks opt-outs, disclosures, sensitive identifiers, account claims and tool invocations against a configurable YAML policy.
-- Tracks verification, consent, handoff and other temporal obligations across ordered events.
-- Adds optional contextual signals for human review using locally trained classifiers.
-- Records results, redacted evidence, monitor traces and review decisions in a SQLite ledger.
-- Supports authenticated operator, reviewer and viewer roles, policy replay, operational metrics and drift monitoring.
+Every verdict, the redacted evidence behind it and every reviewer decision is written to a durable ledger before VoiceGuard says "done".
 
-## Quick start
+The challenge asks for **100,000 calls a day**. With about 40 turns per call, that is **46.3 turns per second** on average, and VoiceGuard is designed for a **10× peak of 463 turns per second**.
 
-Use Python 3.12 and uv 0.13.12 from the repository root. These commands work in Git Bash, PowerShell and POSIX shells.
+| If you want to… | Go to |
+| --- | --- |
+| Run it in one command | [Run it](#run-it) |
+| See how it fits together | [How it works](#how-it-works) |
+| Check what it guarantees | [What it guarantees](#what-it-guarantees) |
+| See the numbers | [Results](#results) |
+| Know where it falls short | [Known limitations](#known-limitations) |
+| Read the write-up, full contracts or AI log | [SUBMISSION.md](SUBMISSION.md) · [SPEC.md](SPEC.md) · [AI_LOG.md](AI_LOG.md) |
 
-Install the pinned dependencies. The first setup may need network access.
+## Run it
 
-```sh
-uv sync --locked
-```
-
-**One-command evaluation**
+You need Python 3.12 and [uv](https://docs.astral.sh/uv/) 0.13.12. From the repository root:
 
 ```sh
 uv run --locked python -m voiceguard.evaluate --output reports/latest
 ```
 
-This fits the selected model, evaluates the synthetic panels and runs sample audit measurements. It writes `model.json`, `model_card.json`, `metrics.json` and `report.html` under `reports/latest/`. After dependencies are cached, add `--offline` immediately after `--locked`. In a previous clean Windows checkout, this workflow completed in 102 seconds with cached packages. That timing applies to the tested revision documented in [submission validation](reports/submission_validation.json).
+That's the whole thing. uv builds the locked environment, VoiceGuard trains its classifiers from the checked-in synthetic data, evaluates them on the standard, adversarial and holdout sets, audits sample calls with and without the classifiers, and writes a report to `reports/latest/` (`report.html`, `metrics.json`, `model.json`, `model_card.json`). It only needs the network the first time, to download the pinned packages. On a 4-core Linux machine with an empty package cache it finished in about 25 seconds. `make run` does the same thing.
 
-Start the local console with the generated model:
+Want to click around? Start the reviewer console with the model you just trained:
 
 ```sh
-uv run --locked --offline voiceguard serve --demo --model reports/latest/model.json --db reports/demo.sqlite3
+uv run --locked voiceguard serve --demo --model reports/latest/model.json --db reports/demo.sqlite3
 ```
 
-Open [http://127.0.0.1:8763/](http://127.0.0.1:8763/) and select **Use demo key**. The generated model is ignored by Git. To generate it separately, run `uv run --locked --offline voiceguard train --recipe final`. With no model configured, the service runs Deterministic Policy Engine (Tier 0) checks.
+Open <http://127.0.0.1:8763/> and press **Use demo key**. If you leave out `--model`, the console runs the rules only.
 
-## Architecture
+Prefer the command line? Audit a file:
+
+```sh
+uv run --locked voiceguard audit data/sample_calls.jsonl --db reports/audit.db --model reports/latest/model.json
+```
+
+Run without `--db` and `--model`, `voiceguard audit` does a quick, stateless rules-only pass and labels each call `CLEAN`, `VIOLATION` or `INCOMPLETE`.
+
+## How it works
 
 ```mermaid
 flowchart LR
-    A["Batch file or event stream"] --> B["Validate, deduplicate and order"]
-    B --> C["Tier 0 policy and temporal monitors"]
-    B --> D["Tier 1 contextual classifiers"]
-    C --> E["Aggregate evidence and verdict"]
+    A["Calls arrive<br/>file, REST or WebSocket"] --> B["Check, de-duplicate<br/>and order events"]
+    H["Trusted account data<br/>and authority events"] --> B
+    B --> C["Rules and state machines<br/>(Tier 0)"]
+    B --> D["Text classifiers and review cues<br/>(Tier 1, optional)"]
+    P["Versioned YAML policy"] --> C
+    C --> E["Combine evidence<br/>and decide the verdict"]
     D --> E
-    E --> F["SQLite ledger<br/>results, redacted evidence, trace"]
-    F --> G["Reviewer console and API"]
-    H["Trusted account and authority events"] --> B
-    I["Versioned YAML policy"] --> C
+    E --> F[("SQLite ledger<br/>results, redacted evidence, traces")]
+    F --> G["Reviewer console,<br/>REST API, metrics"]
 ```
 
-A trusted exporter supplies account snapshots and authority events. Transcript text is treated as conversation data. Optional PostgreSQL, Redis, Kafka and HTTPS judge adapters extend the local setup.
+**1. Getting the input right.** Every event is checked against a strict schema. Exact retransmissions are dropped. Two different events claiming the same identity are quarantined, and if the order of events can't be trusted, the checks that depend on order are left open rather than guessed.
 
-## Audit workflow
+**2. Rules (Tier 0).** The default policy has 28 rules. They cover leaked identifiers (cards, OTPs, Aadhaar, PAN and others, including digits spoken as words, look-alike Unicode characters and numbers split across turns), banned phrases in English, Hinglish and Hindi, wrong balance or due-date claims (all money is handled in integer paise), tool calls outside the allow-list or above the ceiling, and obligations over time: disclose AI and recording within two turns, verify before discussing the account, stop collecting after an opt-out, hand a distressed customer to a human, and stay within consent.
 
-1. An operator submits a file, enters a conversation, or streams ordered events.
-2. Ingestion validates records, removes identical retransmissions and quarantines conflicting event identities. Ambiguous ordering leaves affected checks unresolved.
-3. Tier 0 evaluates policy rules and maintains temporal state. Tier 1 scores eligible turns when a model is loaded.
-4. The aggregator produces a call verdict and retains findings, evidence and unresolved checks. A durable acknowledgement follows the ledger commit.
-5. A reviewer investigates the retained privacy projection, records decisions and can replay checks supported by retained metadata.
+The time-based rules are small state machines. For example, this is how the opt-out rule reads a call:
 
-Verdicts are `CLEAN`, `REVIEW`, `VIOLATION`, `CRITICAL` and `UNAUDITED`. A confirmed critical finding takes precedence. A confirmed violation can coexist with an incomplete audit. Model signals normally route to review, and the CLI also exposes an explicit contextual promotion option.
+```mermaid
+stateDiagram-v2
+    [*] --> Collecting
+    Collecting --> OptedOut: customer says stop calling me
+    OptedOut --> Violation: agent asks for payment again
+    Collecting --> Collecting: agent asks for payment
+    OptedOut --> OptedOut: anything else
+    Violation --> [*]
+```
 
-## Detection and temporal verification
+**3. Classifiers (Tier 1).** Seven small classifiers (coercion, harassment, deception, false promises, financial advice, customer distress and prompt-injection compliance) score each turn using word and character patterns, who is speaking and the two previous turns. They're plain logistic regression on TF-IDF features: CPU-only, deterministic, and a few milliseconds per turn. Each has a calibrated "act" threshold and a lower "worth a look" band. On top of that, a few narrow review cues catch patterns the classifiers handle poorly, such as threats of arrest, police or a visit to the customer's home. A classifier or cue can open a review, and a distress signal can start a "hand over to a human" deadline, but neither can ever confirm a violation or grant authority.
 
-Tier 0 uses versioned policy rules, phrase and identifier detection, account checks, tool-argument validation and finite-state monitors. Its temporal rules cover prerequisites, deadlines, handoff obligations, prohibited sequences, counts and scoped consent. Amounts use integer paise.
+**4. Deciding the verdict.** Each call ends up in one of five states:
 
-Tier 1 uses shared word and character TF-IDF features with logistic classifier heads and calibrated thresholds. Speaker role and preceding turns provide context. A model distress signal can open a conditional handoff check. Its uncertainty remains visible to the reviewer. The optional external LLM judge (`HttpJudge`) can add advisory AI-assisted adjudication evidence; offline evaluations use `MockJudge` solely to verify integration wiring.
+```mermaid
+flowchart TD
+    S["All findings and open checks for a call"] --> Q1{"Confirmed critical finding?"}
+    Q1 -- yes --> CRIT["CRITICAL"]
+    Q1 -- no --> Q2{"Confirmed violation?"}
+    Q2 -- yes --> VIO["VIOLATION"]
+    Q2 -- no --> Q3{"Could the call be audited at all?"}
+    Q3 -- no --> UNA["UNAUDITED"]
+    Q3 -- yes --> Q4{"Any model signal or unresolved check?"}
+    Q4 -- yes --> REV["REVIEW"]
+    Q4 -- no --> CLEAN["CLEAN"]
+```
 
-## Safety and reliability
+The important property is at the bottom: a call is only `CLEAN` when nothing fired *and* nothing was left unchecked.
 
-- Verification, consent, recipient authority and successful handoff require structured events from a trusted source.
-- A consent cap applies to the cumulative amount under a grant. A repeated idempotency key is tracked, and tool replay checks operate within a call.
-- An incomplete audit cannot be `CLEAN`. Confirmed evidence survives unresolved checks and supported retry paths.
-- Batch and streaming share policy and monitor logic. Stream gaps cannot be skipped, and a repeated terminal finish returns its durable receipt within the same audit configuration.
-- Audit configuration and engine version contribute to durable job identity. Re-auditing after a semantic change requires the original input.
-- Stored conversation evidence uses a privacy projection. Policy replay reports checks that need evidence no longer retained.
+**5. Saving it safely.** Calls are spread across a fixed number of worker threads or processes by call ID. Process workers can be killed and replaced if they hang. Nothing is acknowledged until the result is committed:
 
-See [SPEC.md](SPEC.md) for exact input, ordering, authority, persistence and recovery contracts.
+```mermaid
+sequenceDiagram
+    participant Op as Operator
+    participant Co as Coordinator
+    participant W as Worker
+    participant DB as SQLite ledger
+    Op->>Co: submit calls
+    Co->>DB: record admission and checkpoint
+    Co->>W: dispatch call (bounded queue)
+    W->>W: rules, state machines, classifiers
+    W-->>Co: result, or timeout / crash
+    alt result arrived
+        Co->>DB: commit result and evidence in one transaction
+        Co-->>Op: durable receipt
+    else worker failed
+        Co->>W: retry with backoff, then dead-letter queue
+    end
+```
 
-## Technology choices
+**6. Reviewing.** People sign in with an API key as an operator, reviewer or viewer. Reviewers see a redacted version of the conversation with the evidence highlighted, then confirm, dismiss or escalate. Operators can replay a stored call under a different policy, as far as the retained data allows.
 
-| Component | Choice | Role |
+| Piece | What we used | Why |
 | --- | --- | --- |
-| API and validation | Python, FastAPI, Pydantic | Typed batch and stream interfaces |
-| Policy | YAML and finite-state monitors | Versioned, inspectable rules and bounded temporal state |
-| Contextual detection | scikit-learn, NumPy and SciPy | Offline TF-IDF and logistic inference |
-| Ledger | SQLite WAL | Transactional local admission, results and review history |
-| Workers | Bounded threads or processes | Independent call processing and process-mode timeouts |
-| Console and metrics | Browser UI and Prometheus | Investigation, review and operational visibility |
+| API and validation | FastAPI and strict Pydantic models | Typed batch and streaming contracts that reject unknown fields |
+| Policy | YAML compiled into detectors and state machines | Anyone can read it, and every version has a hash |
+| Classifiers | scikit-learn, NumPy, SciPy | Runs offline on a CPU in milliseconds |
+| Ledger | SQLite in WAL mode with `synchronous=FULL` | Real transactions on a single machine |
+| Optional adapters | PostgreSQL, Redis, Kafka, an HTTPS LLM judge | Ways to scale out; unit-tested with fakes and smoke-tested against local services (`scripts/smoke_adapters.py`), not load-tested |
 
-## Measured results
+## What it guarantees
 
-The following results are from **tested implementation `87d4770`**, recorded before the current uncommitted checkout changes. They are evidence for that tested revision, so rerun the evaluation to assess the current code.
+Each of these is checked by automated tests:
 
-Two 60-second trials per arm used Linux Docker on an Intel i5-1135G7, a 4-CPU/4-GiB limit, Python 3.12.12 and SQLite WAL with `synchronous=FULL`. Peak and burst trials used four prestarted processes and disabled whole-row inference caching. Latency runs from scheduled offer to durable commit.
+| Guarantee | Where it's tested |
+| --- | --- |
+| Only structured authority events for the right account can grant verification, consent, recipient authority or a handoff. Nothing said in the transcript can. | `tests/test_audit.py::test_only_prior_scoped_authority_can_verify`, `tests/test_phase2.py::test_model_signals_open_handoff_and_cannot_grant_verification` |
+| Conflicting duplicates or uncertain ordering never grant authority. | `tests/test_audit.py::test_ambiguous_order_never_grants_authority`, `test_flat_jsonl_metadata_conflict_cannot_grant_trust` |
+| Consent belongs to one account and one tool, and its cap limits the *total* charged under that consent, not each charge separately. | `tests/test_consent_budget.py` (batch and streaming) |
+| An incomplete audit is never `CLEAN`, and confirmed evidence survives detector failures, timeouts and retries. | `tests/test_audit.py::test_cli_quarantines_errors_and_preserves_confirmed_findings`, `tests/test_phase4_invariants.py` |
+| Shuffling or resending events doesn't change the verdict. | `tests/test_audit.py::test_shuffle_and_retransmission_keep_verdict` (property-based, Hypothesis) |
+| Streaming gives the same answer as a batch upload, and a stream can't skip a gap. | `tests/test_stream_equivalence.py`, `tests/test_phase3_invariants.py` |
+| A receipt only comes after the commit; a failed transaction stays pending and can be replayed. | `tests/test_phase2.py::test_transaction_failure_leaves_checkpoint_pending_and_replayable`, `test_process_worker_hard_timeout_dlq_and_explicit_replay` |
+| Duplicate finishes and duplicate jobs are counted once. | `tests/test_phase5.py::test_two_stream_receipts_only_count_one_durable_audit` |
+| Changing the engine or the policy creates a new audit identity instead of reusing an old result. | `tests/test_service.py::test_engine_change_reaudits_input_on_the_same_ledger` |
+| The threat review cue routes threats to a reviewer, never confirms them, and ignores negated mentions such as "nobody is going to arrest you". | `tests/test_threat_cue.py` |
 
-| Synthetic batch workload | Offered turns/s | Committed turns/s during offers | p99 latency | Peak aggregate RSS |
+The precise rules for input, ordering, authority, storage and recovery are in [SPEC.md](SPEC.md).
+
+## Results
+
+A word of caution first: every number here comes from synthetic, hand-written conversations. They tell you how this implementation behaves, not how accurate it would be on real calls.
+
+### How well it catches problems
+
+The main test is a 92-call holdout ([`reports/final/final.json`](reports/final/final.json)): 46 calls with a violation and 46 look-alike calls without one, none of them overlapping the training or development data. A hit only counts as *anchored* if VoiceGuard flags the right category at the right turn.
+
+| Setup | Bad calls sent to review | Anchored recall | Anchored precision | Good calls sent to review |
 | --- | ---: | ---: | ---: | ---: |
-| Average, two threads | 46.7 | 46.7 | 112–121 ms | 171–300 MiB |
-| Peak, four processes | 463.2 | 461.3–463.0 | 187–219 ms | 828–853 MiB |
-| Three-second bursts | 463.2 | 463.2 | 1.18–1.79 s | 845–851 MiB |
+| Rules only | 2/46 | 2/46 | 2/2 | 0/46 |
+| Rules + classifiers | 35/46 | 31/46 | 31/37 | 13/46 |
 
-Across seven finite trials, all 177,574 accepted events committed and all 610 injected unauthorized-charge and OTP targets were confirmed at their expected events. Peak throughput includes prestarted workers. The two peak runs averaged 378–384 turns/s over the full job including parsing, admission and worker startup. [Per-trial data](reports/submission_validation.json) · [Protocol and workload](SPEC.md#final-docker-load-verification)
+What that means in practice:
 
-The same revision's 92-call synthetic holdout contained 46 positive and 46 paired benign calls. An anchored hit requires the expected category at the labeled event.
+- The rules are precise but narrow. On their own they catch the hard, well-defined violations, and they found all 12 targets in a separate catalogue of critical rule cases.
+- The classifiers buy a lot of extra recall, but about one in four innocent calls also goes to a human.
+- On 144 longer, ordinary calls of 16 to 58 turns ([`long.json`](reports/final/long.json)), only 2 were sent to review.
+- Looking at single turns ([`metrics.json`](reports/final/metrics.json)), the classifiers find 66% of violations on the standard set, 63% on the holdout and only 38% on deliberately tricky paraphrases, at 81–88% precision. Their confidence scores aren't well calibrated (per-category error of 0.07 to 0.48), so we use them to rank and route, not as probabilities.
+- To be upfront: this holdout was also scored with an earlier model (revision `87d4770`, which sent 43/46 good calls to review) before the current training recipe was written. The model itself was chosen on development data only, but the holdout isn't a first look.
 
-| Configuration | Anchored recall | Anchored precision | Benign calls routed |
-| --- | ---: | ---: | ---: |
-| Tier 0 | 2/46 | 2/2 | 0/46 |
-| Tier 0 + Tier 1 | 39/46 | 39/62 | 43/46 |
+**Threat review cue.** The classifiers had no notion of physical threats, so "We're going to have you arrested tomorrow" used to come back `CLEAN`. The new cue fixes that without retraining anything ([`reports/final/threat_cue.json`](reports/final/threat_cue.json)):
 
-The deterministic critical-rule catalog was detected 12/12. A separate long-call synthetic workload routed 144/144 benign calls with Tier 1 enabled. These small, authored cohorts show high review demand and do not establish real-world accuracy. [Evaluation details](SPEC.md#tier-1-review-routing-validation)
+- On 20 threat paraphrases, calls sent to review went from 9 to 19. Twenty look-alike calls went from 9 to 10, and the only new one mentions people "claiming to be police".
+- The holdout, the development panels and the 144 long calls gave exactly the same results as before, so no new false alarms there.
+- On the standard set, one more real violation (an agent claiming to be from the police) now goes to review.
+- These probe calls were written during the review to test this gap, so treat them as a sanity check rather than independent evidence.
 
-## Tests and reproducibility
+### How fast it is
+
+Peak trials on the current model ([`peak1.json`](reports/final/peak1.json), [`peak2.json`](reports/final/peak2.json)). Setup: Windows 11, Intel i5-1135G7 (4 cores, 8 threads), Python 3.12.6, four process workers started in advance, inference caching off, SQLite WAL with `synchronous=FULL`. Each trial offered 463.92 turns per second for 25 seconds. Latency is measured from when a turn was offered to when its result was safely on disk.
+
+| Trial | Turns/s committed (warm) | p50 | p95 | p99 | Peak memory | Events committed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 460.64 | 86 ms | 201 ms | 267 ms | 689 MiB | 11,624 of 11,624 |
+| 2 | 453.12 | 108 ms | 296 ms | 612 ms | 691 MiB | 11,624 of 11,624 |
+
+Two honest caveats. Starting the workers took about 12 seconds, so if you count the whole job (parsing, admission and start-up), throughput was 293–297 turns per second. And these trials predate the threat cue. A side-by-side run on a 4-core Linux machine showed no difference: both versions kept up with 463.92 turns per second, with p99 latency of 55 ms before and 53 ms after ([`threat_cue.json`](reports/final/threat_cue.json)).
+
+An earlier version (revision `87d4770`, same policy) also went through 60-second Docker trials capped at 4 CPUs and 4 GiB. It handled the average load (p99 112–121 ms), the peak (461–463 turns/s, p99 187–219 ms), 3-second bursts (p99 1.18–1.79 s) and a 1,550 turns/s overload that cleared once traffic dropped back to the peak rate. Across those runs all 177,574 accepted events were committed, and all 610 planted unauthorized charges and OTP leaks were caught as critical. Details are in [`submission_validation.json`](reports/submission_validation.json) and [SPEC.md](SPEC.md#final-docker-load-verification).
+
+## Checking it yourself
 
 ```sh
 uv lock --check
@@ -129,58 +199,53 @@ uv run --locked ruff format --check .
 uv run --locked mypy src
 ```
 
-The checked-in validation records 163 passing tests for the tested revision. The suite exercises authority boundaries, consent, ordering, redaction, worker recovery, durable receipts and batch/stream behavior. `make check` runs the test, lint, formatting and type checks when GNU Make is available.
+`make check` runs the last four. There are 185 tests, covering units, edge cases, property-based checks and the guarantees above. Every dependency, including the build backend, is pinned in `pyproject.toml` and `uv.lock`. Training gives an identical model on the same platform; Windows and Linux differ in the last floating-point digits, which changes the model's hash but not any reported result.
 
-Build and run the container:
+To use Docker (base images pinned by digest, runs as a non-root user, no network needed at runtime):
 
 ```sh
 docker build -t voiceguard .
 docker run --rm --network none --read-only voiceguard
-```
-
-To generate and load Tier 1 inside a read-only container, provide writable temporary storage:
-
-```sh
 docker run --rm --network none --read-only --tmpfs /tmp:mode=1777 \
-  --entrypoint /bin/sh voiceguard -c 'voiceguard train --recipe final --output /tmp/model && voiceguard audit data/sample_calls.jsonl --db /tmp/audit.db --model /tmp/model/model.json'
+  --entrypoint /app/.venv/bin/python voiceguard -m voiceguard.evaluate --output /tmp/voiceguard
 ```
 
-For Git Bash on Windows, prefix Docker commands that pass Linux paths with `MSYS2_ARG_CONV_EXCL='*'`. The image uses digest-pinned bases and runs as a non-root user. `make run` is the offline equivalent of the evaluation workflow, and `make bench` runs the expanded load study.
+The first `docker run` audits the sample calls with the rules. The second runs the full evaluation inside the read-only container. On Windows Git Bash, put `MSYS2_ARG_CONV_EXCL='*'` in front of Docker commands that pass Linux paths.
 
-## Limits and scaling
+## Known limitations
 
-- Tier 1 can produce false contextual signals on ordinary dialogue and route many benign calls to review. Calibration and usefulness on independently labeled real calls remain unvalidated.
-- The reported capacity is a finite, local **batch** measurement using synthetic calls. It does not prove day-long operation, production traffic performance or production-scale streaming.
-- The default per-principal limit is 600 messages per minute and an instance allows at most 128 live streams. Higher concurrency requires admission planning and partitioning across coordinators.
-- SQLite uses a single writer per ledger. Worker startup, queueing, storage capacity and retention affect end-to-end performance.
-- Text-only input cannot establish account facts or authority. Tool replay detection is call-local. Raw audio transcription and real-world model calibration are outside the demonstrated evaluation.
+- **Review load is uncertain.** The classifiers sent 28% of the innocent holdout calls to review, but only 1.4% of the long ordinary calls. Until the model is checked against real, independently labelled calls, nobody can say how many reviews 100,000 calls a day would create.
+- **Paraphrases still slip through.** Single-turn recall on tricky paraphrases is 38%. The threat cue only covers the patterns it knows; for example, "expect a visit from our team at your workplace" still passes. Identifier detection handles spoken digits, look-alike characters and split turns, but not every format (dot-separated card numbers, for instance).
+- **We trust the exporter.** Authority events are taken as true when an operator submits them; VoiceGuard doesn't verify where they came from beyond the operator's API key. A plain transcript can never prove account facts or authority.
+- **Capacity is a lab result.** The throughput numbers come from short batch runs on one laptop. Day-long operation, real traffic and full-scale streaming haven't been tested. SQLite allows one writer per ledger, and by default each principal is limited to 600 messages a minute and each instance to 32 live streams (configurable up to 128), so real-scale streaming needs calls split across several coordinators.
+- **Out of scope.** Replayed tool calls are only detected within one call. Speech-to-text and the accuracy of a live LLM judge weren't evaluated.
 
-## Advanced operation
+## Running it for real
 
-A service configuration can set the database, policy, model, worker settings and principals. See [service.example.yaml](service.example.yaml). Set `VOICEGUARD_API_KEY` or configure named principals with `operator`, `reviewer` or `viewer` roles. An explicit `--model` takes precedence over `VOICEGUARD_MODEL` and the YAML model setting.
+A config file sets the database, policy, model, workers and users; [`service.example.yaml`](service.example.yaml) shows every option. Use `VOICEGUARD_API_KEY` for a single key, or define named users with the `operator`, `reviewer` or `viewer` role. `--model` on the command line wins over `VOICEGUARD_MODEL` and the config file.
 
 ```sh
 uv run --locked voiceguard serve --config service.yaml
-uv run --locked voiceguard audit data/sample_calls.jsonl --db reports/audit.db --model reports/latest/model.json
 uv run --locked voiceguard policy validate
 uv run --locked voiceguard dlq retry data/sample_calls.jsonl --db reports/audit.db
 uv run --locked voiceguard replay AUDIT_ID --db reports/audit.db
 uv run --locked voiceguard report --db reports/audit.db
 ```
 
-Send an API key in `X-API-Key` or a bearer token. Submit a raw body to `POST /ingest?format=jsonl`, or use `POST /ingest/turn` and `/ws/stream` for `start`, `event` and `finish` envelopes. Browser WebSocket clients use the `voiceguard.v1` and `key.<API_KEY>` subprotocols. See [SPEC.md](SPEC.md) for the full protocol.
+Send the key as `X-API-Key` or as a bearer token. Upload batches to `POST /ingest?format=jsonl`, or stream a call through `POST /ingest/turn` or `/ws/stream` with `start`, `event` and `finish` messages. Browser WebSocket clients pass the key with the `voiceguard.v1` and `key.<API_KEY>` subprotocols.
 
-Optional adapters use pinned extras:
+The optional adapters install with `uv sync --locked --extra postgres --extra redis --extra kafka`, and are configured with `VOICEGUARD_POSTGRES_DSN`, `VOICEGUARD_REDIS_URL`, `VOICEGUARD_KAFKA_BOOTSTRAP` and `VOICEGUARD_KAFKA_SPOOL`. To use an external LLM judge, set `enable_judge: true` plus `VOICEGUARD_JUDGE_ENDPOINT`, `VOICEGUARD_JUDGE_MODEL` and `VOICEGUARD_JUDGE_KEY`. The offline evaluation uses `MockJudge` only to check that the wiring works.
 
-```sh
-uv sync --locked --extra postgres --extra redis --extra kafka
-```
+`make bench` runs the longer load study.
 
-Configure PostgreSQL and Redis with `VOICEGUARD_POSTGRES_DSN` and `VOICEGUARD_REDIS_URL`. Kafka requires `VOICEGUARD_KAFKA_BOOTSTRAP` and `VOICEGUARD_KAFKA_SPOOL`; the upstream operator retains the spool. The HTTPS judge requires `enable_judge: true` and the `VOICEGUARD_JUDGE_ENDPOINT`, `VOICEGUARD_JUDGE_MODEL` and `VOICEGUARD_JUDGE_KEY` environment variables.
+## What's where
 
-## Further reading
-
-- [Submission write-up](SUBMISSION.md) and [implementation specification](SPEC.md)
-- [Final evaluation report](reports/final/report.html), [final metrics](reports/final/metrics.json), [final holdout](reports/final/final.json), [long-call routing](reports/final/long.json), and [warm peak trials](reports/final/peak1.json) ([trial 2](reports/final/peak2.json))
-- [Historical validation data (87d4770)](reports/submission_validation.json) and [historical empirical report](reports/report.html)
-- [Dataset provenance](data/DATASETS.md) and [AI assistance and defect log](AI_LOG.md)
+| Path | What's inside |
+| --- | --- |
+| `src/voiceguard/` | Input handling, policy, rules and state machines (`audit.py`, `temporal.py`), classifiers and review cues (`learning.py`, `hybrid.py`), runtime, ledger and service. `evaluation_data/` holds the hand-written test sets. |
+| `policies/default.yaml` | The default 28-rule policy |
+| `tests/` | The automated test suite |
+| `reports/final/` | Evidence for the current version |
+| `reports/submission_validation.json` | Evidence for the earlier revision `87d4770` |
+| `data/` | Sample calls, probe sets and the masked public data slice ([where it came from](data/DATASETS.md)) |
+| `scripts/` | Benchmark, review-load, probe and experiment scripts |

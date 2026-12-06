@@ -3,7 +3,7 @@ DOCKER ?= docker
 
 .PHONY: run check bench benchmark audit phase1 docker-run
 run:
-	@$(UV) run --locked --offline --no-dev python -m voiceguard.evaluate --output reports/latest
+	@$(UV) run --locked --no-dev python -m voiceguard.evaluate --output reports/latest
 
 check:
 	$(UV) run --locked pytest -q
@@ -12,7 +12,7 @@ check:
 	$(UV) run --locked mypy src
 
 bench:
-	@$(UV) run --locked --offline python -m voiceguard.evaluate --expanded --output reports/expanded
+	@$(UV) run --locked python -m voiceguard.evaluate --expanded --output reports/expanded
 
 benchmark: bench
 

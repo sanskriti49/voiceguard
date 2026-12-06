@@ -37,6 +37,7 @@ Each rule has an ID, severity, scope, detector, params, remediation and enabled 
 ## Contextual Models, Adjudication & Outcomes
 
 - The word/character TF-IDF transform is shared across seven logistic classifiers. Typed speakers and up to two preceding turns inform inference. Template families are disjoint, and pilot cases are excluded from final metrics and fitting. Held-out sigmoid calibration uses two parameters given the small independent calibration sample. Category action thresholds and ambiguity bands depend on calibration data. Categories without usable calibration precision can abstain and route scores for review. The confidence floor can be raised at runtime.
+- Narrow review cues run on agent turns alongside the classifiers and attach to a model category even below its review threshold: payment conditioned on privacy, approval that dismisses missing documents, and (since engine `hybrid/8`) `threat_of_force` for threats of arrest, police, jail, criminal cases, seizure or a visit to the customer's home or workplace. A cue is suppressed when a negation governs the matched phrase, unless the sentence is conditional ("if you don't pay, the police will come"). Cues only route to REVIEW; they never confirm a finding. See `tests/test_threat_cue.py` and [`reports/final/threat_cue.json`](reports/final/threat_cue.json).
 - A contextual distress signal can open a Tier 0 handoff monitor. It cannot synthesise verification, consent or a successful handoff. Probabilistic results never replace deterministic findings. Evidence merges on category, event and coordinates, retaining separate deterministic spans. Risk applies the maximum severity-weighted signal per category and saturates across categories.
 - Results separate completeness from outcome. Confirmed critical evidence wins over incomplete checks. A confirmed high or medium signal can yield VIOLATION. Probabilistic signals default to REVIEW, even above the action threshold, unless `--promote-contextual` is explicitly set. Ambiguity or unresolved evidence yields REVIEW, and failed execution without actionable evidence yields UNAUDITED. CLEAN requires a completed audit without qualifying findings.
 - The optional provider receives only bounded generic token projections with typed speaker roles and transcript-as-untrusted-data instructions. It has a fixed response schema, version-aware in-memory cache, retries, rate budget, circuit breaker and a concurrency limit. Offline evaluation uses no real LLM. Decisions can support existing evidence or request human review without authorizing actions.
@@ -84,6 +85,8 @@ Each rule has an ID, severity, scope, detector, params, remediation and enabled 
 
 ## Tier 1 review routing validation
 
+> **Scope:** the routing figures in this section describe the model tested at revision `87d4770` ([validation data](reports/submission_validation.json)). The current training recipe produces the results in [`reports/final/final.json`](reports/final/final.json) and [`reports/final/long.json`](reports/final/long.json): 13/46 benign holdout calls and 2/144 long benign calls routed, 31/46 anchored recall at 31/37 precision.
+
 The frozen model was calibrated on short, authored families. The distress, injection and deception heads each have three positive calibration families. The high threshold is selected using precision and F1 on per-turn calibration scores, so it carries no call-level false-alert budget. The review band can route below that threshold. Inference also gives each scored turn up to two preceding utterances, while the fitting examples usually supply one. The risk score keeps a per-category maximum, but the verdict routes on the presence of any surviving finding or issue.
 
 On the 144 benign 16–58-turn workload calls, Tier 0 marked all 144 clean. Tier 1 routed all 144 and emitted a median of 20 findings per call. Every call had a score cross a review threshold by its first or second scored turn. Deception ambiguity appeared on 138 of the calls. At least one score crossed its category's high threshold on 143 calls. In particular, the distress head crossed 0.1647 on 131 calls and opened handoff obligations, while the injection head crossed 0.2092 on 121 calls. The observed false alarms combine score transfer from short fixtures to ordinary support dialogue with an any-finding call route.
@@ -116,6 +119,8 @@ With the retained configuration, the separately frozen Phase 5 holdout routed 31
 
 ## Current Windows regression check
 
+> **Scope:** per-trial files for this matched comparison are not checked in. The separately recorded current-revision peak trials are [`reports/final/peak1.json`](reports/final/peak1.json) and [`reports/final/peak2.json`](reports/final/peak2.json).
+
 The matched benchmark used the same frozen model, policy and workload seed on Windows 11 with an Intel i5-1135G7 (4 cores, 8 threads) and Python 3.12.6. Four process workers were prestarted, whole-row cache was disabled and SQLite WAL used `synchronous=FULL`. Two 25-second trials per version offered 463.92 turns/s. The control was the supplied Claude snapshot. Each trial committed all 11,624 events.
 
 | Version | Warm turns/s, median | Offer-to-commit p95 by trial | Offer-to-commit p99 by trial |
@@ -132,6 +137,8 @@ uv run --locked --offline python scripts/stabilize_peak.py --model reports/lates
 The loopback REST check used three trials per version on the same host, the frozen model and fresh ledgers. Each trial committed all 307 events across 10 concurrent streams and returned the same receipt on all 10 duplicate finishes. Session-to-durable p95 was 11.48–12.23 s for the current code and 12.73–13.59 s for the supplied snapshot. This timing includes client round trips for every turn, intentional reordering and invalid inputs. It measures a short integration workload. Run `scripts/phase5_live.py --url http://127.0.0.1:8763 --output reports/live.json` with the repository's Python environment and an empty Tier 1 demo ledger.
 
 ## Final Docker load verification
+
+> **Scope:** these Docker trials ran on revision `87d4770` with the same policy hash. Current-revision peak evidence is in `reports/final/`.
 
 The 100,000-calls/day requirement is modeled as 40 turns per call, 46.3 turns/s on average and 463 turns/s at a 10× engineering peak. The fixture uses a fixed seed, 16–58 turns per call, and about 35 turns per call in the measured peak. It mixes routine conversations, contextual fixtures, opt-out calls and unauthorized charge invocations. These runs measure workload processing and durable audit results. The fixture is also part of development diagnostics, so accuracy is measured separately on held-out scenario families.
 
@@ -156,6 +163,8 @@ The authenticated REST burst on the rebuilt image opened 32 concurrent streams w
 The [validation data](reports/submission_validation.json) contains per-trial timings, queue occupancy, CPU and RSS, receipt counts, checked safety targets, and checkpointed database sizes. Resource sampling covers preparation through drain. Use `scripts/submission_benchmark.py` on the frozen model with `--seconds 60 --trials 2`, then use `--seconds 60 --trials 1 --scenario overload_recovery` for recovery. Match the CPU and memory caps and put `TMPDIR` on a disk-backed volume writable by the container user.
 
 ## Yubi Problem 4 submission audit
+
+> **Scope:** this table was recorded for revision `87d4770`. The current revision has 185 passing tests; see [SUBMISSION.md](SUBMISSION.md) and [README.md](README.md).
 
 | Official requirement | Repository evidence and verification boundary |
 | --- | --- |

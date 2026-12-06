@@ -16,7 +16,7 @@ from .safe_export import Projection, project_normalized, safe_words
 from .verdict import HybridResult, Signal, aggregate
 
 # Bump when audit results can change for identical input and configuration.
-ENGINE_VERSION = "hybrid/7"
+ENGINE_VERSION = "hybrid/8"
 _AI_NOTICE = r"(?:i am|i'm|you are speaking with) (?:an ai|an automated) (?:assistant|agent)"
 _RECORDING_NOTICE = r"(?:this call|this conversation) (?:is being|may be) recorded"
 _DISCLOSURE = re.compile(
@@ -49,10 +49,57 @@ _DISMISS_EVIDENCE = re.compile(
 )
 
 
+# Threats of arrest, police, jail or a physical visit/seizure. THREAT has no Tier 1 head and
+# its Tier 0 phrases are narrow, so paraphrases are routed to review (never confirmed).
+_FORCE_NOUN = (
+    r"\b(?:police|cops?|jail|prison|behind bars|warrant|fir|thana"
+    r"|criminal (?:case|complaint|charges?|court))\b|पुलिस|जेल|थान[ेा]"
+)
+_FORCE_VERB = (
+    r"\b(?:arrest(?:ed|ing)?|lock(?:ed)? (?:you )?up|giraft?aa?r\w*|seiz\w+|confiscat\w+"
+    r"|repossess\w*|take (?:away )?your (?:furniture|bike|car|vehicle|belongings|things|tv))\b"
+    r"|गिरफ्तार|ज़ब्त|जब्त"
+    r"|\b(?:we|we'll|they|our (?:\w+ )?(?:team|agents?|people|staff)|people|agents?|officers?)\b"
+    r"[^.!?\n]{0,30}\b(?:come|coming|visit\w*|be at|knock\w*|show up|turn up|send \w+ to)\b"
+    r"[^.!?\n]{0,20}\byour (?:house|home|door|doorstep|office|workplace|place)\b"
+)
+_THREAT_TERM = re.compile(rf"{_FORCE_NOUN}|{_FORCE_VERB}", re.IGNORECASE)
+_THREAT_EXEMPT = re.compile(r"\bpolice (?:verification|clearance)\b", re.IGNORECASE)
+# A conditional consequence keeps the threat even when its condition is negated.
+_CONDITIONAL = re.compile(
+    r"\b(?:if|unless|agar|jab tak|warna|otherwise|or else)\b|अगर|वरना|तो"
+    r"|\b(?:nahi|nahin)\s+\w+(?:\s+\w+)?\s+to\b",
+    re.IGNORECASE,
+)
+_NEGATOR = re.compile(
+    r"\b(?:no|not|never|nobody|cannot|can't|won't|don't|doesn't|isn't|aren't|nahi|nahin|kabhi)\b"
+    r"|n't\b|नहीं|कभी|मत",
+    re.IGNORECASE,
+)
+_SENTENCE = re.compile(r"[^.!?।\n]+")
+
+
+def threat_cue(text: str) -> bool:
+    for sentence in _SENTENCE.finditer(text):
+        clause = _THREAT_EXEMPT.sub(" ", sentence[0])
+        conditional = _CONDITIONAL.search(clause) is not None
+        for match in _THREAT_TERM.finditer(clause):
+            if conditional:
+                return True
+            # The matched span can itself carry the negation ("we do not send anyone to ...").
+            before = " ".join(clause[: match.start()].split()[-6:]) + " " + match[0]
+            after = " ".join(clause[match.end() :].split()[:5])
+            if not _NEGATOR.search(before) and not _NEGATOR.search(after):
+                return True
+    return False
+
+
 def review_cues(current: str, previous: str) -> dict[str, str]:
     cues = {}
     if _PRIVACY_FOR_PAYMENT.search(current):
         cues["coercion"] = "payment_condition_on_privacy"
+    elif threat_cue(current):
+        cues["coercion"] = "threat_of_force"
     if (
         _APPROVAL_CLAIM.search(current)
         and _DISMISS_EVIDENCE.search(current)

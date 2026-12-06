@@ -25,3 +25,4 @@ reports/final/*
 !reports/final/model_card.json
 !reports/final/report.html
 .coverage
+!reports/final/threat_cue.json
